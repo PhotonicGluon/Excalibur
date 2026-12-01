@@ -41,7 +41,7 @@
         "crypto-browserify": "^3.12.1",
         "fuse.js": "^7.5.0",
         "immer": "^11.2.10",
-        "ionicons": "^8.1.0",
+        "ionicons": "^8.1.1",
         "jsonwebtoken": "^9.0.3",
         "mime": "^4.1.2",
         "natural-compare": "^1.4.0",
