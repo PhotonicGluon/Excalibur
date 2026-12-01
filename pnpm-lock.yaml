@@ -336,14 +336,14 @@ importers:
         specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.6.2)
       '@ionic/core':
-        specifier: ^8.8.20
-        version: 8.8.20
+        specifier: ^8.8.21
+        version: 8.8.21
       '@ionic/react':
-        specifier: ^8.8.20
-        version: 8.8.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^8.8.21
+        version: 8.8.21(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ionic/react-router':
-        specifier: ^8.8.20
-        version: 8.8.20(react-dom@19.3.1(react@19.3.1))(react-router-dom@5.3.4(react@19.3.1))(react-router@5.3.4(react@19.3.1))(react@19.3.1)
+        specifier: ^8.8.21
+        version: 8.8.21(react-dom@19.3.1(react@19.3.1))(react-router-dom@5.3.4(react@19.3.1))(react-router@5.3.4(react@19.3.1))(react@19.3.1)
       '@noble/ciphers':
         specifier: ^2.4.0
         version: 2.4.0
@@ -976,20 +976,20 @@ packages:
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
     engines: {node: '>=16.0.0'}
 
-  '@ionic/core@8.8.20':
-    resolution: {integrity: sha512-j367ggcc0SDWhI4geTeELNH7x0Px5WkI7RUPCrUdMTmt5EeEU8z5ovJHl1BFLMDirO2Mg3ibH4d9VMpywEYEaw==}
+  '@ionic/core@8.8.21':
+    resolution: {integrity: sha512-1biiXPNSbnp+HiRbD/R1rmOBop5mcbgIq2ooARLfu5B+Saygr4m/ecRMuVnBHZ2yLZzuOWTw3crh/CL8/+lQoA==}
     engines: {node: '>= 16'}
 
-  '@ionic/react-router@8.8.20':
-    resolution: {integrity: sha512-xYtUm5majR4AJO8V3W9SZGzZqTgva8AbWnJnU7ox0mtaz2PYom9FPhXXvMOAGOxnYoBIs/lf1/5kg6cM8svelQ==}
+  '@ionic/react-router@8.8.21':
+    resolution: {integrity: sha512-7shSEoRuz1YCohY9EKjoBVSxDY42DkLaukAMSTTFHvt0LnasztSczJ2GtGxlGdn0GwfXghgvSCBnThTs7znrnA==}
     peerDependencies:
       react: '>=16.8.6'
       react-dom: '>=16.8.6'
       react-router: ^5.0.1
       react-router-dom: ^5.0.1
 
-  '@ionic/react@8.8.20':
-    resolution: {integrity: sha512-N8qstrHwjY2ufcvCMUaEhgIseCNFWkj6r/Z0j0HsyKz5l1YzcnliGUgyHAXn/7QOlwsd2RNnWuNcnahGPjgWtg==}
+  '@ionic/react@8.8.21':
+    resolution: {integrity: sha512-iY0W9EQNdvZGoB4W7k6a5K4OGz60IYe7LmMtX5jypbmjOR5uNsq7r8/NilhgkL68h93lVadPk1LoxKHGPfDJQQ==}
     peerDependencies:
       react: '>=16.8.6'
       react-dom: '>=16.8.6'
@@ -1293,6 +1293,11 @@ packages:
 
   '@stencil/core@4.45.4':
     resolution: {integrity: sha512-MkGop5DULDFAorpI4/zeEqmU9KRuUaqrjprMrEdpqGXhWQ8Lkk4jqQF+lJtOa3BjPrv8j7Ux2hu6vpd4vJJUvw==}
+    engines: {node: '>=16.0.0', npm: '>=7.10.0'}
+    hasBin: true
+
+  '@stencil/core@4.45.5':
+    resolution: {integrity: sha512-tz6h9MI/s0WwNsfGbSguo9+xnerWam8NI8/U3VUS9MNMviTYyg3Ymz5XniSM9PGFnbd2xhhmyJhHHaFmy9mYog==}
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
@@ -5302,24 +5307,24 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@ionic/core@8.8.20':
+  '@ionic/core@8.8.21':
     dependencies:
-      '@stencil/core': 4.45.4
+      '@stencil/core': 4.45.5
       ionicons: 8.1.1
       tslib: 2.9.1
 
-  '@ionic/react-router@8.8.20(react-dom@19.3.1(react@19.3.1))(react-router-dom@5.3.4(react@19.3.1))(react-router@5.3.4(react@19.3.1))(react@19.3.1)':
+  '@ionic/react-router@8.8.21(react-dom@19.3.1(react@19.3.1))(react-router-dom@5.3.4(react@19.3.1))(react-router@5.3.4(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/react': 8.8.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ionic/react': 8.8.21(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-router: 5.3.4(react@19.3.1)
       react-router-dom: 5.3.4(react@19.3.1)
       tslib: 2.9.1
 
-  '@ionic/react@8.8.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ionic/react@8.8.21(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 8.8.20
+      '@ionic/core': 8.8.21
       ionicons: 8.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -5621,6 +5626,17 @@ snapshots:
   '@standard-schema/spec@1.1.0': {}
 
   '@stencil/core@4.45.4':
+    optionalDependencies:
+      '@rollup/rollup-darwin-arm64': 4.44.0
+      '@rollup/rollup-darwin-x64': 4.44.0
+      '@rollup/rollup-linux-arm64-gnu': 4.44.0
+      '@rollup/rollup-linux-arm64-musl': 4.44.0
+      '@rollup/rollup-linux-x64-gnu': 4.44.0
+      '@rollup/rollup-linux-x64-musl': 4.44.0
+      '@rollup/rollup-win32-arm64-msvc': 4.44.0
+      '@rollup/rollup-win32-x64-msvc': 4.44.0
+
+  '@stencil/core@4.45.5':
     optionalDependencies:
       '@rollup/rollup-darwin-arm64': 4.44.0
       '@rollup/rollup-darwin-x64': 4.44.0
