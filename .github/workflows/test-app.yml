@@ -39,6 +39,10 @@ jobs:
               working-directory: ./app/packages/main
               run: pnpm run test:unit-run
 
+            - name: Install Playwright Browsers
+              working-directory: ./app/packages/main
+              run: pnpm exec playwright install --with-deps chromium
+
             - name: Run Component Tests
               working-directory: ./app/packages/main
               run: pnpm run test:component

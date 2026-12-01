@@ -1,4 +1,3 @@
-/// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
@@ -44,9 +43,6 @@ export const viteConfig: UserConfig = {
     },
     resolve: {
         alias: getAliasesFromTSConfig(),
-    },
-    test: {
-        globals: true,
     },
     server: {
         warmup: { clientFiles: ["./src/components/**/*"] },

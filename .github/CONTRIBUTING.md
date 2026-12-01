@@ -8,7 +8,7 @@ Excalibur's code base is daunting, but don't worry! We have a [DEVELOPMENT.md](/
 
 ## Testing
 
-Excalibur uses automated tests to make sure that things work as expected. The app uses a combination of [Vitest](https://vitest.dev/) to perform unit tests and [Cypress](https://www.cypress.io/) to perform component and end-to-end tests. The server uses [pytest](https://docs.pytest.org/en/stable/) to perform unit tests. Please write new tests for new code that you create.
+Excalibur uses automated tests to make sure that things work as expected. The app uses [Vitest](https://vitest.dev/) to perform unit and component tests, as well as [Playwright](https://playwright.dev/) to perform end-to-end tests. The server uses [pytest](https://docs.pytest.org/en/stable/) to perform unit tests. Please write new tests for new code that you create.
 
 ## Submitting Changes
 
