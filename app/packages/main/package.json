@@ -8,9 +8,11 @@
         "android:open": "cap open android",
         "cy:open": "cypress open",
         "cy:run": "cypress run",
-        "test:unit": "vitest watch",
-        "test:unit-run": "vitest run",
-        "test:component": "cypress run --component",
+        "test:unit": "vitest watch --project unit",
+        "test:unit-run": "vitest run --project unit",
+        "test:component": "vitest run --project component",
+        "test:component-watch": "vitest watch --project component",
+        "test:vitest": "vitest run",
         "typecheck": "tsc --noEmit",
         "lint": "cd ../.. && pnpm run lint",
         "prettify": "cd ../.. && pnpm run prettify"
@@ -77,13 +79,16 @@
         "@types/react-router": "^5.1.20",
         "@types/react-router-dom": "^5.3.3",
         "@types/seedrandom": "^3.0.8",
+        "@vitest/browser-playwright": "5.1.1",
         "baseline-browser-mapping": "^2.11.38",
         "cypress": "^16.1.0",
         "globals": "^17.14.0",
         "lint-staged": "^17.6.1",
+        "playwright": "^1.65.1",
         "prettier": "^3.9.10",
         "prettier-plugin-tailwindcss": "^0.8.1",
-        "vitest": "^5.1.1"
+        "vitest": "^5.1.1",
+        "vitest-browser-react": "^2.3.0"
     },
     "private": true
 }

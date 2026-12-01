@@ -7,5 +7,5 @@
         "allowImportingTsExtensions": true,
         "emitDeclarationOnly": true
     },
-    "include": ["vite.config.ts", "src/theme/sync-theme.ts"]
+    "include": ["vite.config.ts", "vitest.config.ts", "src/theme/sync-theme.ts"]
 }
