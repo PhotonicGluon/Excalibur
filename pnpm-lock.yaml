@@ -178,23 +178,8 @@ overrides:
   plist@>=3.0.0 <4.0.0: ^3.1.1
   prettier@<3.8.4: '>=3.8.4'
   readable-stream@<4: '>=4'
-  '@xmldom/xmldom@>=0.9.0 <0.9.12': ^0.9.12
-  brace-expansion@<1.1.18: ^1.1.18
-  brace-expansion@>=2.0.0 <2.1.4: ^2.1.4
-  brace-expansion@>=4.0.0 <5.0.9: ^5.0.9
-  browserslist@<4.28.7: ^4.28.7
-  fast-uri@>=3.0.0 <3.1.6: ^3.1.6
-  js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  minimatch@<3.1.4: ^3.1.4
-  nanoid@<3.3.18: ^3.3.18
-  postcss@<8.5.23: ^8.5.23
-  sharp@<0.35.5: ^0.35.5
-  source-map-js@<1.2.2: ^1.2.2
-  qs@>=2.2.5 <6.16.0: ^6.16.0
-  tar@<7.5.21: ^7.5.21
-  undici@<6.28.0: ^6.28.0
-  undici@>=7.0.0 <7.29.0: ^7.29.0
-  uuid@<11.1.1: ^11.1.1
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
 
 patchedDependencies:
   randombytes@2.1.0: 25f3e2609867ff24297c87403691e02ff4e571c9354cdb4328ba5ea9d21a6529
@@ -2047,8 +2032,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.0:
+    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
     engines: {node: '>= 8'}
 
   crypto-browserify@3.12.1:
@@ -3159,10 +3144,6 @@ packages:
   minimalistic-crypto-utils@1.0.1:
     resolution: {integrity: sha512-JIYlbt6g8i5jKfJ3xz7rF0LXmv2TkDxBLUkiBeZ7bAx4GnnNMr8xFpGnOxn6GhTEHx3SjRrZEoU+j04prX1ktg==}
 
-  minimatch@10.2.6:
-    resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
-    engines: {node: 18 || 20 || >=22}
-
   minimatch@11.0.9:
     resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
     engines: {node: 20 || >=22}
@@ -3173,10 +3154,6 @@ packages:
   minimatch@5.1.9:
     resolution: {integrity: sha512-7o1wEA2RyMP7Iu7GNba9vc0RWWGACJOCZBJX2GJWip0ikV+wcOsgVuY9uE8CPiyQhkGFSlhuSkZPavN7u1c2Fw==}
     engines: {node: '>=10'}
-
-  minimatch@9.0.9:
-    resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
-    engines: {node: '>=16 || 14 >=14.17'}
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
@@ -4235,7 +4212,7 @@ packages:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
     hasBin: true
     peerDependencies:
-      browserslist: ^4.28.7
+      browserslist: '>= 4.21.0'
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
@@ -4809,7 +4786,7 @@ snapshots:
       debug: 4.4.3(supports-color@11.0.0)
       dir-compare: 4.2.0
       fs-extra: 11.4.1
-      minimatch: 9.0.9
+      minimatch: 11.0.9
       plist: 3.1.1
     transitivePeerDependencies:
       - supports-color
@@ -5117,7 +5094,7 @@ snapshots:
       '@ionic/utils-process': 2.1.11(supports-color@11.0.0)
       '@ionic/utils-stream': 3.1.6(supports-color@11.0.0)
       '@ionic/utils-terminal': 2.3.4(supports-color@11.0.0)
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       debug: 4.3.4(supports-color@11.0.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -5130,7 +5107,7 @@ snapshots:
       '@ionic/utils-process': 2.1.12(supports-color@11.0.0)
       '@ionic/utils-stream': 3.1.7(supports-color@11.0.0)
       '@ionic/utils-terminal': 2.3.5(supports-color@11.0.0)
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       debug: 4.4.3(supports-color@11.0.0)
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -5199,7 +5176,7 @@ snapshots:
 
   '@malept/cross-spawn-promise@2.0.0':
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
 
   '@malept/flatpak-bundler@0.4.0(supports-color@11.0.0)':
     dependencies:
@@ -5455,7 +5432,7 @@ snapshots:
       '@prettier/plugin-xml': 2.2.0
       '@trapezedev/gradle-parse': 7.1.13
       '@xmldom/xmldom': 0.9.12
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       diff: 5.2.2
       gradle-to-js: 2.0.1
       kleur: 4.1.5
@@ -5840,7 +5817,7 @@ snapshots:
       js-yaml: 4.3.2
       json5: 2.2.3
       lazy-val: 1.0.5
-      minimatch: 10.2.6
+      minimatch: 11.0.9
       pkijs: 3.4.3
       plist: 3.1.1
       proper-lockfile: 4.1.2
@@ -6099,7 +6076,7 @@ snapshots:
       '@types/debug': 4.1.13
       builder-util-runtime: 9.7.0(supports-color@11.0.0)
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       debug: 4.4.3(supports-color@11.0.0)
       fs-extra: 10.1.0
       http-proxy-agent: 7.0.2(supports-color@11.0.0)
@@ -6261,9 +6238,9 @@ snapshots:
   cross-env@10.1.0:
     dependencies:
       '@epic-web/invariant': 1.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.0:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -6731,7 +6708,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.10
       ajv: 6.15.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       debug: 4.4.3(supports-color@11.0.0)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -6790,7 +6767,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -7561,10 +7538,6 @@ snapshots:
 
   minimalistic-crypto-utils@1.0.1: {}
 
-  minimatch@10.2.6:
-    dependencies:
-      brace-expansion: 5.0.13
-
   minimatch@11.0.9:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
@@ -7575,10 +7548,6 @@ snapshots:
       brace-expansion: 1.1.22
 
   minimatch@5.1.9:
-    dependencies:
-      brace-expansion: 2.1.8
-
-  minimatch@9.0.9:
     dependencies:
       brace-expansion: 2.1.8
 
