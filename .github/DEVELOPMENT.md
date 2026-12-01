@@ -165,17 +165,26 @@ pnpm run test:unit
 
 #### Component Tests
 
-These test the application's components in isolation. We use Cypress to handle these component tests.
+These test the application's components in isolation. We use [Vitest Browser Mode](https://vitest.dev/guide/browser/) with the Playwright provider to handle these component tests.
 
-Within the `app/packages/main` directory, run
+Before you run the component tests for the first time, you'll need to install the `chromium` browser. To do so, within the `app/packages/main` directory, run
+
+```bash
+pnpm exec playwright install chromium
+```
+
+To run the actual tests, within the `app/packages/main` directory, run
 
 ```bash
 pnpm run test:component
 ```
 
+> [!TIP]
+> To run both the unit and component tests together, run `pnpm run test:vitest`.
+
 #### End-to-End Tests
 
-These test the application's functionality in a more realistic environment, but still without needing to spawn a graphical interface. This will also interact with the Excalibur Server API.
+These test the application's functionality in a more realistic environment, but still without needing to spawn a graphical interface. This will also interact with the Excalibur Server API. We use [Playwright](https://playwright.dev/) to handle these end-to-end tests. They run in parallel, with each worker using its own test account.
 
 Within the root directory, run
 
@@ -183,10 +192,10 @@ Within the root directory, run
 pnpm run test:e2e
 ```
 
-If you want to interact with the Cypress interface while running these tests, you can run
+If you want to interact with the Playwright UI while running these tests, you can run
 
 ```bash
-pnpm run cy:e2e
+pnpm run e2e:open
 ```
 
 ### Building
