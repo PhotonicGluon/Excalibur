@@ -14,8 +14,12 @@ on:
 
 jobs:
     test-e2e:
-        name: Test End-to-End
+        name: Test End-to-End (Shard ${{ matrix.shard }}/${{ strategy.job-total }})
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: true # Stop the other shards as soon as one fails
+            matrix:
+                shard: [1, 2, 3]
         steps:
             - uses: actions/checkout@v7
 
@@ -44,6 +48,55 @@ jobs:
               working-directory: ./
               run: pnpm i
 
+            - name: Install Playwright Browsers
+              working-directory: ./app/packages/main
+              run: pnpm exec playwright install --with-deps chromium
+
             - name: Run E2E Test
               working-directory: ./
               run: pnpm run test:e2e
+              env:
+                  PLAYWRIGHT_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+
+            - name: Upload Blob Report
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: blob-report-${{ matrix.shard }}
+                  path: app/packages/main/blob-report
+                  retention-days: 7
+
+    merge-reports:
+        name: Merge E2E Reports
+        if: ${{ !cancelled() }}
+        needs: [test-e2e]
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: pnpm/setup@v3
+              with:
+                  install: false
+                  cache: true
+
+            - name: Install App Dependencies
+              working-directory: ./app
+              run: pnpm install --filter !excalibur-electron
+
+            - name: Download Blob Reports
+              uses: actions/download-artifact@v8
+              with:
+                  path: app/packages/main/all-blob-reports
+                  pattern: blob-report-*
+                  merge-multiple: true
+
+            - name: Merge Reports
+              working-directory: ./app/packages/main
+              run: pnpm exec playwright merge-reports --reporter html ./all-blob-reports
+
+            - name: Upload HTML Report
+              uses: actions/upload-artifact@v7
+              with:
+                  name: playwright-report
+                  path: app/packages/main/playwright-report
+                  retention-days: 14
