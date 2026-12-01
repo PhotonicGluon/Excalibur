@@ -234,8 +234,8 @@ importers:
         specifier: ^1.2.1
         version: 1.2.1(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))
       eslint-plugin-cypress:
-        specifier: ^7.0.2
-        version: 7.0.6(@typescript-eslint/parser@8.73.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))
+        specifier: ^7.2.0
+        version: 7.2.0(@typescript-eslint/parser@8.73.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))
       eslint-plugin-react:
         specifier: ^7.37.5
         version: 7.37.5(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))
@@ -2379,8 +2379,8 @@ packages:
     peerDependencies:
       eslint: '>=3.0.0'
 
-  eslint-plugin-cypress@7.0.6:
-    resolution: {integrity: sha512-mKMOQFeXBVAFLdZixUbOb0wOGiW0dECjw9H/P3McAPntZCjDKjk/LEyhLRX93CqlHYblo7SW0TDDQWcCuglYUA==}
+  eslint-plugin-cypress@7.2.0:
+    resolution: {integrity: sha512-R3PMPaQyVvscLo9ZgDNl4S2FSdqroBv3kagMZK/iS7uoji0hzku6TpUmhGL3POSU/Phn+gbMA6Dk2agvTBY+lA==}
     peerDependencies:
       '@typescript-eslint/parser': '>=8'
       eslint: '>=10'
@@ -7026,7 +7026,7 @@ snapshots:
     dependencies:
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
 
-  eslint-plugin-cypress@7.0.6(@typescript-eslint/parser@8.73.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0)):
+  eslint-plugin-cypress@7.2.0(@typescript-eslint/parser@8.73.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0)):
     dependencies:
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
       globals: 17.14.0
