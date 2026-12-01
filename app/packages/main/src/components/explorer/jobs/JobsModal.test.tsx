@@ -1,4 +1,5 @@
-import { mount } from "cypress/react";
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
 
 import { IonApp } from "@ionic/react";
 
@@ -7,12 +8,12 @@ import JobsModal from "./JobsModal";
 import { jobsContext } from "./context";
 
 describe("<JobsModal />", () => {
-    function mountComponent(
+    function renderComponent(
         props: { jobs: Map<string, Job> },
         isShown: boolean,
         setIsShown: React.Dispatch<React.SetStateAction<boolean>>,
     ) {
-        mount(
+        return render(
             <IonApp>
                 <jobsContext.Provider
                     value={{
@@ -41,13 +42,13 @@ describe("<JobsModal />", () => {
         );
     }
 
-    it("renders no jobs correctly", () => {
+    it("renders no jobs correctly", async () => {
         const jobs = new Map<string, Job>();
-        mountComponent({ jobs }, true, () => {});
+        await renderComponent({ jobs }, true, () => {});
 
-        cy.get("ion-modal ion-title").contains("No Jobs").should("be.visible");
-        cy.get("ion-button[aria-label='Expand Modal']").click();
-        cy.get("ion-modal ion-content").contains("No active jobs").should("be.visible");
+        await expect.element(page.getByCss("ion-modal ion-title").getByText("No Jobs")).toBeVisible();
+        await page.getByCss("ion-button[aria-label='Expand Modal']").click();
+        await expect.element(page.getByCss("ion-modal ion-content").getByText("No active jobs")).toBeVisible();
     });
 
     describe("renders jobs correctly", () => {
@@ -71,7 +72,7 @@ describe("<JobsModal />", () => {
                     }
                     const expectedText = pieces.join(", ");
 
-                    it(expectedText, () => {
+                    it(expectedText, async () => {
                         const jobs = new Map<string, Job>();
 
                         for (let i = 0; i < numJobs; i++) {
@@ -92,8 +93,10 @@ describe("<JobsModal />", () => {
                             });
                         }
 
-                        mountComponent({ jobs }, true, () => {});
-                        cy.get("ion-modal ion-title").contains(expectedText).should("be.visible");
+                        await renderComponent({ jobs }, true, () => {});
+                        await expect
+                            .element(page.getByCss("ion-modal ion-title").getByText(expectedText))
+                            .toBeVisible();
                     });
                 }
             }

@@ -1,3 +1,6 @@
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+
 import { IonApp } from "@ionic/react";
 import packageInfo from "@root/package.json";
 
@@ -11,7 +14,7 @@ import Versions from "./Versions";
 
 describe("<Versions />", () => {
     function renderComponent() {
-        return cy.mount(
+        return render(
             <IonApp>
                 <authContext.Provider
                     value={{
@@ -43,11 +46,11 @@ describe("<Versions />", () => {
         );
     }
 
-    it("renders correctly", () => {
-        renderComponent();
+    it("renders correctly", async () => {
+        await renderComponent();
 
-        cy.get("#versions").should("exist");
-        cy.get("#versions").should("contain.text", `App version: ${packageInfo.version}`);
-        cy.get("#versions").should("contain.text", "Server version: x.y.z");
+        await expect.element(page.getByCss("#versions")).toBeInTheDocument();
+        await expect.element(page.getByCss("#versions")).toMatchTextContent(`App version: ${packageInfo.version}`);
+        await expect.element(page.getByCss("#versions")).toMatchTextContent("Server version: x.y.z");
     });
 });

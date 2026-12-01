@@ -1,3 +1,6 @@
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+
 import { IonApp } from "@ionic/react";
 import { documentOutline, musicalNotesOutline } from "ionicons/icons";
 
@@ -33,7 +36,7 @@ describe("<DirectoryItem />", () => {
             ...props,
         };
 
-        return cy.mount(
+        return render(
             <IonApp>
                 <settingsContext.Provider
                     value={{
@@ -84,76 +87,80 @@ describe("<DirectoryItem />", () => {
         );
     }
 
-    it("renders correctly", () => {
-        renderComponent();
-        cy.get("#directory-item").should("exist");
+    it("renders correctly", async () => {
+        await renderComponent();
+        await expect.element(page.getByCss("#directory-item")).toBeInTheDocument();
 
         // Correct icon should be present
-        cy.get("#directory-item ion-icon").should("exist");
-        cy.get("#directory-item ion-icon").should("have.attr", "icon");
+        await expect.element(page.getByCss("#directory-item ion-icon").first()).toBeInTheDocument();
+        await expect.element(page.getByCss("#directory-item ion-icon").first()).toHaveAttribute("icon");
 
         // Correct name should be present
-        cy.get("#directory-item ion-label").should("exist");
-        cy.get("#directory-item ion-label").should("have.text", "Sample File.txt");
+        await expect.element(page.getByCss("#directory-item ion-label")).toBeInTheDocument();
+        await expect.element(page.getByCss("#directory-item ion-label")).toHaveTextContent("Sample File.txt");
 
         // Correct size should be present
-        cy.get("#directory-item ion-note").should("exist");
-        cy.get("#directory-item ion-note").eq(0).should("have.text", "123.46 kB");
+        await expect.element(page.getByCss("#directory-item ion-note").first()).toBeInTheDocument();
+        await expect.element(page.getByCss("#directory-item ion-note").nth(0)).toHaveTextContent("123.46 kB");
 
         // Correct creation time should be present
-        cy.get("#directory-item ion-note").eq(1).should("have.text", "2020-01-02 03:04:05");
+        await expect.element(page.getByCss("#directory-item ion-note").nth(1)).toHaveTextContent("2020-01-02 03:04:05");
     });
 
-    it("renders skeleton when pending", () => {
-        renderComponent({ name: undefined, fullpath: undefined, type: undefined });
+    it("renders skeleton when pending", async () => {
+        await renderComponent({ name: undefined, fullpath: undefined, type: undefined });
 
-        cy.get("#directory-item").should("exist");
-        cy.get("ion-skeleton-text").should("exist");
+        await expect.element(page.getByCss("#directory-item")).toBeInTheDocument();
+        await expect.element(page.getByCss("ion-skeleton-text").first()).toBeInTheDocument();
     });
 
-    it("renders when disabled", () => {
-        renderComponent({ disabled: true });
-        cy.get("#directory-item ion-label").should("have.attr", "color", "light");
+    it("renders when disabled", async () => {
+        await renderComponent({ disabled: true });
+        await expect.element(page.getByCss("#directory-item ion-label")).toHaveAttribute("color", "light");
     });
 
-    it("has correct icon for defined MIME type", () => {
-        renderComponent({ name: "Sample File.mp3" });
-        cy.get("#directory-item ion-icon").should("have.attr", "icon", musicalNotesOutline);
+    it("has correct icon for defined MIME type", async () => {
+        await renderComponent({ name: "Sample File.mp3" });
+        await expect
+            .element(page.getByCss("#directory-item ion-icon").first())
+            .toHaveAttribute("icon", musicalNotesOutline);
     });
 
-    it("has correct default icon for undefined MIME type", () => {
-        renderComponent({ name: "Sample File.fake-extension" });
-        cy.get("#directory-item ion-icon").should("have.attr", "icon", documentOutline);
+    it("has correct default icon for undefined MIME type", async () => {
+        await renderComponent({ name: "Sample File.fake-extension" });
+        await expect
+            .element(page.getByCss("#directory-item ion-icon").first())
+            .toHaveAttribute("icon", documentOutline);
     });
 
-    it("calls rename hook when rename button is clicked", () => {
-        const renameHook = cy.stub().resolves();
-        renderComponent({ renameHook });
-        cy.get("#directory-item .button").click();
-        cy.get(".item").contains("Rename").click();
-        cy.wrap(renameHook).should("have.been.called");
+    it("calls rename hook when rename button is clicked", async () => {
+        const renameHook = vi.fn().mockResolvedValue(undefined);
+        await renderComponent({ renameHook });
+        await page.getByCss("#directory-item .button").click();
+        await page.getByCss(".item").filter({ hasText: "Rename" }).click();
+        await expect.poll(() => renameHook).toHaveBeenCalled();
     });
 
-    it("calls move hook when move button is clicked", () => {
-        const moveHook = cy.stub().resolves();
-        renderComponent({ moveHook });
-        cy.get("#directory-item .button").click();
-        cy.get(".item").contains("Move").click();
-        cy.wrap(moveHook).should("have.been.called");
+    it("calls move hook when move button is clicked", async () => {
+        const moveHook = vi.fn().mockResolvedValue(undefined);
+        await renderComponent({ moveHook });
+        await page.getByCss("#directory-item .button").click();
+        await page.getByCss(".item").filter({ hasText: "Move" }).click();
+        await expect.poll(() => moveHook).toHaveBeenCalled();
     });
 
-    it("calls delete hook when delete button is clicked", () => {
-        const deleteHook = cy.stub().resolves();
-        renderComponent({ deleteHook });
-        cy.get("#directory-item .button").click();
-        cy.get(".item").contains("Delete").click();
-        cy.wrap(deleteHook).should("have.been.called");
+    it("calls delete hook when delete button is clicked", async () => {
+        const deleteHook = vi.fn().mockResolvedValue(undefined);
+        await renderComponent({ deleteHook });
+        await page.getByCss("#directory-item .button").click();
+        await page.getByCss(".item").filter({ hasText: "Delete" }).click();
+        await expect.poll(() => deleteHook).toHaveBeenCalled();
     });
 
-    it("calls overridden click handler when provided", () => {
-        const clickHook = cy.stub();
-        renderComponent({ onClickItemOverride: clickHook });
-        cy.get("#directory-item ion-grid").click();
-        cy.wrap(clickHook).should("have.been.called");
+    it("calls overridden click handler when provided", async () => {
+        const clickHook = vi.fn();
+        await renderComponent({ onClickItemOverride: clickHook });
+        await page.getByCss("#directory-item ion-grid").click();
+        await expect.poll(() => clickHook).toHaveBeenCalled();
     });
 });

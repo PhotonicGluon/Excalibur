@@ -26,9 +26,9 @@
             "@assets/*": ["../../resources/*"],
             "@root/*": ["../../*"]
         },
-        "types": ["vitest/globals", "@vitest/browser-playwright", "cypress", "./cypress.d.ts"]
+        "types": ["vitest/globals", "@vitest/browser-playwright"]
     },
-    "include": ["src", "cypress.d.ts"],
+    "include": ["src"],
     "references": [
         {
             "path": "./tsconfig.node.json"
