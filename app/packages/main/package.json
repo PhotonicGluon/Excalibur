@@ -77,7 +77,7 @@
         "@types/react-router": "^5.1.20",
         "@types/react-router-dom": "^5.3.3",
         "@types/seedrandom": "^3.0.8",
-        "baseline-browser-mapping": "^2.11.38",
+        "baseline-browser-mapping": "^2.11.39",
         "cypress": "^16.1.0",
         "globals": "^17.14.0",
         "lint-staged": "^17.6.1",
