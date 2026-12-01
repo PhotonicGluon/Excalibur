@@ -83,7 +83,7 @@
         "lint-staged": "^17.6.1",
         "prettier": "^3.9.10",
         "prettier-plugin-tailwindcss": "^0.8.1",
-        "vitest": "^5.1.1"
+        "vitest": "^5.1.2"
     },
     "private": true
 }
