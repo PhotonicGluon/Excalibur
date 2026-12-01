@@ -18,9 +18,13 @@ if not folder:
     print(f"Could not determine folder from directory: {directory}")
     sys.exit(1)
 
-fragment_name = "_and_".join(
-    [re.sub(r"[^\w\s\/\-]", "", dep_name) for dep_name in dep_names.split(",")]
-)
+dep_names_list = dep_names.split(",")
+for i in range(len(dep_names_list)):
+    dep_names_list[i] = dep_names_list[i].strip()
+    dep_names_list[i] = dep_names_list[i].replace("/", "_")
+    dep_names_list[i] = re.sub(r"[^\w\s\-]", "", dep_names_list[i])
+
+fragment_name = "_and_".join(dep_names_list)
 
 log_file_name = f"+{fragment_name}.deps.md"
 log_file_path = os.path.join(folder, "changelog.d", log_file_name)
