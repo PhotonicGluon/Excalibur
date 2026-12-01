@@ -309,32 +309,32 @@ importers:
   app/packages/main:
     dependencies:
       '@capacitor/android':
-        specifier: 8.6.2
-        version: 8.6.2(@capacitor/core@8.6.2)
+        specifier: 8.6.3
+        version: 8.6.3(@capacitor/core@8.6.3)
       '@capacitor/app':
         specifier: ^8.1.2
-        version: 8.1.2(@capacitor/core@8.6.2)
+        version: 8.1.2(@capacitor/core@8.6.3)
       '@capacitor/core':
-        specifier: 8.6.2
-        version: 8.6.2
+        specifier: 8.6.3
+        version: 8.6.3
       '@capacitor/filesystem':
         specifier: ^8.1.5
-        version: 8.1.5(@capacitor/core@8.6.2)
+        version: 8.1.5(@capacitor/core@8.6.3)
       '@capacitor/keyboard':
         specifier: ^8.0.6
-        version: 8.0.6(@capacitor/core@8.6.2)
+        version: 8.0.6(@capacitor/core@8.6.3)
       '@capacitor/preferences':
         specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@8.6.2)
+        version: 8.0.1(@capacitor/core@8.6.3)
       '@capacitor/privacy-screen':
         specifier: ^2.0.1
-        version: 2.0.1(@capacitor/core@8.6.2)
+        version: 2.0.1(@capacitor/core@8.6.3)
       '@capacitor/screen-orientation':
         specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@8.6.2)
+        version: 8.0.2(@capacitor/core@8.6.3)
       '@capawesome/capacitor-file-picker':
         specifier: ^8.1.1
-        version: 8.1.1(@capacitor/core@8.6.2)
+        version: 8.1.1(@capacitor/core@8.6.3)
       '@ionic/core':
         specifier: ^8.8.20
         version: 8.8.20
@@ -361,7 +361,7 @@ importers:
         version: 6.0.3
       capacitor-blob-writer:
         specifier: ^1.1.22
-        version: 1.1.22(@capacitor/core@8.6.2)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.2))
+        version: 1.1.22(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3))
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -445,8 +445,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0(@types/node@26.6.6)(supports-color@8.1.1)
       '@capacitor/cli':
-        specifier: 8.6.2
-        version: 8.6.2(supports-color@8.1.1)
+        specifier: 8.6.3
+        version: 8.6.3(supports-color@8.1.1)
       '@types/create-hash':
         specifier: ^1.2.6
         version: 1.2.6
@@ -594,8 +594,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@capacitor/android@8.6.2':
-    resolution: {integrity: sha512-dWXnXmOVTtxU91n5h11MzoQ7PAMjyzU1qguw0mBJZiwSuhGvLKTG/IlsQ75H8qeE0a1acV2f573x15wYvyzuVA==}
+  '@capacitor/android@8.6.3':
+    resolution: {integrity: sha512-hTRLGYBUr7UoFSvn+1dnTwgPV7q0FgcTAVA6Y2i0wYzEkq3vR3oSaIs6ERO8WiqeIAupbbL74iG3OwM7BA1bcQ==}
     peerDependencies:
       '@capacitor/core': ^8.6.0
 
@@ -609,13 +609,13 @@ packages:
     engines: {node: '>=20.9.0'}
     hasBin: true
 
-  '@capacitor/cli@8.6.2':
-    resolution: {integrity: sha512-3HeNPX3cEWBSljJT0sJviZCxXRoToTLAufhUcIJh+JMj1xOhLFZpuj8oFRnJ0kNYAf7DIBHQDmilIXloK9+YYg==}
+  '@capacitor/cli@8.6.3':
+    resolution: {integrity: sha512-HBZ5mb9CNv5TzEW+vjB3aWKi7JIZRb7ExxsVaH/OLd19qXlarWxc2vUXAKtM6Zl2LmTb/rX8hN1q1BvwO7gb7w==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@capacitor/core@8.6.2':
-    resolution: {integrity: sha512-UEb9crRuqEAe2Iu2eGOEuQ8rLQxpwg7ZZIpl17UJoytEpnV1e4oXXW0K7yYS2NsCOGmJjyLeKjNlgG7tkAoX8g==}
+  '@capacitor/core@8.6.3':
+    resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
 
   '@capacitor/filesystem@8.1.5':
     resolution: {integrity: sha512-m1RkI8L83NJeppEKyRWioK3MDp2vjlA+QfUQcF8/xRlcXNC2HYxqoyYJ+K4M0EcVovy+g+4F24S05+bhK4Vgdg==}
@@ -4885,13 +4885,13 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@capacitor/android@8.6.2(@capacitor/core@8.6.2)':
+  '@capacitor/android@8.6.3(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
-  '@capacitor/app@8.1.2(@capacitor/core@8.6.2)':
+  '@capacitor/app@8.1.2(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
   '@capacitor/assets@4.0.0(@types/node@26.6.6)(supports-color@8.1.1)':
     dependencies:
@@ -4912,7 +4912,7 @@ snapshots:
       - encoding
       - supports-color
 
-  '@capacitor/cli@8.6.2(supports-color@8.1.1)':
+  '@capacitor/cli@8.6.3(supports-color@8.1.1)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@8.1.1)
       '@ionic/utils-subprocess': 3.0.1(supports-color@8.1.1)
@@ -4935,36 +4935,36 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@8.6.2':
+  '@capacitor/core@8.6.3':
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/filesystem@8.1.5(@capacitor/core@8.6.2)':
+  '@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
       '@capacitor/synapse': 1.0.4
 
-  '@capacitor/keyboard@8.0.6(@capacitor/core@8.6.2)':
+  '@capacitor/keyboard@8.0.6(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
-  '@capacitor/preferences@8.0.1(@capacitor/core@8.6.2)':
+  '@capacitor/preferences@8.0.1(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
-  '@capacitor/privacy-screen@2.0.1(@capacitor/core@8.6.2)':
+  '@capacitor/privacy-screen@2.0.1(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
-  '@capacitor/screen-orientation@8.0.2(@capacitor/core@8.6.2)':
+  '@capacitor/screen-orientation@8.0.2(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
   '@capacitor/synapse@1.0.4': {}
 
-  '@capawesome/capacitor-file-picker@8.1.1(@capacitor/core@8.6.2)':
+  '@capawesome/capacitor-file-picker@8.1.1(@capacitor/core@8.6.3)':
     dependencies:
-      '@capacitor/core': 8.6.2
+      '@capacitor/core': 8.6.3
 
   '@cypress/request@4.0.1':
     dependencies:
@@ -6400,10 +6400,10 @@ snapshots:
 
   caniuse-lite@1.0.30001826: {}
 
-  capacitor-blob-writer@1.1.22(@capacitor/core@8.6.2)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.2)):
+  capacitor-blob-writer@1.1.22(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3)):
     dependencies:
-      '@capacitor/core': 8.6.2
-      '@capacitor/filesystem': 8.1.5(@capacitor/core@8.6.2)
+      '@capacitor/core': 8.6.3
+      '@capacitor/filesystem': 8.1.5(@capacitor/core@8.6.3)
 
   caseless@0.12.0: {}
 
