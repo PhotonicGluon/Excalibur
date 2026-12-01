@@ -72,7 +72,7 @@
         "@types/node": "^26.6.6",
         "@types/pbkdf2": "^3.1.2",
         "@types/randombytes": "^2.0.3",
-        "@types/react": "19.3.0",
+        "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
         "@types/react-router": "^5.1.20",
         "@types/react-router-dom": "^5.3.3",
