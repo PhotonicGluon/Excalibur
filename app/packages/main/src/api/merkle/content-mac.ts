@@ -39,7 +39,7 @@ export async function getContentMACInputs(
                     Buffer.from(JSON.stringify(itemIDs), "utf-8"),
                 ),
             },
-            30000, // This may take a while, so we give it 30 seconds instead of the default
+            30, // This may take a while, so we give it 30 seconds instead of the default
         );
         switch (response.status) {
             case 200:

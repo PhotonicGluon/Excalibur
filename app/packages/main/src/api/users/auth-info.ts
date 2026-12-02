@@ -26,6 +26,8 @@ export async function getAuthInfo(
             break;
         case 404:
             return { success: false, error: "User not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }

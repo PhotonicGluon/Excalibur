@@ -169,18 +169,16 @@ const ServerChoice: React.FC = () => {
         // Detect if an API server shares this URL
         const baseURL = window.location.origin.replace(/:\d+$/, ""); // Replace any port that might appear
         const possibleAPIUrl = `${baseURL}:52419/api/well-known/version`;
-        timedFetch(possibleAPIUrl, {}, API_CHECK_TIMEOUT)
-            .catch((_error) => {}) // Don't care about errors
-            .then((result) => {
-                if (!result) {
-                    console.log("No API server autodetected running on same host");
-                    return;
-                }
+        timedFetch(possibleAPIUrl, {}, API_CHECK_TIMEOUT).then((result) => {
+            if (result.status !== 200) {
+                console.log("No API server autodetected running on same host");
+                return;
+            }
 
-                console.log("API server autodetected running on same host");
-                document.querySelector("#server-input")!.setAttribute("value", baseURL);
-                onConfirm(true);
-            });
+            console.log("API server autodetected running on same host");
+            document.querySelector("#server-input")!.setAttribute("value", baseURL);
+            onConfirm(true);
+        });
     });
 
     // Render

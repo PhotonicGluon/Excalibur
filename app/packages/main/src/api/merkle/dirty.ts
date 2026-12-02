@@ -73,6 +73,8 @@ export async function getDirtyItems(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 422:
             return { success: false, error: "Validation error" };
         default:
