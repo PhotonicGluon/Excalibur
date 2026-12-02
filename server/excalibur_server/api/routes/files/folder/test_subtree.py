@@ -1,4 +1,5 @@
 import json
+from base64 import b64encode
 from uuid import uuid4
 
 import pytest
@@ -46,8 +47,15 @@ class TestSubtree:
                 db_session.delete(item)
         db_session.commit()
 
-    def _get_subtree(self, auth_client: TestClient, item_id) -> list[dict]:
-        response = auth_client.get(f"/api/files/subtree/{item_id}")
+    def _get_subtree(self, auth_client: TestClient, item_id, encrypted: bool = False) -> list[dict]:
+        if encrypted:
+            item_id = b64encode(ExEF(b"one demo 16B key").encrypt(str(item_id).encode()), altchars=b"-_").decode(
+                "UTF-8"
+            )
+
+        response = auth_client.get(
+            f"/api/files/subtree/{item_id}", headers={"X-Encrypted": "true"} if encrypted else {}
+        )
         assert response.status_code == 200, response.content
         return _decrypt(response)
 
@@ -98,6 +106,13 @@ class TestSubtree:
 
     def test_root(self, auth_client: TestClient, test_user, tree: dict[str, FSItem]):
         items = self._get_subtree(auth_client, test_user["root_id"])
+
+        # Should be exactly the items that "Get All Items" returns
+        all_items = _decrypt(auth_client.get("/api/files/all"))
+        assert {item["id"] for item in items} == {item["id"] for item in all_items}
+
+    def test_root_encrypted(self, auth_client: TestClient, test_user, tree: dict[str, FSItem]):
+        items = self._get_subtree(auth_client, test_user["root_id"], encrypted=True)
 
         # Should be exactly the items that "Get All Items" returns
         all_items = _decrypt(auth_client.get("/api/files/all"))

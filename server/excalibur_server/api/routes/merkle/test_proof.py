@@ -24,6 +24,15 @@ class TestInclusionProofEndpoint:
         assert inclusion_proof["item"] == get_item(root_id).model_dump()
         assert len(inclusion_proof["steps"]) == 0
 
+    def test_get_root_encrypted(self, test_user, auth_client: TestClient):
+        root_id = test_user["root_id"]
+        encrypted_root_id = b64encode(ExEF(b"one demo 16B key").encrypt(str(root_id).encode()), altchars=b"-_").decode(
+            "UTF-8"
+        )
+
+        response = auth_client.get(f"/api/merkle/proof/{encrypted_root_id}", headers={"X-Encrypted": "true"})
+        assert response.status_code == 200
+
     def test_get_item_in_root(self, test_user, auth_client: TestClient, merkle_folder: dict):
         root_id = test_user["root_id"]
         top_folder_id = merkle_folder["top_folder"]

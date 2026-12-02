@@ -95,3 +95,24 @@ class TestGetDirty:
     def test_reject_bad_paging(self, auth_client: TestClient):
         assert auth_client.get("/api/merkle/dirty", params={"limit": 0}).status_code == 422
         assert auth_client.get("/api/merkle/dirty", params={"offset": -1}).status_code == 422
+
+
+class TestIsDirty:
+    def test_no_auth(self):
+        response = TestClient(app).head("/api/merkle/dirty/{item_id}")
+        assert response.status_code == 401
+
+    def test_is_dirty(self, test_user, auth_client: TestClient):
+        root_id = test_user["root_id"]
+
+        response = auth_client.head(f"/api/merkle/dirty/{root_id}")
+        assert (response.status_code == 200) == has_unverified(root_id)
+
+    def test_is_dirty_encrypted(self, test_user, auth_client: TestClient):
+        root_id = test_user["root_id"]
+        encrypted_root_id = b64encode(ExEF(b"one demo 16B key").encrypt(str(root_id).encode()), altchars=b"-_").decode(
+            "UTF-8"
+        )
+
+        response = auth_client.head(f"/api/merkle/dirty/{encrypted_root_id}", headers={"X-Encrypted": "true"})
+        assert response.status_code == 200
