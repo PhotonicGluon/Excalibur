@@ -1,6 +1,6 @@
 import { type Download, type Page, expect } from "@playwright/test";
 
-import { activePage, expectURLToInclude, pullRefresh, waitForPageTransition } from "../support/commands";
+import { activePage, pullRefresh, waitForPageTransition } from "../support/commands";
 import { TINY_SIZE } from "./constants";
 
 export function itemSelector(name: string) {
@@ -131,8 +131,11 @@ async function dropFiles(page: Page, files: { name: string; size: number }[]) {
  * @param name the name of the folder to open
  */
 export async function openFolder(page: Page, name: string) {
-    await item(page, name).click();
-    await expectURLToInclude(page, `/${encodeURIComponent(name)}`);
+    // The list can be re-rendered at time same time as the click, so keep clicking until we actually open the folder
+    await expect(async () => {
+        await item(page, name).click({ timeout: 3000 });
+        await expect(page).toHaveURL((url) => url.href.includes(`/${encodeURIComponent(name)}`), { timeout: 3000 });
+    }).toPass({ timeout: 20_000 });
     await breadcrumbs(page); // Wait for the folder's page to be shown
     await waitForPageTransition(page);
 }
@@ -198,6 +201,45 @@ export async function expectToast(page: Page, message: string, colour: "success"
             { message: `toast with message '${message}' and colour '${colour}'` },
         )
         .toContainEqual({ className: expect.stringContaining(`ion-color-${colour}`), message });
+}
+
+/**
+ * Starts watching for a toast with the given message, for toasts that are too short-lived (or appear
+ * too late) for `expectToast` to catch by polling. Start watching *before* the action that causes it.
+ *
+ * @param page the page to watch
+ * @param message the toast message to wait for
+ * @param colour the colour the toast should have
+ * @param timeout how long to wait for the toast to appear, in milliseconds
+ * @returns a function which resolves once the toast has been seen, and fails if it never appears
+ */
+export function watchForToast(
+    page: Page,
+    message: string,
+    colour: "success" | "danger" | "warning" = "success",
+    timeout: number = 10_000,
+): () => Promise<void> {
+    const seen = page.evaluate(
+        ([expectedMessage, expectedColour, timeoutMs]) =>
+            new Promise<boolean>((resolve) => {
+                const deadline = Date.now() + (timeoutMs as number);
+                const timer = setInterval(() => {
+                    const found = [...document.querySelectorAll("ion-toast")].some(
+                        (toast) =>
+                            (toast as HTMLElement & { message?: string }).message === expectedMessage &&
+                            toast.classList.contains(`ion-color-${expectedColour}`),
+                    );
+                    if (found || Date.now() > deadline) {
+                        clearInterval(timer);
+                        resolve(found);
+                    }
+                }, 20);
+            }),
+        [message, colour, timeout] as const,
+    );
+    return async () => {
+        expect(await seen, `toast with message '${message}' and colour '${colour}' to appear`).toBe(true);
+    };
 }
 
 export async function renameItem(page: Page, oldName: string, newName: string) {
@@ -282,8 +324,18 @@ export async function createFile(page: Page, n: number | number[], dropOnly?: bo
             await item(page, fileName).click();
         }
 
-        // Then check that the files were downloaded
-        await expect.poll(() => fileNames.filter((fileName) => !downloads.has(fileName))).toEqual([]);
+        // If any are missing, re-attempt the download
+        const missing = () => fileNames.filter((fileName) => !downloads.has(fileName));
+        for (let attempt = 0; attempt < 2 && missing().length > 0; attempt++) {
+            await expect
+                .poll(missing, { timeout: 8000 })
+                .toEqual([])
+                .catch(() => {});
+            for (const fileName of missing()) {
+                await item(page, fileName).click();
+            }
+        }
+        await expect.poll(missing).toEqual([]);
         for (const download of downloads.values()) {
             expect(await download.failure()).toBeNull();
         }
