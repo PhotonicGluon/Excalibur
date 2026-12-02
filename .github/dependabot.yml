@@ -16,9 +16,10 @@ updates:
     groups:
       vite:
         patterns:
-          - "@vitejs/plugin-react"
           - "vite"
+          - "@vitejs/*"
           - "vitest"
+          - "@vitest/*"
       tailwind:
         patterns:
           - "tailwindcss"
