@@ -52,6 +52,8 @@ export async function listdir(
                 return { success: false, error: "Unauthorized" };
             case 404:
                 return { success: false, error: "Folder not found or is not a directory" };
+            case 408:
+                return { success: false, error: "Request timeout" };
             case 422:
                 return { success: false, error: "Validation error" };
             default:

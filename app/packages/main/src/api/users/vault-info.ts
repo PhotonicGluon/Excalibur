@@ -37,6 +37,8 @@ export async function getVaultInfo(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Vault key file not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }
@@ -93,6 +95,8 @@ export async function editVaultInfo(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "User not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }

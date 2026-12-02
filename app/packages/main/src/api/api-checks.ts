@@ -61,16 +61,16 @@ async function checkValidity(
     apiURL: string,
     timeout?: number,
 ): Promise<{ reachable: boolean; valid: boolean; version?: string; error?: string }> {
-    try {
-        const response = await timedFetch(`${apiURL}/well-known/version`, {}, timeout);
-        switch (response.status) {
-            case 200:
-                return { reachable: true, valid: true, version: (await response.json()).version };
-            default:
-                return { reachable: true, valid: false, error: "Given URL does not correspond to an API server" };
-        }
-    } catch (e: unknown) {
-        return { reachable: false, valid: false, error: (e as Error).message };
+    const response = await timedFetch(`${apiURL}/well-known/version`, {}, timeout);
+    switch (response.status) {
+        case 200:
+            return { reachable: true, valid: true, version: (await response.json()).version };
+        case 408:
+            return { reachable: false, valid: false, error: "Request timed out" };
+        case 418:
+            return { reachable: true, valid: false, error: await response.text() };
+        default:
+            return { reachable: true, valid: false, error: "Given URL does not correspond to an API server" };
     }
 }
 

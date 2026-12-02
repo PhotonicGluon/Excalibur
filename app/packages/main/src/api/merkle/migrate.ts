@@ -29,6 +29,8 @@ export async function beginMigration(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Vault already has a Merkle tree" };
         default:
@@ -91,6 +93,8 @@ export async function fillMigration(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Vault is not migrating, or the chunk is invalid" };
         default:
@@ -134,6 +138,8 @@ export async function completeMigration(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Vault is not migrating, or the attestation is invalid", conflict: true };
         default:

@@ -63,6 +63,8 @@ export async function getInclusionProof(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 404:
             return { success: false, error: "Item not found" };
         default:

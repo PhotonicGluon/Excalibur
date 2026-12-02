@@ -65,6 +65,8 @@ export async function mkdir(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Parent not found or is not a directory" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Directory already exists" };
         case 422:

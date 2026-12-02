@@ -43,6 +43,8 @@ export async function getSubtree(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }

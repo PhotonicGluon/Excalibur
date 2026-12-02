@@ -86,6 +86,8 @@ export async function renameItem(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Item with that name already exists" };
         case 412:
@@ -152,6 +154,8 @@ export async function renameItems(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Item with that name already exists" };
         case 412:

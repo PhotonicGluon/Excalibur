@@ -56,6 +56,8 @@ export async function moveItem(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item/destination not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Item with name already exists at destination" };
         case 412:

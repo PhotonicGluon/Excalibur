@@ -54,6 +54,8 @@ export async function deleteItem(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 412:
             return { success: false, error: "Cannot delete root directory" };
         case 417:

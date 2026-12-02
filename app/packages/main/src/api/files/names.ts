@@ -50,6 +50,8 @@ export async function hasPendingNames(
             return { success: true, pending: false };
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }
@@ -85,6 +87,8 @@ export async function getPendingNames(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 422:
             return { success: false, error: "Validation error" };
         default:
@@ -135,6 +139,8 @@ export async function fillNames(
             return { success: true };
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "An item is not in this vault, or a name already exists" };
         case 422:

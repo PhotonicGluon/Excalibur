@@ -38,6 +38,8 @@ export async function getLatestAttestation(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }

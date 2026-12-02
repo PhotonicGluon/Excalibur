@@ -59,6 +59,8 @@ export async function downloadFile(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item not found or is not a file" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 422:
             return { success: false, error: "Validation error" };
         default:

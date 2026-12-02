@@ -42,6 +42,8 @@ export async function checkItem(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Item not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }
@@ -93,6 +95,8 @@ export async function checkNames(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Folder not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }
@@ -146,6 +150,8 @@ export async function checkDir(
             return { success: false, error: "Unauthorized" };
         case 404:
             return { success: false, error: "Directory not found" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }

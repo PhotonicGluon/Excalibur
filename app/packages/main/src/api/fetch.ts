@@ -7,14 +7,21 @@ import { getURLEncodedPath } from "@lib/url";
  * @param url the URL to fetch
  * @param options the options to pass to fetch
  * @param timeout the timeout, in seconds. If null, no timeout is applied
- * @returns the response from fetch
- * @throws {TypeError} if the fetch fails
+ * @returns the response from fetch, or 408 if the request times out, or 418 if the request fails
+ *      for any other reason
  */
 export async function timedFetch(url: string, options?: RequestInit, timeout: number | null = 3): Promise<Response> {
-    return globalThis.fetch(url, {
-        ...options,
-        signal: timeout ? AbortSignal.timeout(timeout * 1000) : undefined,
-    });
+    try {
+        return await globalThis.fetch(url, {
+            ...options,
+            signal: timeout ? AbortSignal.timeout(timeout * 1000) : undefined,
+        });
+    } catch (error) {
+        if (error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError")) {
+            return new Response("Request timed out", { status: 408 }); // 408 Request Timeout
+        }
+        return new Response(`${error}`, { status: 418 }); // 418 I'm a teapot (placeholder for generic error)
+    }
 }
 
 /**
@@ -24,6 +31,8 @@ export async function timedFetch(url: string, options?: RequestInit, timeout: nu
  * @param method HTTP method
  * @param timeout the timeout, in seconds. If null or 0, no timeout is applied
  * @returns XMLHttpRequest with the timeout
+ * @note when there is a timeout, the `timeout` event fires instead of `load`. Callers are
+ *      responsible for registering a `timeout` listener and treating it as a 408
  */
 export function timedXHR(url: string, method: string, timeout: number | null = 3): XMLHttpRequest {
     const xhr = new XMLHttpRequest();
@@ -39,8 +48,8 @@ export function timedXHR(url: string, method: string, timeout: number | null = 3
  * @param masterKey the master key to use for generating the PoP
  * @param options the options to pass to fetch
  * @param timeout the timeout, in seconds. If null, no timeout is applied
- * @returns the response from fetch
- * @throws {TypeError} if the fetch fails
+ * @returns the response from fetch, or 408 if the request times out, or 418 if the request fails
+ * for any other reason
  */
 export async function popFetch(
     url: string,
@@ -75,6 +84,8 @@ export async function popFetch(
  * @param method HTTP method
  * @param timeout the timeout, in seconds. If null or 0, no timeout is applied
  * @returns XMLHttpRequest with the timeout and PoP
+ * @note when there is a timeout, the `timeout` event fires instead of `load`. Callers are
+ *      responsible for registering a `timeout` listener and treating it as a 408
  */
 export function popXHR(
     url: string,

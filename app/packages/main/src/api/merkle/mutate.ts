@@ -49,6 +49,8 @@ export async function applyMutation(
             break; // Continue with normal flow
         case 401:
             return { success: false, error: "Unauthorized" };
+        case 408:
+            return { success: false, error: "Request timeout" };
         case 409:
             return { success: false, error: "Mutation is invalid", conflict: true };
         default:

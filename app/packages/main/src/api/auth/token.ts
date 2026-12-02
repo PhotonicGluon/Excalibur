@@ -22,6 +22,8 @@ export async function getNewToken(auth: AuthProvider): Promise<{ success: boolea
             break;
         case 401:
             return { success: false, error: await response.text() };
+        case 408:
+            return { success: false, error: "Request timeout" };
         default:
             return { success: false, error: "Unknown error" };
     }
