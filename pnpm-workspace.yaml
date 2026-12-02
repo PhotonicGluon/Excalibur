@@ -7,7 +7,7 @@ auditConfig:
     - GHSA-848j-6mx2-7j84 # Unfixed vulnerability in elliptic
 
 minimumReleaseAge: 7200 # 5 days, expressed in minutes
-minimumReleaseAgeExclude: [cross-spawn@7.1.0]
+minimumReleaseAgeExclude: [ cross-spawn@7.1.0, tar@8.0.0 ]
 
 blockExoticSubdeps: true
 
@@ -35,6 +35,7 @@ overrides:
   # Security
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  tar@>=7.5.22 <8.0.0: ^8.0.0
 
 patchedDependencies:
   randombytes@2.1.0: app/packages/main/patches/randombytes@2.1.0.patch # To upgrade to latest (b4eb4126fccc503e375853ca7b3e96aaa34af9e6)
