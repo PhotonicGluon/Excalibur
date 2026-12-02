@@ -121,7 +121,7 @@ def get_dirty_items_endpoint(
 )
 def is_dirty_endpoint(
     credentials: Annotated[Credentials, Depends(get_credentials)],
-    item_id: Annotated[UUID, Path(description="The item ID to check")],
+    item_id: Annotated[str, Path(description="The item ID to check")],
     response: Response,
     processed_item_id: str = Depends(process_path_param("item_id")),
 ):

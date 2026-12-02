@@ -21,7 +21,7 @@ from excalibur_server.src.files.structures import Directory, File
 )
 def subtree_endpoint(
     credentials: Annotated[Credentials, Depends(get_credentials)],
-    item_id: Annotated[UUID, Path(description="The ID of the folder to get the subtree of")],
+    item_id: Annotated[str, Path(description="The ID of the folder to get the subtree of")],
     processed_item_id: str = Depends(process_path_param("item_id")),
 ) -> list[File | Directory]:
     """
