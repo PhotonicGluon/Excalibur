@@ -2011,8 +2011,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  cross-spawn@7.1.0:
-    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crypto-browserify@3.12.1:
@@ -5065,7 +5065,7 @@ snapshots:
       '@ionic/utils-process': 2.1.11(supports-color@11.0.0)
       '@ionic/utils-stream': 3.1.6(supports-color@11.0.0)
       '@ionic/utils-terminal': 2.3.4(supports-color@11.0.0)
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       debug: 4.3.4(supports-color@11.0.0)
       tslib: 2.6.2
     transitivePeerDependencies:
@@ -5078,7 +5078,7 @@ snapshots:
       '@ionic/utils-process': 2.1.12(supports-color@11.0.0)
       '@ionic/utils-stream': 3.1.7(supports-color@11.0.0)
       '@ionic/utils-terminal': 2.3.5(supports-color@11.0.0)
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@11.0.0)
       tslib: 2.9.1
     transitivePeerDependencies:
@@ -5143,7 +5143,7 @@ snapshots:
 
   '@malept/cross-spawn-promise@2.0.0':
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
 
   '@malept/flatpak-bundler@0.4.0(supports-color@11.0.0)':
     dependencies:
@@ -5399,7 +5399,7 @@ snapshots:
       '@prettier/plugin-xml': 2.2.0
       '@trapezedev/gradle-parse': 7.1.13
       '@xmldom/xmldom': 0.9.12
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       diff: 5.2.2
       gradle-to-js: 2.0.1
       kleur: 4.1.5
@@ -6032,7 +6032,7 @@ snapshots:
       '@types/debug': 4.1.13
       builder-util-runtime: 9.7.0(supports-color@11.0.0)
       chalk: 4.1.2
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@11.0.0)
       fs-extra: 10.1.0
       http-proxy-agent: 7.0.2(supports-color@11.0.0)
@@ -6192,9 +6192,9 @@ snapshots:
   cross-env@10.1.0:
     dependencies:
       '@epic-web/invariant': 1.0.0
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
 
-  cross-spawn@7.1.0:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -6662,7 +6662,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.10
       ajv: 6.15.0
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@11.0.0)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -6721,7 +6721,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
