@@ -19,7 +19,7 @@ jobs:
         strategy:
             fail-fast: true # Stop the other shards as soon as one fails
             matrix:
-                shard: [1, 2, 3]
+                shard: [1, 2, 3, 4]
         steps:
             - uses: actions/checkout@v7
 
