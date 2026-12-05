@@ -34,9 +34,9 @@ class RoutingTree(BaseModel):
         """
         Traverses the routing tree to find encrypted routes for a given path.
 
-        :param path: The path to traverse, starting from the root of the routing tree.
-        :return: A dictionary of HTTP methods to their corresponding encrypted route configurations
-                if the path matches a segment in the routing tree, otherwise an empty dictionary.
+        :param path: the path to traverse, starting from the root of the routing tree
+        :return: a dictionary of HTTP methods to their corresponding encrypted route configurations
+                if the path matches a segment in the routing tree, otherwise an empty dictionary
         """
 
         path = path.removeprefix("/").removesuffix("/")

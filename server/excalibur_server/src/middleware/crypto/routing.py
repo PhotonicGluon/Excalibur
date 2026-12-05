@@ -149,6 +149,7 @@ MERKLE_ROUTING_TREE = RoutingTree(
         "dirty": RoutingTree(
             segment="dirty",
             encrypted_routes={
+                "HEAD": EncryptedRoute(),
                 "GET": EncryptedRoute(),
             },
         ),
