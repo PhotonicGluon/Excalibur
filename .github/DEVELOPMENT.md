@@ -181,6 +181,12 @@ pnpm run test:component
 
 These test the application's functionality in a more realistic environment, but still without needing to spawn a graphical interface. This will also interact with the Excalibur Server API. We use [Playwright](https://playwright.dev/) to handle these end-to-end tests. They run in parallel, with each worker using its own test account.
 
+Before you run the E2E tests for the first time, you'll need to install the `chromium` browser, like with the component tests. To do so, within the `app/packages/main` directory, run
+
+```bash
+pnpm exec playwright install chromium
+```
+
 Within the root directory, run
 
 ```bash
