@@ -24,8 +24,8 @@ class RouteEncryptionMiddleware:
         """
         Constructor
 
-        :param app: The ASGI app
-        :param encrypt_response: Whether to encrypt the response
+        :param app: the ASGI app
+        :param encrypt_response: whether to encrypt the response
         """
 
         self.app = app
@@ -35,9 +35,9 @@ class RouteEncryptionMiddleware:
         """
         Handles the request
 
-        :param scope: The scope
-        :param receive: The receive function
-        :param send: The send function
+        :param scope: the scope
+        :param receive: the receive function
+        :param send: the send function
         """
 
         # We only handle HTTP requests
@@ -68,9 +68,9 @@ class EncryptionHandler:
         """
         Constructor
 
-        :param app: The ASGI app
-        :param route_data: The route data
-        :param encrypt_response: Whether to encrypt the response
+        :param app: the ASGI app
+        :param route_data: the route data
+        :param encrypt_response: whether to encrypt the response
         """
 
         self.app = app
@@ -93,9 +93,9 @@ class EncryptionHandler:
         """
         Handles the request.
 
-        :param scope: The scope
-        :param receive: The receive function
-        :param send: The send function
+        :param scope: the scope
+        :param receive: the receive function
+        :param send: the send function
         """
 
         self._scope = scope
@@ -126,7 +126,7 @@ class EncryptionHandler:
         """
         Tries to set the E2EE key.
 
-        :param headers: The headers
+        :param headers: the headers
         """
 
         if self._e2ee_key is not None:
@@ -158,8 +158,8 @@ class EncryptionHandler:
         """
         Decrypts the request.
 
-        :param message: The message to decrypt
-        :return: The decrypted message
+        :param message: the message to decrypt
+        :return: the decrypted message
         """
 
         # Collect entire encrypted body before touching plaintext
@@ -211,7 +211,9 @@ class EncryptionHandler:
         """
         Encrypts the response and send it.
 
-        :param message: The message to encrypt
+        :param message: the message to encrypt
+        :raises ValueError: if the response has no `Content-Length` header
+        :raises ValueError: if the body ends before the declared `Content-Length` has been supplied
         """
 
         # Encrypt response
@@ -251,6 +253,7 @@ class EncryptionHandler:
                 # For some reason, in production mode, uvicorn may sometimes send an empty message to mark the end of
                 # the body. We don't need to encrypt it (since the body has already ended and encrypted) but we still
                 # need to send it to tell the client that the response has ended.
+                self._check_response_complete(message)
                 await self._send(message)
                 return
 
@@ -272,6 +275,7 @@ class EncryptionHandler:
                 footer = self._exef.encryptor.get()
                 to_send += footer
 
+            self._check_response_complete(message)
             message["body"] = to_send
 
             # Update headers
@@ -283,12 +287,23 @@ class EncryptionHandler:
             await self._send(message)
             logger.debug(f"s>c {len(to_send)} encrypted bytes")
 
+    def _check_response_complete(self, message: Message):
+        """
+        Checks that the encryption is complete if this is the last message of the response body.
+
+        :param message: the response body message
+        :raises ValueError: if the body ends before the encryption is complete
+        """
+
+        if not message.get("more_body", False) and not self._exef.encryptor.fully_processed:
+            raise ValueError("response body is shorter than the declared Content-Length")
+
     def _receive_wrapper(self, scope: Scope) -> Callable[[], Awaitable[Message]]:
         """
         Wrapper for the receive function.
 
-        :param scope: The scope
-        :return: The receive function, which decrypts the request if needed
+        :param scope: the scope
+        :return: the receive function, which decrypts the request if needed
         """
 
         async def wrapper() -> Message:
@@ -320,14 +335,14 @@ class EncryptionHandler:
         """
         Wrapper for the send function.
 
-        :return: The send function, which encrypts the response if needed
+        :return: the send function, which encrypts the response if needed
         """
 
         async def wrapper(message: Message) -> None:
             """
             Handles the outgoing response.
 
-            :param message: The message to be sent
+            :param message: the message to be sent
             """
 
             if self._to_raise_credentials_exception:

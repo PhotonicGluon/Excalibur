@@ -1,8 +1,10 @@
+import asyncio
 import json
 from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.testclient import TestClient
 
 from excalibur_server.api.app import app
@@ -10,6 +12,8 @@ from excalibur_server.api.cache import MASTER_KEYS_CACHE
 from excalibur_server.src.auth.credentials import generate_auth_token
 from excalibur_server.src.crypto.exef import ExEF
 from excalibur_server.src.crypto.exef.v4.structures import HEADER_SIZE, TAG_SIZE
+from excalibur_server.src.middleware.crypto.middleware import EncryptionHandler
+from excalibur_server.src.middleware.crypto.structures import EncryptedRoute
 
 TEST_KEY = b"one demo 16B key"
 TEST_COMM_UUID = "middleware-test-uuid"
@@ -102,3 +106,58 @@ class TestEncryptedBodyIntegrity:
                 content=tampered,
             )
         assert response.status_code == 401
+
+
+async def _encrypt_through_middleware(app, auth_header) -> bytes:
+    """
+    Runs the app's response through the encryption handler, and returns the body that was sent.
+    """
+
+    handler = EncryptionHandler(app, EncryptedRoute(encrypted_body=False), encrypt_response=True)
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "headers": [(b"authorization", auth_header["Authorization"].encode())],
+        "asgi": {"spec_version": "2.4"},  # So that `StreamingResponse` does not listen for a disconnect
+    }
+    sent = []
+
+    async def receive():
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message.get("body", b""))
+
+    await handler(scope, receive, send)
+    return b"".join(sent)
+
+
+def _streaming_response(chunks: list[bytes], length: int) -> StreamingResponse:
+    return StreamingResponse(iter(chunks), headers={"Content-Length": str(length)})
+
+
+class TestEncryptedResponseCompleteness:
+    @pytest.mark.parametrize(
+        "make_response",
+        [
+            lambda _: Response(b""),
+            lambda path: FileResponse(path),
+            lambda _: _streaming_response([], 0),
+            lambda _: _streaming_response([b""], 0),
+            lambda _: _streaming_response([b"", b""], 0),
+        ],
+        ids=["response", "file", "stream-no-chunks", "stream-empty-chunk", "stream-empty-chunks"],
+    )
+    def test_empty_response_is_fully_encrypted(self, make_response, auth_header, tmp_path):
+        path = tmp_path / "empty"
+        path.touch()
+
+        output = asyncio.run(_encrypt_through_middleware(make_response(path), auth_header))
+
+        assert len(output) == ExEF.compute_encrypted_size(0)
+        assert ExEF(TEST_KEY).decrypt(output) == b""
+
+    @pytest.mark.parametrize("chunks", [[], [b""], [b"Hello"]], ids=["no-chunks", "empty-chunk", "partial"])
+    def test_short_response_is_rejected(self, chunks, auth_header):
+        with pytest.raises(ValueError, match="shorter than the declared Content-Length"):
+            asyncio.run(_encrypt_through_middleware(_streaming_response(chunks, 12), auth_header))
