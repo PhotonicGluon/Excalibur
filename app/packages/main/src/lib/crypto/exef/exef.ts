@@ -293,6 +293,11 @@ export default class ExEF {
                     }
                 }
 
+                if (!encryptor.fullyProcessed) {
+                    // Pass an empty buffer to trigger the encryptor to emit its final chunk
+                    await encryptor.update(Buffer.alloc(0));
+                }
+
                 // Flush whatever the encryptor still holds
                 // (i.e., the trailing chunk, and for v3 the footer)
                 while (true) {
@@ -301,6 +306,11 @@ export default class ExEF {
                         break;
                     }
                     controller.enqueue(remaining);
+                }
+
+                // Don't let a short input stream pass as a successful (but truncated) encryption
+                if (!encryptor.fullyProcessed) {
+                    throw new Error("plaintext supplied is less than declared length");
                 }
 
                 // Close stream

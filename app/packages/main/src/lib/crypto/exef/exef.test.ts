@@ -40,6 +40,16 @@ function _generateInvalidVersion(version: number) {
     return Buffer.concat([SAMPLE_V3_192.subarray(0, 4), Buffer.from([version]), SAMPLE_V3_192.subarray(5)]);
 }
 
+/** Creates a stream that yields exactly the given chunks */
+function _streamOf(...chunks: Buffer[]): ReadableStream<Buffer> {
+    return new ReadableStream<Buffer>({
+        start(controller) {
+            chunks.forEach((chunk) => controller.enqueue(chunk));
+            controller.close();
+        },
+    });
+}
+
 // Tests
 describe("identifyVersion", () => {
     it("should identify the supported versions", () => {
@@ -115,6 +125,39 @@ describe("ExEF", () => {
             const parsed = new ExEF(KEY, { version: 4, salt: SALT, strength: 192, exponent: 12 });
             const stream = parsed.encryptStream(MULTI_CHUNK_PT.length, chunkData(MULTI_CHUNK_PT, 123));
             expect(sha256(await collectStream(stream)).toString("hex")).toBe(MULTI_CHUNK_SHA256);
+        });
+
+        describe("encrypt stream of an empty plaintext", () => {
+            const inputs: [string, Buffer[]][] = [
+                ["no chunks", []],
+                ["a single empty chunk", [Buffer.alloc(0)]],
+            ];
+
+            describe.each(inputs)("given as %s", (_, chunks) => {
+                it("ExEF v3", async () => {
+                    const options = { version: 3 as const, nonce: NONCE, strength: 192 as const };
+                    const output = await collectStream(new ExEF(KEY, options).encryptStream(0, _streamOf(...chunks)));
+                    const expected = await new ExEF(KEY, options).encrypt(Buffer.alloc(0));
+                    expect(output.toString("hex")).toBe(expected.toString("hex"));
+                });
+
+                it("ExEF v4", async () => {
+                    const parsed = new ExEF(KEY, { version: 4, salt: SALT, strength: 192 });
+                    const output = await collectStream(parsed.encryptStream(0, _streamOf(...chunks)));
+                    expect(output.toString("hex")).toBe(SAMPLE_V4_EMPTY.toString("hex"));
+                });
+            });
+        });
+
+        describe.each([3, 4] as const)("(ExEF v%i) encrypt stream of a short input", (version) => {
+            it.each([
+                ["nothing", []],
+                ["only part of the plaintext", [Buffer.from("Hello")]],
+            ])("should reject a stream that supplies %s", async (_, chunks) => {
+                const parsed = new ExEF(KEY, { version, nonce: NONCE, salt: SALT, strength: 192 });
+                const stream = parsed.encryptStream(12, _streamOf(...chunks));
+                await expect(collectStream(stream)).rejects.toThrow("plaintext supplied is less than declared length");
+            });
         });
 
         describe("decrypt stream", () => {

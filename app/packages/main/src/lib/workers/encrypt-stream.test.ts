@@ -48,6 +48,12 @@ describe("encryption worker", () => {
         expect(output.toString("hex")).toBe((await doubleEncrypt(pt)).toString("hex"));
     });
 
+    it("should reject a stream shorter than the declared size", async () => {
+        await expect(run(streamOf(Buffer.from("Hello", "utf-8")), 12)).rejects.toThrow(
+            "plaintext supplied is less than declared length",
+        );
+    });
+
     // An empty file's `blob.stream()` yields no chunks, but other sources might yield an empty one
     describe.each([
         ["no chunks", () => streamOf()],
