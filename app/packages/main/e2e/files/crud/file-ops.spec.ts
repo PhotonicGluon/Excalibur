@@ -23,6 +23,10 @@ test.beforeEach(async ({ page, account }) => {
 
 test.describe("Upload and Download Operations", () => {
     test.describe("Single-file Upload and Download", () => {
+        test("should handle empty file", async ({ page }) => {
+            await createFile(page, 0);
+        });
+
         test("should handle small file", async ({ page }) => {
             await createFile(page, SMALL_SIZE);
         });
@@ -33,6 +37,13 @@ test.describe("Upload and Download Operations", () => {
     });
 
     test.describe("Multi-file Upload and Download", () => {
+        test("should handle empty files", async ({ page }) => {
+            await createFile(
+                page,
+                Array.from({ length: 5 }, () => 0),
+            );
+        });
+
         test("should handle small files", async ({ page }) => {
             await createFile(
                 page,
