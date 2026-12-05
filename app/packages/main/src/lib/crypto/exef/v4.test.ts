@@ -32,7 +32,7 @@ const EXEFS_V4 = {
 };
 
 /** The encryption of the empty plaintext under KEY and SALT, at a strength of 192 bits */
-const SAMPLE_V4_EMPTY = Buffer.from(
+export const SAMPLE_V4_EMPTY = Buffer.from(
     "45784546040210000000010000000000000008abababababababababababababababababababababababababababababababab00000000002c433d76b017c99929344fbe0d2740ffa6c17a827f051b23",
     "hex",
 );
