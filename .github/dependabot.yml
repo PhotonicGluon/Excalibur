@@ -9,7 +9,8 @@ updates:
     directory: "/"
     target-branch: "stable"
     schedule:
-      interval: "weekly"
+      interval: "cron"
+      cronjob: 0 4 * * 2
     cooldown:
       default-days: 5
     open-pull-requests-limit: 15
@@ -47,7 +48,8 @@ updates:
     directory: "/server"
     target-branch: "stable"
     schedule:
-      interval: "weekly"
+      interval: "cron"
+      cronjob: 0 4 * * 5
     cooldown:
       default-days: 5
     open-pull-requests-limit: 10
