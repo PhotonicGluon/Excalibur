@@ -23,7 +23,7 @@ test.describe("Check Job Cancellations", () => {
         const fileName = (await createFile(page, 1e6, true))[0];
 
         // Check that the job is listed
-        await page.locator("ion-modal ion-button[aria-label='Expand Modal']").click();
+        await page.locator("ion-modal").getByRole("button", { name: "Expand Modal" }).click();
         await expect(page.locator("ion-modal ion-content")).not.toHaveText("No active jobs");
 
         const jobEntry = page.locator("ion-modal ion-content").getByText(fileName);
@@ -33,7 +33,7 @@ test.describe("Check Job Cancellations", () => {
         await page.locator(".circular-progress-bar").locator("..").click();
 
         await expect(page.locator("ion-modal ion-content")).toHaveText("No active jobs");
-        await page.locator("ion-modal ion-button[aria-label='Collapse Modal']").click();
+        await page.locator("ion-modal").getByRole("button", { name: "Collapse Modal" }).click();
 
         // FIXME: Now the file uploads way too fast because of the Crypto improvements... so the cancellation
         //        doesn't have time to take effect
@@ -50,7 +50,7 @@ test.describe("Check Job Cancellations", () => {
         await item(page, fileName).click();
 
         // Check that the job is listed
-        await page.locator("ion-modal ion-button[aria-label='Expand Modal']").click();
+        await page.locator("ion-modal").getByRole("button", { name: "Expand Modal" }).click();
         await expect(page.locator("ion-modal ion-content")).not.toHaveText("No active jobs");
 
         const jobEntry = page.locator("ion-modal ion-content").getByText(fileName);
@@ -60,7 +60,7 @@ test.describe("Check Job Cancellations", () => {
         await page.locator(".circular-progress-bar").locator("..").click();
 
         await expect(page.locator("ion-modal ion-content")).toHaveText("No active jobs");
-        await page.locator("ion-modal ion-button[aria-label='Collapse Modal']").click();
+        await page.locator("ion-modal").getByRole("button", { name: "Collapse Modal" }).click();
 
         // FIXME: Now the file downloads way too fast because of the Crypto improvements... so the cancellation
         //        doesn't have time to take effect

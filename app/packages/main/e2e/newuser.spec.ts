@@ -8,9 +8,9 @@ test.describe("New User Page", () => {
         await page.goto("/new-user");
 
         await expect(page.locator(".buttons-first-slot > .button")).toBeAttached(); // Back button
-        await expect(page.locator("[label='Username']")).toBeAttached();
-        await expect(page.locator("[label='Password']")).toBeAttached();
-        await expect(page.locator("[label='Confirm Password']")).toBeAttached();
+        await expect(page.getByLabel("Username", { exact: true })).toBeAttached();
+        await expect(page.getByLabel("Password", { exact: true })).toBeAttached();
+        await expect(page.getByLabel("Confirm Password", { exact: true })).toBeAttached();
         await expect(page.locator("#ack-input input")).toHaveCount(24);
     });
 

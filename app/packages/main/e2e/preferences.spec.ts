@@ -41,7 +41,7 @@ test.describe("Check Account Preferences", () => {
 
         await page.locator("#save-changes-button").click();
         await expect(page.locator("ion-modal").first()).toBeAttached();
-        await page.locator("ion-modal [label='Password'] input").fill(oldPassword);
+        await page.locator("ion-modal").getByLabel("Password", { exact: true }).fill(oldPassword);
         await page.locator("ion-modal ion-footer ion-button").click();
         await expect(page.locator("ion-toast[color='success']").first()).toBeAttached({ timeout: 30_000 });
 
@@ -58,16 +58,16 @@ test.describe("Check Account Preferences", () => {
         const changedPassword = `password-${Date.now()}`;
 
         // Fill in new password
-        const passwordInput = page.locator("ion-grid [label='Password'] input");
+        const passwordInput = page.locator("ion-grid").getByLabel("Password", { exact: true });
         await passwordInput.fill(changedPassword);
         await passwordInput.press("Enter");
-        const confirmPasswordInput = page.locator("ion-grid [label='Confirm Password'] input");
+        const confirmPasswordInput = page.locator("ion-grid").getByLabel("Confirm Password", { exact: true });
         await confirmPasswordInput.fill(changedPassword);
         await confirmPasswordInput.press("Enter");
 
         await page.locator("#save-changes-button").click();
         await expect(page.locator("ion-modal").first()).toBeAttached();
-        await page.locator("ion-modal [label='Password'] input").fill(oldPassword);
+        await page.locator("ion-modal").getByLabel("Password", { exact: true }).fill(oldPassword);
         await page.locator("ion-modal ion-footer ion-button").click();
 
         await expect(page.locator("ion-toast[color='success']").first()).toBeAttached({ timeout: 30_000 });

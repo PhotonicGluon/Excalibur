@@ -129,8 +129,8 @@ export async function login(
     await page.goto("/login");
 
     // Login using form
-    await page.locator("[label='Username'] input").fill(username);
-    await page.locator("[label='Password'] input").fill(password);
+    await page.getByLabel("Username", { exact: true }).fill(username);
+    await page.getByLabel("Password", { exact: true }).fill(password);
     await page.locator("#login-button").click();
 
     if (expectToFail) {
@@ -196,9 +196,9 @@ export async function signup(page: Page, username: string, password: string, fai
     expect(ack).toHaveLength(24);
 
     // Fill in signup form
-    await page.locator("[label='Username'] input").fill(username);
-    await page.locator("[label='Password'] input").fill(password);
-    await page.locator("[label='Confirm Password'] input").fill(password);
+    await page.getByLabel("Username", { exact: true }).fill(username);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByLabel("Confirm Password", { exact: true }).fill(password);
 
     // Fill in Account Creation Key (ACK) by pasting into the first input box
     await page
