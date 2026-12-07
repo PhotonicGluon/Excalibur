@@ -92,8 +92,18 @@ const FabButton: React.FC<{ onCreateFolder: () => void; isJobsDialogOpen: boolea
 
 const FileExplorer: React.FC = () => {
     // Get file path parameter
-    const params = useParams<{ [idx: number]: string }>();
-    const requestedPath = params[0] ? params[0] : "."; // "." means root folder
+    const params = useParams();
+    const requestedPath =
+        params["*"]
+            ?.split("/")
+            .map((part) => {
+                try {
+                    return decodeURIComponent(part);
+                } catch {
+                    return part;
+                }
+            })
+            .join("/") || "."; // "." means root folder
 
     // Contexts
     const auth = useAuth();
