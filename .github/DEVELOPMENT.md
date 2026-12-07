@@ -94,7 +94,7 @@ Note the target ID of the device you want to run the app on.
 Finally, without closing the web server, we can run
 
 ```bash
-pnpm exec cap run android --target=[DEVICE_TARGET] --live-reload --no-sync --port=8100 --host=[HOST_IP]
+pnpm exec cap run android --target=[DEVICE_TARGET] --no-sync --host=http://[HOST_IP]:8100
 ```
 
 > [!TIP]
@@ -105,7 +105,7 @@ Once the app starts on the device, assuming that the server is using the default
 ##### Android Studio
 
 > [!IMPORTANT]
-> This is for developers who want to develop in Android Studio. We require Android Studio Otter | 2025.2.1 or newer.
+> This is for developers who want to develop in Android Studio. We require Android Studio 2026.1.4 or newer.
 
 We first need the Vite project to be built. While in the `app/packages/main` directory, run
 
