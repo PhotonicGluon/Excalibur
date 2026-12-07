@@ -28,14 +28,14 @@
         "supports-color": "~11.0.0"
     },
     "engines": {
-        "node": ">=22.0.0",
+        "node": ">=24.23.0",
         "pnpm": ">=12"
     },
     "packageManager": "pnpm@12.21.0",
     "devEngines": {
         "runtime": {
             "name": "node",
-            "version": "^22.0.0",
+            "version": "^24.23.0",
             "onFail": "download"
         }
     }
