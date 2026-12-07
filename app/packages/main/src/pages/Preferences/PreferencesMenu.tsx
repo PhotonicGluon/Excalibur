@@ -1,5 +1,3 @@
-import { RouteComponentProps } from "react-router";
-
 import {
     IonButton,
     IonButtons,
@@ -16,7 +14,7 @@ import {
 } from "@ionic/react";
 import { arrowBack } from "ionicons/icons";
 
-const PreferencesMenu: React.FC<RouteComponentProps> = () => {
+const PreferencesMenu: React.FC = () => {
     // Contexts
     const router = useIonRouter();
 
