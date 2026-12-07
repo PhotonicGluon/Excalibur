@@ -136,10 +136,10 @@ const App: React.FC = () => {
                     )}
 
                     {/* Welcome */}
-                    <Route exact path="/welcome" component={Welcome} />
+                    <Route path="/welcome" element={<Welcome />} />
 
                     {/* Authentication */}
-                    <Route exact path="/server-choice" component={ServerChoice} />
+                    <Route path="/server-choice" element={<ServerChoice />} />
                     <NeedServerURLRoute exact path="/login" component={Login} />
                     <NeedServerURLRoute exact path="/new-user" component={NewUser} />
 
@@ -148,17 +148,17 @@ const App: React.FC = () => {
                     <PrivateRoute path="/files/*" component={FileExplorer} />
 
                     {/* Configuration pages */}
-                    <Route exact path="/settings" component={SettingsMenu} />
-                    <Route exact path="/settings/interface" component={InterfaceSettings} />
-                    <Route exact path="/settings/operations" component={OperationsSettings} />
-                    <Route exact path="/settings/update" component={UpdateSettings} />
+                    <Route path="/settings" element={<SettingsMenu />} />
+                    <Route path="/settings/interface" element={<InterfaceSettings />} />
+                    <Route path="/settings/operations" element={<OperationsSettings />} />
+                    <Route path="/settings/update" element={<UpdateSettings />} />
 
                     <PrivateRoute exact path="/preferences" component={PreferencesMenu} />
                     <PrivateRoute exact path="/preferences/account" component={AccountPreferences} />
                     <PrivateRoute exact path="/preferences/data" component={DataPreferences} />
 
                     {/* Testing */}
-                    <Route path="/dev/*" component={DevPages} />
+                    <Route path="/dev/*" element={<DevPages />} />
                 </IonRouterOutlet>
             </TheRouter>
         </IonApp>

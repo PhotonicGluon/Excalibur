@@ -16,11 +16,11 @@ const DevPages: React.FC = () => {
 
     return (
         <>
-            <Route path="/dev/test" component={TestPage} />
-            <Route path="/dev/exef" component={ExEFPage} />
-            <Route path="/dev/jobs" component={JobsPage} />
-            <Route path="/dev/modal" component={ModalPage} />
-            <Route path="/dev/bench" component={CryptoBenchPage} />
+            <Route path="/dev/test" element={<TestPage />} />
+            <Route path="/dev/exef" element={<ExEFPage />} />
+            <Route path="/dev/jobs" element={<JobsPage />} />
+            <Route path="/dev/modal" element={<ModalPage />} />
+            <Route path="/dev/bench" element={<CryptoBenchPage />} />
         </>
     );
 };
