@@ -1,11 +1,17 @@
 apply plugin: "com.android.application"
-apply plugin: "kotlin-android"
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.excalibur.app"
+    namespace = "dev.photonic.excalibur"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.excalibur.app"
+        applicationId "dev.photonic.excalibur"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 10
         versionName "0.10.0"
@@ -18,15 +24,9 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            minifyEnabled true  // TODO: Test if this works with the current setup. Otherwise, revert to false
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
-    }
-}
-
-repositories {
-    flatDir {
-        dirs "../capacitor-cordova-android-plugins/src/main/libs", "libs"
     }
 }
 
