@@ -7,7 +7,9 @@ describe("<PasswordInput />", () => {
     describe("single mode", () => {
         it("renders with a placeholder", async () => {
             await render(<PasswordInput />);
-            await expect.element(page.getByCss("ion-input")).toHaveAttribute("placeholder", "My secure password!");
+            await expect
+                .element(page.getByCss("ion-input input"))
+                .toHaveAttribute("placeholder", "My secure password!");
         });
 
         it("renders with initial value", async () => {
@@ -53,7 +55,7 @@ describe("<PasswordInput />", () => {
 
             const onPasswordChange = vi.fn();
             await render(<PasswordInput confirmation onPasswordChange={onPasswordChange} />);
-            await page.getByCss("[label='Password'] ion-input-password-toggle").click();
+            await page.getByCss("ion-input").nth(0).getByCss("ion-input-password-toggle").click();
             await userEvent.type(page.getByCss("ion-input input").nth(0), PASSWORD);
 
             for (let i = 1; i <= PASSWORD.length; i++) {

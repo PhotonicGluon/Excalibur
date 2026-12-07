@@ -47,7 +47,7 @@ describe("<JobsModal />", () => {
         await renderComponent({ jobs }, true, () => {});
 
         await expect.element(page.getByCss("ion-modal ion-title").getByText("No Jobs")).toBeVisible();
-        await page.getByCss("ion-button[aria-label='Expand Modal']").click();
+        await page.getByRole("button", { name: "Expand Modal" }).click();
         await expect.element(page.getByCss("ion-modal ion-content").getByText("No active jobs")).toBeVisible();
     });
 
