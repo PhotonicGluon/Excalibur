@@ -1,6 +1,9 @@
 from base64 import b64encode, urlsafe_b64encode
+from hashlib import sha256
 from uuid import UUID, uuid4
 
+import httpx2
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -26,13 +29,21 @@ def _details(parent_id: UUID, name: str, item_id: UUID | None = None) -> tuple[U
 
 
 def _tag(parent_id: UUID, name: str) -> bytes:
-    from hashlib import sha256
-
     return sha256(parent_id.bytes + name.encode()).digest()
 
 
 def _wrap(value: str) -> str:
     return b64encode(ExEF(b"one demo 16B key").encrypt(value.encode()), altchars=b"-_").decode()
+
+
+def _upload_encrypted(client: TestClient, parent_id: UUID, name: str, body: bytes) -> tuple[UUID, httpx2.Response]:
+    item_id, _, details = _details(parent_id, name)
+    response = client.post(
+        f"/api/files/upload/{_wrap(str(parent_id))}/{_wrap(details)}?force=true",
+        headers={"Content-Type": "application/octet-stream", "X-Encrypted": "true"},
+        content=body,
+    )
+    return item_id, response
 
 
 # Test class
@@ -254,3 +265,45 @@ class TestUploadMerkleEffects:
         assert returned_id == str(new_id)
         assert get_item(original_id) is None
         assert_dirty(root_id, root_version)
+
+
+@pytest.mark.parametrize(
+    "corrupt",
+    [
+        pytest.param(lambda body: body[:-1] + bytes([body[-1] ^ 1]), id="bad_tag"),
+        pytest.param(lambda body: body[:-8], id="truncated"),
+        pytest.param(lambda body: b"", id="empty"),
+    ],
+)
+class TestRejectedUpload:
+    def test_stores_nothing(self, test_user, auth_client: TestClient, corrupt):
+        root_id = test_user["root_id"]
+        body = corrupt(ExEF(b"one demo 16B key").encrypt(b"content"))
+
+        item_id, response = _upload_encrypted(auth_client, root_id, f"test-{uuid4().hex}", body)
+        assert response.status_code == 401
+        assert get_item(item_id) is None
+
+    def test_content_mac_inputs_afterwards(self, test_user, auth_client: TestClient, corrupt):
+        root_id = test_user["root_id"]
+        body = corrupt(ExEF(b"one demo 16B key").encrypt(b"content"))
+
+        item_id, _ = _upload_encrypted(auth_client, root_id, f"test-{uuid4().hex}", body)
+        response = auth_client.post("/api/merkle/content-mac-inputs", json=[str(item_id)])
+        assert response.status_code == 200
+
+    def test_keeps_existing_file(self, test_user, auth_client: TestClient, corrupt):
+        root_id = test_user["root_id"]
+        name = f"test-{uuid4().hex}"
+        body = ExEF(b"one demo 16B key").encrypt(b"content")
+
+        # Initial upload should be OK
+        item_id, response = _upload_encrypted(auth_client, root_id, name, body)
+        assert response.status_code == 201
+        uploaded_file = CONFIG.storage.vault_folder / get_item(item_id).system_path
+
+        # A rejected overwrite must leave the original alone
+        _, response = _upload_encrypted(auth_client, root_id, name, corrupt(body))
+        assert response.status_code == 401
+        assert get_item(item_id) is not None
+        assert uploaded_file.read_bytes() == b"content"
