@@ -12,6 +12,13 @@ import { Attestation, VaultState } from "./structures";
 import { syncMerkleTree } from "./sync";
 import { computeTree } from "./tree";
 
+/**
+ * Number of files per request when verifying a folder.
+ *
+ * Purposely set small so that progress updates are frequent.
+ */
+const VERIFY_FOLDER_CHUNK_SIZE = 50;
+
 interface VerifyResult {
     success: boolean;
     error?: string;
@@ -124,10 +131,16 @@ export async function verifyVaultIntegrity(auth: AuthProvider): Promise<VerifyRe
  *
  * @param auth the current authentication provider
  * @param targetID the ID of the item to verify. It is assumed that this is *not* the root ID
+ * @param onProgress an optional callback to report what the verification is doing
  * @returns the verification result, or an error if the verification failed
  */
-export async function verifyItemIntegrity(auth: AuthProvider, targetID: string): Promise<VerifyResult> {
+export async function verifyItemIntegrity(
+    auth: AuthProvider,
+    targetID: string,
+    onProgress?: (msg: string) => void,
+): Promise<VerifyResult> {
     try {
+        onProgress?.("Syncing pending changes");
         const syncResult = await syncMerkleTree(auth);
         if (!syncResult.success) {
             return { success: false, error: syncResult.error };
@@ -142,6 +155,8 @@ export async function verifyItemIntegrity(auth: AuthProvider, targetID: string):
             return { success: false, verified: false, details: latestResult.error! };
         }
         const { state, attestation } = latestResult.latest!;
+
+        onProgress?.("Reading item");
 
         // Get the inclusion proof for the target, as produced by the server
         // (This also tells us whether the target exists, what it is called, and whether it is a folder)
@@ -180,9 +195,14 @@ export async function verifyItemIntegrity(auth: AuthProvider, targetID: string):
                 return { success: false, error: subtreeResult.error };
             }
 
-            const { nodeHashes } = await computeTree(auth, target.id, subtreeResult.items!, targetName);
+            const { nodeHashes } = await computeTree(auth, target.id, subtreeResult.items!, targetName, {
+                chunkSize: VERIFY_FOLDER_CHUNK_SIZE,
+                onProgress: (done, total) => onProgress?.(`Checking files: ${done} of ${total}`),
+            });
             currentNodeHash = nodeHashes.get(target.id)!;
         }
+
+        onProgress?.("Checking results");
 
         // Walk the inclusion proof up to the root
         let currentID = targetID;
