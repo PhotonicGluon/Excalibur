@@ -108,16 +108,10 @@ async def upload_file_endpoint(
 
     # Check if file already exists
     existing_file = get_item_by_name_tag(parent.id, new_item.name_tag)
-    if existing_file:
-        if not force:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT, detail="File already exists. Use `force` parameter to overwrite."
-            )
-
-        # Mark the tree dirty before deleting the existing file (so that if the delete fails, the tree is still marked
-        # dirty)
-        mark_dirty(existing_file.id)
-        rmitem(existing_file)
+    if existing_file and not force:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="File already exists. Use `force` parameter to overwrite."
+        )
 
     # Prepare a new `FSItem` instance
     new_file = FSItem(
@@ -136,9 +130,20 @@ async def upload_file_endpoint(
 
     # Save the file
     size = 0
-    async with aiofiles.open(new_file_path, "wb") as out_file:
-        while content := file.read(CONFIG.storage.write_chunk_size):
-            size += await out_file.write(content)
+    try:
+        async with aiofiles.open(new_file_path, "wb") as out_file:
+            while content := file.read(CONFIG.storage.write_chunk_size):
+                size += await out_file.write(content)
+    except BaseException:
+        new_file_path.unlink(missing_ok=True)  # Don't leave a partial file behind
+        raise
+
+    # Only remove the existing file now that the new one has been written
+    if existing_file:
+        # Mark the tree dirty before deleting the existing file (so that if the delete fails, the tree is still marked
+        # dirty)
+        mark_dirty(existing_file.id)
+        rmitem(existing_file)
 
     # Create the file in the database
     new_file_id = new_file.id

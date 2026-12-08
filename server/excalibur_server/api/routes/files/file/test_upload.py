@@ -144,6 +144,33 @@ class TestUpload:
         assert get_item_by_name_tag(root_id, tag).id == third_id
         assert (CONFIG.storage.vault_folder / get_item(third_id).system_path).read_bytes() == b"third"
 
+    def test_failed_write_keeps_existing_file(self, test_user, auth_client: TestClient, monkeypatch):
+        import aiofiles
+
+        root_id = test_user["root_id"]
+        name = f"test-{uuid4().hex}"
+
+        # Initial upload should be OK
+        first_id, _, details = _details(root_id, name)
+        response = auth_client.post(f"/api/files/upload/{root_id}/{details}", content=b"first")
+        assert response.status_code == 201
+        uploaded_file = CONFIG.storage.vault_folder / get_item(first_id).system_path
+
+        # Make the write of the overwriting upload fail
+        def fail_open(path, mode):
+            path.write_bytes(b"partial")
+            raise OSError("Fake OS Error")
+
+        monkeypatch.setattr(aiofiles, "open", fail_open)
+        second_id, _, details = _details(root_id, name)
+        with pytest.raises(OSError, match="Fake OS Error"):
+            auth_client.post(f"/api/files/upload/{root_id}/{details}?force=true", content=b"second")
+
+        assert get_item(first_id) is not None
+        assert uploaded_file.read_bytes() == b"first"
+        assert get_item(second_id) is None
+        assert not (CONFIG.storage.vault_folder / FSItem(id=second_id).system_path).exists()
+
     def test_id_already_exists(self, test_user, auth_client: TestClient):
         root_id = test_user["root_id"]
 

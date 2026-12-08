@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import Body, Depends, status
 
+from excalibur_server.api.logging import logger
 from excalibur_server.api.routes.merkle import encrypted_router
 from excalibur_server.src.auth.credentials import Credentials, get_credentials
 from excalibur_server.src.config import CONFIG
@@ -34,8 +35,9 @@ def content_mac_inputs_endpoint(
 
     The item's content MAC inputs will be `null` if either
     - the item does not exist;
-    - the item does not belong to the user; or
-    - the item is a folder
+    - the item does not belong to the user;
+    - the item is a folder; or
+    - the item is a file and is missing or unreadable
 
     Otherwise the content MAC input is represented as a Base64-encoded string.
     """
@@ -55,7 +57,11 @@ def content_mac_inputs_endpoint(
             content_mac_inputs[id] = None
             continue
 
-        with open(path, "rb") as f:
-            content_mac_inputs[id] = b64encode(get_content_mac_input(f)).decode("utf-8")
+        try:
+            with open(path, "rb") as f:
+                content_mac_inputs[id] = b64encode(get_content_mac_input(f)).decode("utf-8")
+        except (OSError, ValueError) as e:
+            logger.warning(f"Could not get content MAC input for item '{id}': {e}")
+            content_mac_inputs[id] = None
 
     return content_mac_inputs
