@@ -4,7 +4,11 @@ packages:
 
 auditConfig:
   ignoreGhsas:
-    - GHSA-848j-6mx2-7j84 # Unfixed vulnerability in elliptic
+    - GHSA-848j-6mx2-7j84 # "Elliptic Uses a Cryptographic Primitive with a Risky Implementation": unfixed
+    - GHSA-x8j4-g9rr-8j87 # "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling": not used
+    - GHSA-wrjc-x8rr-h8h6 # "React Router: Open redirect via backslash in <Link> and useNavigate": not used
+    - GHSA-337j-9hxr-rhxg # "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration": not used
+    - GHSA-7m2v-44vx-v55w # "React Router: Open redirect via tab character in redirect() paths": Not used
 
 minimumReleaseAge: 7200 # 5 days, expressed in minutes
 minimumReleaseAgeExclude: [minimatch@11.0.10]
