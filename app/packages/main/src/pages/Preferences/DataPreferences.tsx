@@ -84,7 +84,7 @@ const DataPreferences: React.FC = () => {
                             <IonIcon className="size-6" slot="icon-only" icon={arrowBack} />
                         </IonButton>
                     </IonButtons>
-                    <IonTitle>Server Preferences</IonTitle>
+                    <IonTitle>Data Preferences</IonTitle>
                 </IonToolbar>
             </IonHeader>
 
