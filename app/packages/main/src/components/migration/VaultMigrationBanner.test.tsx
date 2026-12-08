@@ -60,9 +60,10 @@ describe("<VaultMigrationBanner />", () => {
                     <merkleContext.Provider
                         value={{
                             status: options.status,
+                            generation: null,
                             busy: false,
                             lastSyncedAt: null,
-                            refreshStatus: async () => {},
+                            refresh: async () => {},
                             triggerSync: async () => {
                                 options.syncSpy?.();
                                 return { success: true };
