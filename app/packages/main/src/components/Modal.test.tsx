@@ -48,11 +48,11 @@ describe("<Modal />", () => {
         await expect.element(page.getByCss("#child-test")).not.toBeInTheDocument();
 
         // Expanding shows the child
-        await page.getByCss("ion-button[aria-label='Expand Modal']").click();
+        await page.getByRole("button", { name: "Expand Modal" }).click();
         await expect.element(page.getByCss("#child-test")).toBeVisible();
 
         // Collapsing hides the child
-        await page.getByCss("ion-button[aria-label='Collapse Modal']").click(); // It's the same button with a different label
+        await page.getByRole("button", { name: "Collapse Modal" }).click(); // It's the same button with a different label
         await expect.element(page.getByCss("#child-test")).not.toBeInTheDocument();
     });
 
@@ -69,7 +69,7 @@ describe("<Modal />", () => {
         });
 
         it("should work", async () => {
-            await page.getByCss("ion-button[aria-label='Close Modal']").click();
+            await page.getByRole("button", { name: "Close Modal" }).click();
             await expect
                 .poll(() =>
                     page
@@ -81,8 +81,8 @@ describe("<Modal />", () => {
         });
 
         it("should work even when expanded", async () => {
-            await page.getByCss("ion-button[aria-label='Expand Modal']").click();
-            await page.getByCss("ion-button[aria-label='Close Modal']").click();
+            await page.getByRole("button", { name: "Expand Modal" }).click();
+            await page.getByRole("button", { name: "Close Modal" }).click();
             await expect
                 .poll(() =>
                     page

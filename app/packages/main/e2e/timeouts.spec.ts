@@ -52,8 +52,8 @@ test.describe("Login", () => {
         await page.goto("/login");
         await hang(page, "**/api/auth/info/*");
 
-        await page.locator("[label='Username'] input").fill(account.username);
-        await page.locator("[label='Password'] input").fill(account.password);
+        await page.getByLabel("Username", { exact: true }).fill(account.username);
+        await page.getByLabel("Password", { exact: true }).fill(account.password);
         await page.locator("#login-button").click();
 
         await expect(page.locator(".alert-wrapper")).toBeVisible({ timeout: 10_000 });

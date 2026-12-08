@@ -1,5 +1,7 @@
 import React from "react";
-import { Redirect, Route } from "react-router";
+import { Navigate, Route } from "react-router";
+
+import { IonPage, IonRouterOutlet } from "@ionic/react";
 
 import { IS_DEV } from "@lib/consts";
 
@@ -11,17 +13,19 @@ import TestPage from "./TestPage";
 
 const DevPages: React.FC = () => {
     if (!IS_DEV) {
-        return <Redirect from={location.pathname} to="/" />;
+        return <Navigate to="/" replace />;
     }
 
     return (
-        <>
-            <Route path="/dev/test" component={TestPage} />
-            <Route path="/dev/exef" component={ExEFPage} />
-            <Route path="/dev/jobs" component={JobsPage} />
-            <Route path="/dev/modal" component={ModalPage} />
-            <Route path="/dev/bench" component={CryptoBenchPage} />
-        </>
+        <IonPage>
+            <IonRouterOutlet>
+                <Route path="test" element={<TestPage />} />
+                <Route path="exef" element={<ExEFPage />} />
+                <Route path="jobs" element={<JobsPage />} />
+                <Route path="modal" element={<ModalPage />} />
+                <Route path="bench" element={<CryptoBenchPage />} />
+            </IonRouterOutlet>
+        </IonPage>
     );
 };
 

@@ -32,8 +32,8 @@ describe("<URLInput />", () => {
         await renderComponent();
 
         await expect.element(page.getByCss("#url-input")).toBeInTheDocument();
-        await expect.element(page.getByCss("#url-input")).toHaveAttribute("placeholder", "https://example.com");
-        await expect.element(page.getByCss("#url-input")).toHaveAttribute("label", "Test URL");
+        await expect.element(page.getByCss("#url-input input")).toHaveAttribute("placeholder", "https://example.com");
+        await expect.element(page.getByCss("#url-input input")).toHaveAccessibleName("Test URL");
     });
 
     it("displays error for invalid URL format", async () => {

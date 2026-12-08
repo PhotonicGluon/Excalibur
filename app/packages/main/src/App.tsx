@@ -3,7 +3,7 @@ import { PrivacyScreen } from "@capacitor/privacy-screen";
 import { ScreenOrientation } from "@capacitor/screen-orientation";
 import { enableMapSet } from "immer";
 import { useEffect } from "react";
-import { Redirect, Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 
 import { isPlatform } from "@ionic/core";
 import { IonApp, IonRouterOutlet, setupIonicReact, useIonAlert } from "@ionic/react";
@@ -26,8 +26,8 @@ import { useEffectOnce, useMount } from "@lib/hooks";
 import Preferences from "@lib/preferences";
 import { isPrerelease } from "@lib/util/versioning";
 
-import NeedServerURLRoute from "@components/auth/NeedServerURLRoute";
-import PrivateRoute from "@components/auth/PrivateRoute";
+import RequireAuth from "@components/auth/RequireAuth";
+import RequireServerURL from "@components/auth/RequireServerURL";
 import { useSettings } from "@components/settings/context";
 
 import DevPages from "@pages/DevPages";
@@ -124,41 +124,80 @@ const App: React.FC = () => {
     }, [settings.theme]);
 
     // Render app
+    const homePath = window.localStorage.getItem("hasSeenWelcome") === "true" ? "/login" : "/welcome";
+
     return (
         <IonApp>
             <TheRouter>
                 <IonRouterOutlet>
                     {/* Index */}
-                    {window.localStorage.getItem("hasSeenWelcome") === "true" ? (
-                        <Redirect exact from="/" to="/login" />
-                    ) : (
-                        <Redirect exact from="/" to="/welcome" />
-                    )}
+                    <Route path="/" element={<Navigate to={homePath} replace />} />
 
                     {/* Welcome */}
-                    <Route exact path="/welcome" component={Welcome} />
+                    <Route path="/welcome" element={<Welcome />} />
 
                     {/* Authentication */}
-                    <Route exact path="/server-choice" component={ServerChoice} />
-                    <NeedServerURLRoute exact path="/login" component={Login} />
-                    <NeedServerURLRoute exact path="/new-user" component={NewUser} />
+                    <Route path="/server-choice" element={<ServerChoice />} />
+                    <Route
+                        path="/login"
+                        element={
+                            <RequireServerURL>
+                                <Login />
+                            </RequireServerURL>
+                        }
+                    />
+                    <Route
+                        path="/new-user"
+                        element={
+                            <RequireServerURL>
+                                <NewUser />
+                            </RequireServerURL>
+                        }
+                    />
 
                     {/* Main */}
-                    <Redirect exact from="/files" to="/files/." />
-                    <PrivateRoute path="/files/*" component={FileExplorer} />
+                    <Route
+                        path="/files/*"
+                        element={
+                            <RequireAuth>
+                                <FileExplorer />
+                            </RequireAuth>
+                        }
+                    />
 
                     {/* Configuration pages */}
-                    <Route exact path="/settings" component={SettingsMenu} />
-                    <Route exact path="/settings/interface" component={InterfaceSettings} />
-                    <Route exact path="/settings/operations" component={OperationsSettings} />
-                    <Route exact path="/settings/update" component={UpdateSettings} />
+                    <Route path="/settings" element={<SettingsMenu />} />
+                    <Route path="/settings/interface" element={<InterfaceSettings />} />
+                    <Route path="/settings/operations" element={<OperationsSettings />} />
+                    <Route path="/settings/update" element={<UpdateSettings />} />
 
-                    <PrivateRoute exact path="/preferences" component={PreferencesMenu} />
-                    <PrivateRoute exact path="/preferences/account" component={AccountPreferences} />
-                    <PrivateRoute exact path="/preferences/data" component={DataPreferences} />
+                    <Route
+                        path="/preferences"
+                        element={
+                            <RequireAuth>
+                                <PreferencesMenu />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/preferences/account"
+                        element={
+                            <RequireAuth>
+                                <AccountPreferences />
+                            </RequireAuth>
+                        }
+                    />
+                    <Route
+                        path="/preferences/data"
+                        element={
+                            <RequireAuth>
+                                <DataPreferences />
+                            </RequireAuth>
+                        }
+                    />
 
                     {/* Testing */}
-                    <Route path="/dev/*" component={DevPages} />
+                    <Route path="/dev/*" element={<DevPages />} />
                 </IonRouterOutlet>
             </TheRouter>
         </IonApp>

@@ -27,7 +27,7 @@ describe("<BIP39WordInput />", () => {
 
     it("renders with a placeholder", async () => {
         await render(<BIP39WordInput maxSuggestions={5} onWordSelected={() => {}} placeholder="Enter a word" />);
-        await expect.element(page.getByCss("ion-searchbar")).toHaveAttribute("placeholder", "Enter a word");
+        await expect.element(searchbarInput()).toHaveAttribute("placeholder", "Enter a word");
     });
 
     it("renders with a value", async () => {

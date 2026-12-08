@@ -9,8 +9,8 @@ test.describe("Check Login Page Contents", () => {
 
     test("should have basic navigation and form", async ({ page }) => {
         await expect(page.locator("#menu-button")).toBeAttached();
-        await expect(page.locator("[label='Username']")).toBeAttached();
-        await expect(page.locator("[label='Password']")).toBeAttached();
+        await expect(page.getByLabel("Username", { exact: true })).toBeAttached();
+        await expect(page.getByLabel("Password", { exact: true })).toBeAttached();
         await expect(page.locator("ion-checkbox")).toBeAttached();
         await expect(page.locator("#login-button")).toBeAttached();
     });
@@ -34,8 +34,8 @@ test.describe("Handle Auth Process", () => {
         });
 
         test("should show error if user does not exist", async ({ page }) => {
-            await page.locator("[label='Username'] input").fill("non-existent-user");
-            await page.locator("[label='Password'] input").fill("Password");
+            await page.getByLabel("Username", { exact: true }).fill("non-existent-user");
+            await page.getByLabel("Password", { exact: true }).fill("Password");
             await page.locator("#login-button").click();
 
             await expectURLToInclude(page, "/login"); // Did not move into files page
@@ -44,8 +44,8 @@ test.describe("Handle Auth Process", () => {
         });
 
         test("should show error if password is incorrect", async ({ page, account }) => {
-            await page.locator("[label='Username'] input").fill(account.username);
-            await page.locator("[label='Password'] input").fill("WrongPassword");
+            await page.getByLabel("Username", { exact: true }).fill(account.username);
+            await page.getByLabel("Password", { exact: true }).fill("WrongPassword");
             await page.locator("#login-button").click();
 
             await expectURLToInclude(page, "/login"); // Did not move into files page
@@ -62,15 +62,15 @@ test.describe("Check All Inputs Filled", () => {
     });
 
     const inputs = [
-        { field: "[label='Username']", name: "username" },
-        { field: "[label='Password']", name: "password" },
+        { label: "Username", name: "username" },
+        { label: "Password", name: "password" },
     ];
 
     for (const input of inputs) {
         test(`should show error if ${input.name} is missing`, async ({ page }) => {
             // Fill the *other* inputs, but leave current one empty
-            for (const other of inputs.filter((i) => i.field !== input.field)) {
-                await page.locator(`${other.field} input`).fill("some-value");
+            for (const other of inputs.filter((i) => i.label !== input.label)) {
+                await page.getByLabel(other.label, { exact: true }).fill("some-value");
             }
 
             await page.locator("#login-button").click();
