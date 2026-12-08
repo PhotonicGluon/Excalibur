@@ -14,6 +14,7 @@ import {
     useIonAlert,
     useIonRouter,
     useIonToast,
+    useIonViewWillEnter,
 } from "@ionic/react";
 import { arrowBack, copyOutline } from "ionicons/icons";
 
@@ -37,6 +38,12 @@ const DataPreferences: React.FC = () => {
     // States
     const [checkingIntegrity, setCheckingIntegrity] = useState(false);
     const [lastChecked, setLastChecked] = useState<number | null>(merkle.lastSyncedAt); // In seconds
+
+    // Effects
+    useIonViewWillEnter(() => {
+        // Make sure we have the latest Merkle tree information
+        merkle.refresh();
+    }, [auth]);
 
     // Functions
     /**
@@ -69,6 +76,7 @@ const DataPreferences: React.FC = () => {
             }
         } finally {
             setCheckingIntegrity(false);
+            await merkle.refresh();
         }
     }
 
@@ -84,7 +92,7 @@ const DataPreferences: React.FC = () => {
                             <IonIcon className="size-6" slot="icon-only" icon={arrowBack} />
                         </IonButton>
                     </IonButtons>
-                    <IonTitle>Server Preferences</IonTitle>
+                    <IonTitle>Data Preferences</IonTitle>
                 </IonToolbar>
             </IonHeader>
 
@@ -116,6 +124,13 @@ const DataPreferences: React.FC = () => {
                             </IonText>
                         )}
                     </div>
+                    {merkle.status === "active" && merkle.generation !== null && (
+                        <IonText color="medium">
+                            <p className="text-sm leading-none md:text-base">
+                                Merkle Tree generation: {merkle.generation}
+                            </p>
+                        </IonText>
+                    )}
                 </div>
                 <IonGrid className="ion-padding-horizontal">
                     <hr />

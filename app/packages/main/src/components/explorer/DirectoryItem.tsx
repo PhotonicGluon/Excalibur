@@ -293,7 +293,9 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
         }
 
         explorerContext.updateBlocking(true, "Verifying...");
-        const result = await verifyItemIntegrity(auth, props.itemUUID);
+        const result = await verifyItemIntegrity(auth, props.itemUUID, (msg) => {
+            explorerContext.updateBlocking(true, msg);
+        });
         explorerContext.updateBlocking(false);
 
         if (!result.success) {

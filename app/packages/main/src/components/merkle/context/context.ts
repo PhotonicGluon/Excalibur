@@ -5,12 +5,14 @@ import { MerkleStatus } from "@lib/merkle";
 export interface MerkleProvider {
     /** Current status of the vault's Merkle tree, or null if not yet known */
     status: MerkleStatus | null;
+    /** Generation of the vault's Merkle tree, or null if not yet known */
+    generation: number | null;
     /** Whether a Merkle operation (i.e., a sync or migration) is in progress */
     busy: boolean;
     /** When the vault was last successfully synced in seconds, or null if never (this session) */
     lastSyncedAt: number | null;
-    /** Refreshes the vault's Merkle status from the server */
-    refreshStatus: () => Promise<void>;
+    /** Refreshes the vault's Merkle status and generation from the server */
+    refresh: () => Promise<void>;
     /**
      * Triggers a sync of the Merkle tree, bringing its contents up to date with the vault's actual
      * contents.

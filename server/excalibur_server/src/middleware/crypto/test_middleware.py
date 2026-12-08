@@ -108,6 +108,33 @@ class TestEncryptedBodyIntegrity:
         assert response.status_code == 401
 
 
+class TestRequestDisconnect:
+    @pytest.mark.parametrize("received", [0, 1], ids=["before-body", "mid-body"])
+    def test_disconnect_is_passed_through(self, received, auth_header):
+        partial = {"type": "http.request", "body": _valid_encrypted_body(b"hello")[:-TAG_SIZE], "more_body": True}
+        messages = iter([partial] * received + [{"type": "http.disconnect"}])
+        seen = []
+
+        async def app(scope, receive, send):
+            seen.append(await receive())
+
+        async def receive():
+            return next(messages)
+
+        async def send(message):
+            pass
+
+        handler = EncryptionHandler(app, EncryptedRoute(), encrypt_response=True)
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "headers": [(b"authorization", auth_header["Authorization"].encode()), (b"x-encrypted", b"true")],
+        }
+        asyncio.run(handler(scope, receive, send))
+
+        assert seen[0]["type"] == "http.disconnect"
+
+
 async def _encrypt_through_middleware(app, auth_header) -> bytes:
     """
     Runs the app's response through the encryption handler, and returns the body that was sent.

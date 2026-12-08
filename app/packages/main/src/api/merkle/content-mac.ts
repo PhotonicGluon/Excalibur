@@ -5,6 +5,8 @@ import { popFetch } from "@api/fetch";
 
 import { AuthProvider } from "@components/auth/context";
 
+import { LARGE_OPERATION_TIMEOUT } from "./consts";
+
 /**
  * Gets the content MAC inputs for the given items.
  *
@@ -39,7 +41,7 @@ export async function getContentMACInputs(
                     Buffer.from(JSON.stringify(itemIDs), "utf-8"),
                 ),
             },
-            30, // This may take a while, so we give it 30 seconds instead of the default
+            LARGE_OPERATION_TIMEOUT,
         );
         switch (response.status) {
             case 200:
