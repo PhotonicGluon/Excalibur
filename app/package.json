@@ -1,6 +1,6 @@
 {
     "name": "excalibur",
-    "version": "0.9.3-rc.1",
+    "version": "0.10.0-alpha.1",
     "description": "A trustless, secure file management solution using military-grade encryption",
     "homepage": "https://github.com/PhotonicGluon/Excalibur",
     "bugs": {
@@ -29,7 +29,7 @@
         "eslint-plugin-react": "^7.37.5",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.8",
-        "globals": "^17.14.0",
+        "globals": "^17.15.0",
         "lint-staged": "^17.6.3",
         "prettier": "^3.9.10",
         "prettier-plugin-tailwindcss": "^0.8.1",

@@ -1,1 +1,0 @@
-🧑‍💻 Updated Dependabot trigger interval
