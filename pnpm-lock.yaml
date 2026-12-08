@@ -428,7 +428,7 @@ importers:
         specifier: 8.6.3
         version: 8.6.3(supports-color@11.0.0)
       '@playwright/test':
-        specifier: 1.65.2
+        specifier: ^1.65.2
         version: 1.65.2
       '@types/create-hash':
         specifier: ^1.2.6
