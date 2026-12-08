@@ -76,6 +76,18 @@ describe("<JobsList />", () => {
         await expect.poll(() => entries().elements().length).toBe(1);
     });
 
+    it("renders jobs that completed earlier first", async () => {
+        const done = { direction: "upload", description: "Complete", progress: true } as const;
+        const jobs = new Map<string, Job>([
+            ["job_late", { ...done, name: "late", finishedAt: 2000 }],
+            ["job_early", { ...done, name: "early", finishedAt: 1000 }],
+        ]);
+        await renderComponent({ jobs });
+
+        await expect.element(entries().nth(0).getByText("early")).toBeVisible();
+        await expect.element(entries().nth(1).getByText("late")).toBeVisible();
+    });
+
     it("renders jobs in the correct order", async () => {
         const jobs = new Map<string, Job>([
             ["job_fail1", { name: "fail1", direction: "upload", description: "Failed", progress: false }],

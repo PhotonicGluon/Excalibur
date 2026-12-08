@@ -24,6 +24,8 @@ export interface Job {
     controller?: AbortController;
     /** Worker used to handle crypto operations */
     worker?: Worker; // Defined as optional as it will be set mid-operation
+    /** When the job finished, in ms */
+    finishedAt?: number;
 }
 
 interface ContainerProps extends Job {
