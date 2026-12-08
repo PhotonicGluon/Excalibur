@@ -196,7 +196,7 @@ const config: Config = {
         },
     } satisfies Preset.ThemeConfig,
     customFields: {
-        latestVersion: "0.9.2",
+        latestVersion: "0.9.3",
     },
 };
 
