@@ -21,6 +21,10 @@ updates:
           - "@vitejs/*"
           - "vitest"
           - "@vitest/*"
+      playwright:
+        patterns:
+          - "playwright"
+          - "@playwright/*"
       tailwind:
         patterns:
           - "tailwindcss"
