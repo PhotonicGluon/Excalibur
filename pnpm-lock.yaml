@@ -317,14 +317,14 @@ importers:
         specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.6.3)
       '@ionic/core':
-        specifier: ^9.0.14
-        version: 9.0.14
+        specifier: ^9.1.0
+        version: 9.1.0
       '@ionic/react':
-        specifier: ^9.0.14
-        version: 9.0.14(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^9.1.0
+        version: 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ionic/react-router':
-        specifier: ^9.0.14
-        version: 9.0.14(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)
+        specifier: ^9.1.0
+        version: 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@noble/ciphers':
         specifier: ^2.4.0
         version: 2.4.0
@@ -389,11 +389,11 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       react-router:
-        specifier: ^6.30.6
-        version: 6.30.6(react@19.3.1)
+        specifier: ^7.18.7
+        version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-router-dom:
-        specifier: ^6.30.6
-        version: 6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^7.18.7
+        version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       seedrandom:
         specifier: ^3.0.5
         version: 3.0.5
@@ -955,20 +955,23 @@ packages:
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
     engines: {node: '>=16.0.0'}
 
-  '@ionic/core@9.0.14':
-    resolution: {integrity: sha512-l6ejZDw62pd+iIhLOJlTEss8fSCosLpvUP/JLPFrzZ8yvzxgwPdn/1njOCCapcvxp1+Jk8xCIxqEcPCiJiuCeg==}
+  '@ionic/core@9.1.0':
+    resolution: {integrity: sha512-t7VoXRxq8hZuQIANISkusHI8i8XKsBs9eE79V50coX6IkiWUhHB5V8iUappTniBYFll0EZ3iM6ebGCANSrnYbA==}
     engines: {node: '>= 16'}
 
-  '@ionic/react-router@9.0.14':
-    resolution: {integrity: sha512-A6zwuLN3XTJ+3tC1tw2Rw2x1mMlB4812uCIcumg67EgmM01sEzw+MdpVCv/lwsFGPVRzWkze91OEMlPZ6m9rGg==}
+  '@ionic/react-router@9.1.0':
+    resolution: {integrity: sha512-BIqtjAas6tE/JOWdvsQ1mWtXWBxylPeNegVIq95eq8apGFGfBQdAlnt087HRou5MpUjE5kPrBog+0z3mvE8CYQ==}
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
-      react-router: '>=6.4.0 <7'
-      react-router-dom: '>=6.4.0 <7'
+      react-router: '>=6.4.0 <7 || >=7.15.0 <8'
+      react-router-dom: '>=6.4.0 <7 || >=7.15.0 <8'
+    peerDependenciesMeta:
+      react-router:
+        optional: true
 
-  '@ionic/react@9.0.14':
-    resolution: {integrity: sha512-RHhjsqE6Ihvi685XwN3wAUk8LSKv6FpW72CWt1Gxhyh+lvUUjxXar2KfCNRlB5A7hT87EZALjtUmUHnHRqkgvQ==}
+  '@ionic/react@9.1.0':
+    resolution: {integrity: sha512-V1U9BAoL+8PXKTH1W5uGv86xS3J6XVXw4ea8l5ZqV27ITTjJq7BqziX2d19t4s/T9ix66WFDqib3w71pKK0t+g==}
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
@@ -1108,10 +1111,6 @@ packages:
 
   '@prettier/plugin-xml@2.2.0':
     resolution: {integrity: sha512-UWRmygBsyj4bVXvDiqSccwT1kmsorcwQwaIy30yVh8T+Gspx4OlC0shX1y+ZuwXZvgnafmpRYKks0bAu9urJew==}
-
-  '@remix-run/router@1.23.4':
-    resolution: {integrity: sha512-q7j5geK7xs3UJSdm9/iytUNclBnLmYx1EnSeCFXHPeutdqgIMeFeHtUZgS3EhlKxdBEAu8OwtJCwmLrEzpSs7Q==}
-    engines: {node: '>=14.0.0'}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -1397,12 +1396,15 @@ packages:
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
-  '@stencil/react-output-target@1.8.1':
-    resolution: {integrity: sha512-6HWtiAoPjX6oJplkp+JoiUxbpDrDtF8NkdyE57pOucymdplEd1qSwtJjelNyjPQ9dV2V+AV5zjgpbNCQSp+zHw==}
+  '@stencil/react-output-target@1.8.2':
+    resolution: {integrity: sha512-4dt6PO7IllvW8bFAekSgfy/4vdGJu3AJdQXCR6BAvYqZnIVQx3w0K05UjFIxY/KElE00rljKp7Lpa4RuBxa4ZQ==}
     peerDependencies:
       '@stencil/core': '>=3 || >=4.0.0 || ^5.0.0 || >=5.0.0-beta.18'
       react: ^18 || ^19
       react-dom: ^18 || ^19
+    peerDependenciesMeta:
+      '@stencil/core':
+        optional: true
 
   '@szmarczak/http-timer@4.0.6':
     resolution: {integrity: sha512-4BAffykYOgO+5nzBWYwE3W90sBgLJoUPRWWcL8wlyiM8IB8ipJz3UMJ9KXQd1RKQXpKp8Tutn80HZtWsu2u76w==}
@@ -2100,6 +2102,10 @@ packages:
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
+
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
 
   create-ecdh@4.0.5:
     resolution: {integrity: sha512-pZhCMTQKw9Stf8FZAFPYJIyUVmM+YIwxNmdrynOaD3h19YbH8GsFMkedPTfpHv6McKXFScfs0pdsfcgPVzO50A==}
@@ -3825,18 +3831,25 @@ packages:
   react-property@2.0.2:
     resolution: {integrity: sha512-+PbtI3VuDV0l6CleQMsx2gtK0JZbZKbpdu5ynr+lbsuvtmgbNcS3VM0tuY2QjFNOcWxvXeHjDpy42RO+4U2rug==}
 
-  react-router-dom@6.30.6:
-    resolution: {integrity: sha512-0RHKZz7wwffvkU+2MFVT2NnjK44ssLEV+m0CAJaS2Ksmorrwj7WxH00jO0SOCW26/tINUnJHToXblDs33I38YQ==}
-    engines: {node: '>=14.0.0'}
+  react-router-dom@7.18.7:
+    resolution: {integrity: sha512-EBWBKV1TjvScebAIvidowN0Bfh9Bg7p54IDBRVJkFXz0wBKTBblDNLxUvCewx/GdzTiC7VWV/MOjWqsLWEMygA==}
+    engines: {node: '>=20.0.0'}
     peerDependencies:
-      react: '>=16.8'
-      react-dom: '>=16.8'
+      react: '>=18'
+      react-dom: '>=18'
 
-  react-router@6.30.6:
-    resolution: {integrity: sha512-5HfK7k5im7LTOB0EqCQmfvy4C13G92Ssj1VTmouTK3AJvyjKTnFuCV0vcMAD/JS+JC4DvDIBRrlAeJIFjh5VWg==}
-    engines: {node: '>=14.0.0'}
+  react-router@7.18.7:
+    resolution: {integrity: sha512-nXl672FFobymVY/Ywbo0DnlXV/+VXOB5pOslCeuVqoegwwL7sau2yASdyGoWHvPRxAoqUBrAiFZRdli4nT7Wow==}
+    engines: {node: '>=20.0.0'}
     peerDependencies:
-      react: '>=16.8'
+      '@types/react': '>=18'
+      react: '>=18'
+      react-dom: '>=18'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react-dom:
+        optional: true
 
   react-style-stringify@1.2.0:
     resolution: {integrity: sha512-88JZckqgbfXJaGcDQoTFKRmBwHBF0Ddaxz3PL9Q+vywAJruBY+NdN+ZiKSBe7r/pWtjbt0naZdtH5oNI1X3FLA==}
@@ -3986,6 +3999,9 @@ packages:
   serialize-error@7.0.1:
     resolution: {integrity: sha512-8I8TjW5KMOKsZQTvoxjuSIa7foAwPWGOts+6o7sgjz41/qMD9VQHEDxi6PBvK2l0MXUmqZyNpUK+T2tQaaElvw==}
     engines: {node: '>=10'}
+
+  set-cookie-parser@2.7.3:
+    resolution: {integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==}
 
   set-function-length@1.2.2:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
@@ -5118,29 +5134,30 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@ionic/core@9.0.14':
+  '@ionic/core@9.1.0':
     dependencies:
       '@stencil/core': 4.45.5
       ionicons: 8.1.1
       tslib: 2.9.1
 
-  '@ionic/react-router@9.0.14(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@6.30.6(react@19.3.1))(react@19.3.1)':
+  '@ionic/react-router@9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 9.0.14
-      '@ionic/react': 9.0.14(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ionic/core': 9.1.0
+      '@ionic/react': 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-router: 6.30.6(react@19.3.1)
-      react-router-dom: 6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router-dom: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tslib: 2.9.1
+    optionalDependencies:
+      react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@stencil/core'
       - '@types/react'
 
-  '@ionic/react@9.0.14(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ionic/react@9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 9.0.14
-      '@stencil/react-output-target': 1.8.1(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ionic/core': 9.1.0
+      '@stencil/react-output-target': 1.8.2(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       ionicons: 8.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -5358,8 +5375,6 @@ snapshots:
       '@xml-tools/parser': 1.0.12
       prettier: 3.10.1
 
-  '@remix-run/router@1.23.4': {}
-
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
 
@@ -5526,15 +5541,16 @@ snapshots:
       '@rollup/rollup-win32-arm64-msvc': 4.44.0
       '@rollup/rollup-win32-x64-msvc': 4.44.0
 
-  '@stencil/react-output-target@1.8.1(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@stencil/react-output-target@1.8.2(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@lit/react': 1.0.8(@types/react@19.3.3)
-      '@stencil/core': 4.45.5
       html-react-parser: 5.2.17(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-style-stringify: 1.2.0
       ts-morph: 28.0.0
+    optionalDependencies:
+      '@stencil/core': 4.45.5
     transitivePeerDependencies:
       - '@types/react'
 
@@ -6376,6 +6392,8 @@ snapshots:
   constants-browserify@1.0.0: {}
 
   convert-source-map@2.0.0: {}
+
+  cookie@1.1.1: {}
 
   create-ecdh@4.0.5:
     dependencies:
@@ -8131,17 +8149,22 @@ snapshots:
 
   react-property@2.0.2: {}
 
-  react-router-dom@6.30.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@remix-run/router': 1.23.4
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-router: 6.30.6(react@19.3.1)
+      react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
 
-  react-router@6.30.6(react@19.3.1):
+  react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@remix-run/router': 1.23.4
+      cookie: 1.1.1
       react: 19.3.1
+      set-cookie-parser: 2.7.3
+    optionalDependencies:
+      '@types/react': 19.3.3
+      react-dom: 19.3.1(react@19.3.1)
 
   react-style-stringify@1.2.0:
     dependencies:
@@ -8339,6 +8362,8 @@ snapshots:
     dependencies:
       type-fest: 0.13.1
     optional: true
+
+  set-cookie-parser@2.7.3: {}
 
   set-function-length@1.2.2:
     dependencies:
