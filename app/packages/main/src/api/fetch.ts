@@ -5,16 +5,42 @@ import { getURLEncodedPath } from "@lib/url";
  * Fetches a URL with a timeout.
  *
  * @param url the URL to fetch
- * @param options the options to pass to fetch
+ * @param options the options to pass to fetch. If it has a `signal`, the request is aborted when
+ *      either that signal or the timeout fires
  * @param timeout the timeout, in seconds. If null, no timeout is applied
- * @returns the response from fetch, or 408 if the request times out, or 418 if the request fails
- *      for any other reason
+ * @returns the response from fetch, or 408 if the request times out or is aborted, or 418 if the
+ *      request fails for any other reason
+ * @note an abort by the caller's signal also gives 408. Callers that need to tell the two apart
+ *      should check the `signal.aborted` property
  */
 export async function timedFetch(url: string, options?: RequestInit, timeout: number | null = 3): Promise<Response> {
+    // Set up possible aborting signals
+    const signals: AbortSignal[] = [];
+    if (timeout) {
+        signals.push(AbortSignal.timeout(timeout * 1000));
+    }
+    if (options?.signal) {
+        signals.push(options.signal);
+    }
+
+    let abortSignal: AbortSignal | undefined;
+    switch (signals.length) {
+        case 2:
+            abortSignal = AbortSignal.any(signals);
+            break;
+        case 1:
+            abortSignal = signals[0];
+            break;
+        default:
+            abortSignal = undefined;
+            break;
+    }
+
+    // Perform the fetch
     try {
         return await globalThis.fetch(url, {
             ...options,
-            signal: timeout ? AbortSignal.timeout(timeout * 1000) : undefined,
+            signal: abortSignal,
         });
     } catch (error) {
         if (error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError")) {
