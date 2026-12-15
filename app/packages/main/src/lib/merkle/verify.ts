@@ -12,6 +12,13 @@ import { Attestation, VaultState } from "./structures";
 import { syncMerkleTree } from "./sync";
 import { computeTree } from "./tree";
 
+/**
+ * Number of files per request when verifying a folder.
+ *
+ * Purposely set small so that progress updates are frequent.
+ */
+const VERIFY_FOLDER_CHUNK_SIZE = 50;
+
 interface VerifyResult {
     success: boolean;
     error?: string;
@@ -124,92 +131,113 @@ export async function verifyVaultIntegrity(auth: AuthProvider): Promise<VerifyRe
  *
  * @param auth the current authentication provider
  * @param targetID the ID of the item to verify. It is assumed that this is *not* the root ID
- * @returns the verification result
+ * @param onProgress an optional callback to report what the verification is doing
+ * @returns the verification result, or an error if the verification failed
  */
-export async function verifyItemIntegrity(auth: AuthProvider, targetID: string): Promise<VerifyResult> {
-    const syncResult = await syncMerkleTree(auth);
-    if (!syncResult.success) {
-        return { success: false, error: syncResult.error };
-    }
-
-    // Get the latest data needed for verification
-    const latestResult = await getLatestTrusted(auth);
-    if (!latestResult.success) {
-        return { success: false, error: latestResult.error! };
-    }
-    if (!latestResult.latest) {
-        return { success: false, verified: false, details: latestResult.error! };
-    }
-    const { state, attestation } = latestResult.latest!;
-
-    // Get the inclusion proof for the target, as produced by the server
-    // (This also tells us whether the target exists, what it is called, and whether it is a folder)
-    const proofResult = await getInclusionProof(auth, targetID);
-    if (!proofResult.success) {
-        return { success: false, error: proofResult.error };
-    }
-    const proof = proofResult.proof!;
-    const target = proof.item;
-
-    // Recompute target's own hash, scoped to just its own subtree
-    const nameKeys = auth.vaultInfo!.nameKeys;
-    const targetName = await getMerkleName(nameKeys, { id: target.id, name_enc: target.nameEnc, name: target.name });
-    let currentNodeHash: Buffer;
-    if (!target.isFolder) {
-        // Is a file, compute its content MAC to get the node hash
-        const inputsResult = await getContentMACInputs(auth, [targetID]);
-        if (!inputsResult.success) {
-            return { success: false, error: inputsResult.error };
-        }
-        const input = inputsResult.inputs![targetID];
-        if (!input) {
-            return { success: false, error: "Could not read the file's content" };
+export async function verifyItemIntegrity(
+    auth: AuthProvider,
+    targetID: string,
+    onProgress?: (msg: string) => void,
+): Promise<VerifyResult> {
+    try {
+        onProgress?.("Syncing pending changes");
+        const syncResult = await syncMerkleTree(auth);
+        if (!syncResult.success) {
+            return { success: false, error: syncResult.error };
         }
 
-        const contentMAC = computeContentMAC(auth.vaultInfo!.merkleKeys, input);
-        currentNodeHash = computeLeafNodeHash(auth.vaultInfo!.merkleKeys, target.id, targetName, contentMAC);
-    } else {
-        // Is a folder, compute its subtree hash
-        const subtreeResult = await getSubtree(auth, targetID);
-        if (!subtreeResult.success) {
-            return { success: false, error: subtreeResult.error };
+        // Get the latest data needed for verification
+        const latestResult = await getLatestTrusted(auth);
+        if (!latestResult.success) {
+            return { success: false, error: latestResult.error! };
         }
+        if (!latestResult.latest) {
+            return { success: false, verified: false, details: latestResult.error! };
+        }
+        const { state, attestation } = latestResult.latest!;
 
-        const { nodeHashes } = await computeTree(auth, target.id, subtreeResult.items!, targetName);
-        currentNodeHash = nodeHashes.get(target.id)!;
-    }
+        onProgress?.("Reading item");
 
-    // Walk the inclusion proof up to the root
-    let currentID = targetID;
-    for (const step of proof.steps) {
-        // Treat the vault root as an unnamed folder for hashing purposes
-        const stepName =
-            step.id === state.rootID
-                ? ""
-                : await getMerkleName(nameKeys, { id: step.id, name_enc: step.nameEnc, name: step.name });
+        // Get the inclusion proof for the target, as produced by the server
+        // (This also tells us whether the target exists, what it is called, and whether it is a folder)
+        const proofResult = await getInclusionProof(auth, targetID);
+        if (!proofResult.success) {
+            return { success: false, error: proofResult.error };
+        }
+        const proof = proofResult.proof!;
+        const target = proof.item;
 
-        // Get children (i.e., current node and its siblings)
-        const children = [];
-        for (const [childID, childHash] of step.children) {
-            if (childID === currentID) {
-                children.push({ id: childID, nodeHash: currentNodeHash });
-                continue;
+        // Recompute target's own hash, scoped to just its own subtree
+        const nameKeys = auth.vaultInfo!.nameKeys;
+        const targetName = await getMerkleName(nameKeys, {
+            id: target.id,
+            name_enc: target.nameEnc,
+            name: target.name,
+        });
+        let currentNodeHash: Buffer;
+        if (!target.isFolder) {
+            // Is a file, compute its content MAC to get the node hash
+            const inputsResult = await getContentMACInputs(auth, [targetID]);
+            if (!inputsResult.success) {
+                return { success: false, error: inputsResult.error };
             }
-            if (!childHash) {
-                return { success: false, error: "Vault has other unsynced changes; try again shortly" };
+            const input = inputsResult.inputs![targetID];
+            if (!input) {
+                return { success: false, error: "Could not read the file's content" };
             }
-            children.push({ id: childID, nodeHash: childHash });
+
+            const contentMAC = computeContentMAC(auth.vaultInfo!.merkleKeys, input);
+            currentNodeHash = computeLeafNodeHash(auth.vaultInfo!.merkleKeys, target.id, targetName, contentMAC);
+        } else {
+            // Is a folder, compute its subtree hash
+            const subtreeResult = await getSubtree(auth, targetID);
+            if (!subtreeResult.success) {
+                return { success: false, error: subtreeResult.error };
+            }
+
+            const { nodeHashes } = await computeTree(auth, target.id, subtreeResult.items!, targetName, {
+                chunkSize: VERIFY_FOLDER_CHUNK_SIZE,
+                onProgress: (done, total) => onProgress?.(`Checking files: ${done} of ${total}`),
+            });
+            currentNodeHash = nodeHashes.get(target.id)!;
         }
 
-        currentNodeHash = computeFolderNodeHash(auth.vaultInfo!.merkleKeys, step.id, stepName, children);
-        currentID = step.id;
-    }
+        onProgress?.("Checking results");
 
-    // Check node hashes
-    const verified = currentNodeHash.equals(attestation.rootHash);
-    return {
-        success: true,
-        verified,
-        details: verified ? undefined : "Recomputed data does not match the vault's trusted root hash.",
-    };
+        // Walk the inclusion proof up to the root
+        let currentID = targetID;
+        for (const step of proof.steps) {
+            // Treat the vault root as an unnamed folder for hashing purposes
+            const stepName =
+                step.id === state.rootID
+                    ? ""
+                    : await getMerkleName(nameKeys, { id: step.id, name_enc: step.nameEnc, name: step.name });
+
+            // Get children (i.e., current node and its siblings)
+            const children = [];
+            for (const [childID, childHash] of step.children) {
+                if (childID === currentID) {
+                    children.push({ id: childID, nodeHash: currentNodeHash });
+                    continue;
+                }
+                if (!childHash) {
+                    return { success: false, error: "Vault has other unsynced changes; try again shortly" };
+                }
+                children.push({ id: childID, nodeHash: childHash });
+            }
+
+            currentNodeHash = computeFolderNodeHash(auth.vaultInfo!.merkleKeys, step.id, stepName, children);
+            currentID = step.id;
+        }
+
+        // Check node hashes
+        const verified = currentNodeHash.equals(attestation.rootHash);
+        return {
+            success: true,
+            verified,
+            details: verified ? undefined : "Recomputed data does not match the vault's trusted root hash.",
+        };
+    } catch (error) {
+        return { success: false, error: error as string };
+    }
 }

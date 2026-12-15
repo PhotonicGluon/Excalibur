@@ -16,6 +16,7 @@ import { moveItem } from "./files/move";
 import { fillNames, getPendingNames, hasPendingNames } from "./files/names";
 import { renameItem, renameItems } from "./files/rename";
 import { getLatestAttestation } from "./merkle/attestation";
+import { LARGE_OPERATION_TIMEOUT } from "./merkle/consts";
 import { getContentMACInputs } from "./merkle/content-mac";
 import { getDirtyItems, hasDirtyItems } from "./merkle/dirty";
 import { beginMigration, completeMigration, fillMigration } from "./merkle/migrate";
@@ -135,10 +136,16 @@ describe("Other API timeout behaviour", () => {
         expect(result.error).toContain("something broke");
     });
 
-    test("getContentMACInputs allows 30 seconds (not 30000)", async () => {
+    test(`getContentMACInputs allows ${LARGE_OPERATION_TIMEOUT} seconds`, async () => {
         respond(408);
         await getContentMACInputs(auth, ["a"]);
-        expect(popFetchMock.mock.calls[0][3]).toBe(30);
+        expect(popFetchMock.mock.calls[0][3]).toBe(LARGE_OPERATION_TIMEOUT);
+    });
+
+    test(`applyMutation allows ${LARGE_OPERATION_TIMEOUT} seconds`, async () => {
+        respond(408);
+        await applyMutation(auth, MUTATION as never);
+        expect(popFetchMock.mock.calls[0][3]).toBe(LARGE_OPERATION_TIMEOUT);
     });
 
     test("getCount applies no timeout", async () => {

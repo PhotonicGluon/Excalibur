@@ -2,6 +2,7 @@ from collections.abc import Awaitable, Callable
 
 from starlette import status
 from starlette.datastructures import MutableHeaders
+from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -86,7 +87,7 @@ class EncryptionHandler:
         self._started_response: bool = False
 
         self._should_encrypt_response: bool = self.route_data.encrypted_response and encrypt_response
-        self._to_raise_credentials_exception: bool = False
+        self._rejection_reason: str | None = None
 
     # Magic methods
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
@@ -109,13 +110,17 @@ class EncryptionHandler:
         await self.app(scope, self._receive_wrapper(scope), self._send_wrapper())
 
     # Helper functions
-    async def _raise_credentials_exception(self) -> None:
+    async def _raise_credentials_exception(
+        self, detail: str = "Middleware processing: missing, invalid, or expired bearer token"
+    ) -> None:
         """
         Raises the credentials exception, returning a JSON response.
+
+        :param detail: the reason for the exception
         """
 
         response = JSONResponse(
-            {"detail": "Middleware processing: missing, invalid, or expired bearer token"},
+            {"detail": detail},
             status_code=status.HTTP_401_UNAUTHORIZED,
             headers={"WWW-Authenticate": "Bearer"},
             media_type="application/json",
@@ -154,19 +159,37 @@ class EncryptionHandler:
 
         self._e2ee_key = MASTER_KEYS_CACHE[comm_uuid]
 
+    def _reject_request(self, reason: str) -> None:
+        """
+        Rejects the request, so that the client never receives the body.
+
+        :param reason: the reason for the rejection
+        :raises HTTPException: always
+        """
+
+        self._rejection_reason = f"Middleware processing: {reason}"
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=self._rejection_reason)
+
     async def _decrypt_request(self, message: Message) -> Message:
         """
         Decrypts the request.
 
         :param message: the message to decrypt
-        :return: the decrypted message
+        :return: the decrypted message, or the disconnect message if the client disconnected
+        :raises HTTPException: if the body is incomplete or fails authentication
         """
+
+        # Let disconnects pass through (since disconnects have no body to decrypt)
+        if message["type"] == "http.disconnect":
+            return message
 
         # Collect entire encrypted body before touching plaintext
         self._exef.decryptor.update(message.get("body", b""))
         decrypted_body = b""
         while message.get("more_body", False):
             message = await self._receive()
+            if message["type"] == "http.disconnect":
+                return message
             self._exef.decryptor.update(message.get("body", b""))
             decrypted_body += self._exef.decryptor.get()
 
@@ -177,20 +200,14 @@ class EncryptionHandler:
         if not self._exef.decryptor.fully_processed:
             # Nothing left in queue but still not fully processed. Likely that the footer was
             # stripped; treat as a credentials/integrity failure
-            self._to_raise_credentials_exception = True
-            message["body"] = b""
-            message["more_body"] = False
-            return message
+            self._reject_request("encrypted request body is incomplete")
 
         # Make sure that the GCM tag is valid
         try:
             self._exef.decryptor.verify()
         except ValueError:
             # Mismatched tag; ciphertext likely tampered with
-            self._to_raise_credentials_exception = True
-            message["body"] = b""
-            message["more_body"] = False
-            return message
+            self._reject_request("encrypted request body failed authentication")
 
         # Update body
         message["body"] = decrypted_body
@@ -321,8 +338,9 @@ class EncryptionHandler:
                 self._set_e2ee_key(MutableHeaders(scope=scope))
                 if self._e2ee_key is None:
                     # We wanted to decrypt but no key was found...
-                    self._to_raise_credentials_exception = True
-                    return message
+                    if message["type"] == "http.disconnect":
+                        return message
+                    self._reject_request("no encryption key found to decrypt the request body")
 
             if self._exef is None:
                 self._exef = ExEF(self._e2ee_key, strength=CONFIG.security.key_strength, version=4, salt=None)
@@ -345,8 +363,11 @@ class EncryptionHandler:
             :param message: the message to be sent
             """
 
-            if self._to_raise_credentials_exception:
-                return await self._raise_credentials_exception()
+            if self._rejection_reason is not None:
+                # Replace the app's response, which has multiple messages, with a single rejection
+                if message["type"] == "http.response.start":
+                    await self._raise_credentials_exception(self._rejection_reason)
+                return
 
             # Check if need to encrypt response
             if not self._should_encrypt_response:

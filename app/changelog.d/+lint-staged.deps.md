@@ -1,1 +1,1 @@
-⬆️ Updated `lint-staged` development dependency from `17.6.2` to `17.6.3` ([#397](https://github.com/PhotonicGluon/Excalibur/pull/397))
+⬆️ Updated `lint-staged` development dependency from `17.6.3` to `17.7.0` ([#421](https://github.com/PhotonicGluon/Excalibur/pull/421))

@@ -32,6 +32,8 @@ export interface ComputedTree {
  * @param items every descendant of the tree root
  * @param rootName name of the tree root (as it is bound into its node hash). For the vault root,
  *      provide an empty string
+ * @param options.chunkSize number of files whose content MAC inputs are fetched per request
+ * @param options.onProgress callback for the number of files fetched so far
  * @returns the computed node hashes and content MACs for every item, including the tree root
  */
 export async function computeTree(
@@ -39,14 +41,17 @@ export async function computeTree(
     rootID: string,
     items: ItemWire[],
     rootName: string = "",
+    options: { chunkSize?: number; onProgress?: (done: number, total: number) => void } = {},
 ): Promise<ComputedTree> {
     const files = items.filter((item) => item.type === "file");
 
     // Fetch content MAC inputs all files
     const contentMACInputs = new Map<string, Buffer>();
+    let fetched = 0;
+    options.onProgress?.(fetched, files.length);
     for (const idChunk of chunk(
         files.map((file) => file.id),
-        CONTENT_MAC_INPUTS_CHUNK_SIZE,
+        options.chunkSize ?? CONTENT_MAC_INPUTS_CHUNK_SIZE,
     )) {
         console.debug("Fetching content MAC inputs for chunk:", idChunk);
         const result = await getContentMACInputs(auth, idChunk);
@@ -58,6 +63,8 @@ export async function computeTree(
                 contentMACInputs.set(id, input);
             }
         }
+        fetched += idChunk.length;
+        options.onProgress?.(fetched, files.length);
     }
 
     // Compute every file's content MAC

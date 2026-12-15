@@ -59,7 +59,9 @@ const JobsList: React.FC = () => {
             if (rank1 > rank2) {
                 return 1; // Job 2 should appear before job 1
             }
-            return 0;
+
+            // Jobs that finished earlier go first
+            return Math.sign((job1.finishedAt ?? 0) - (job2.finishedAt ?? 0)) as -1 | 0 | 1;
         },
         [_rankJob],
     );

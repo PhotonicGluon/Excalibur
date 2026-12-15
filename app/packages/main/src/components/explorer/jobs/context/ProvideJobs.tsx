@@ -10,6 +10,19 @@ export const ProvideJobs: React.FC<{ children: React.ReactNode }> = ({ children 
 };
 
 /**
+ * Sets a job's progress, recording when it first completed or failed.
+ *
+ * @param job the job to update
+ * @param progress the new progress
+ */
+function setProgress(job: Job, progress: Job["progress"]) {
+    job.progress = progress;
+    if (typeof progress === "boolean") {
+        job.finishedAt ??= Date.now();
+    }
+}
+
+/**
  * React hook that provides access to job management functionality.
  *
  * @returns the jobs manager
@@ -34,7 +47,7 @@ function useProvideJobsManager(): JobsManager {
     );
 
     const updateJob = useCallback(
-        (id: string, newStatus: string, newProgress?: number | null, newWorker?: Worker): void => {
+        (id: string, newStatus: string, newProgress?: number | null | boolean, newWorker?: Worker): void => {
             updateJobs((draft) => {
                 const job = draft.get(id);
                 if (!job) {
@@ -44,7 +57,7 @@ function useProvideJobsManager(): JobsManager {
                 }
                 job.description = newStatus;
                 if (newProgress !== undefined) {
-                    job.progress = newProgress;
+                    setProgress(job, newProgress);
                 }
                 if (newWorker) {
                     job.worker = newWorker;
@@ -55,7 +68,7 @@ function useProvideJobsManager(): JobsManager {
     );
 
     const updateProgress = useCallback(
-        (id: string, newProgress: number | null): void => {
+        (id: string, newProgress: number | null | boolean): void => {
             updateJobs((draft) => {
                 const job = draft.get(id);
                 if (!job) {
@@ -63,7 +76,7 @@ function useProvideJobsManager(): JobsManager {
                     console.warn(`Job ${id} not found for progress update`);
                     return;
                 }
-                job.progress = newProgress;
+                setProgress(job, newProgress);
             });
         },
         [updateJobs],

@@ -4,10 +4,10 @@ packages:
 
 auditConfig:
   ignoreGhsas:
-    - GHSA-848j-6mx2-7j84 # Unfixed vulnerability in elliptic
+    - GHSA-848j-6mx2-7j84 # "Elliptic Uses a Cryptographic Primitive with a Risky Implementation": unfixed
 
 minimumReleaseAge: 7200 # 5 days, expressed in minutes
-minimumReleaseAgeExclude: [minimatch@11.0.10]
+minimumReleaseAgeExclude: [minimatch@11.0.10, "@ionic/core@9.1.0", "@ionic/react@9.1.0", "@ionic/react-router@9.1.0"]
 
 blockExoticSubdeps: true
 

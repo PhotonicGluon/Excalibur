@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 
 import { Color, menuController } from "@ionic/core/components";
@@ -22,6 +22,7 @@ import {
     IonRefresherContent,
     IonText,
     IonToolbar,
+    mdTransitionAnimation,
     useIonAlert,
     useIonRouter,
     useIonToast,
@@ -130,6 +131,8 @@ const FileExplorer: React.FC = () => {
 
     // References
     const topBarRef = useRef<HTMLDivElement>(null);
+    const pageRef = useRef<HTMLElement>(null);
+    const previousPathRef = useRef(requestedPath);
 
     // Helper functions
     /**
@@ -355,6 +358,22 @@ const FileExplorer: React.FC = () => {
         presentSnackbar(`Deleted ${isDir ? "directory" : "file"}`, "success");
     }
 
+    // Effects
+    useLayoutEffect(() => {
+        if (previousPathRef.current === requestedPath) {
+            // No need to manually render the first transition into the page
+            return;
+        }
+
+        previousPathRef.current = requestedPath;
+
+        const animation = mdTransitionAnimation(pageRef.current!, {
+            enteringEl: pageRef.current!,
+            direction: "forward",
+        } as Parameters<typeof mdTransitionAnimation>[1]);
+        animation.play().then(() => animation.destroy());
+    }, [requestedPath]);
+
     // Lifecycle events
     useIonViewWillEnter(() => {
         // Make the top bar scroll to the end
@@ -413,7 +432,7 @@ const FileExplorer: React.FC = () => {
             </IonPopover>
 
             {/* Main content */}
-            <IonPage id="main-content">
+            <IonPage id="main-content" ref={pageRef}>
                 <ProvideJobs>
                     {/* Header content */}
                     <IonHeader>

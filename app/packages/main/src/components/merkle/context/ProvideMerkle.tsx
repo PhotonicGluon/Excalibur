@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { MerkleStatus, migrateVaultToMerkle, syncMerkleTree } from "@lib/merkle";
+import { MerkleStatus, VaultState, migrateVaultToMerkle, syncMerkleTree } from "@lib/merkle";
 
 import { getVaultState } from "@api/merkle";
 
@@ -33,11 +33,19 @@ function useProvideMerkle(): MerkleProvider {
     const [rawStatus, setRawStatus] = useState<MerkleStatus | null>(null);
     const status = loggedIn ? rawStatus : null; // Collapses to `null` if user isn't logged in
 
+    const [rawGeneration, setRawGeneration] = useState<number | null>(null);
+    const generation = loggedIn ? rawGeneration : null;
+
     // Functions
-    async function refreshStatus() {
+    function applyState(state: VaultState) {
+        setRawStatus(state.merkleStatus);
+        setRawGeneration(state.currentGeneration);
+    }
+
+    async function refresh() {
         const result = await getVaultState(auth);
         if (result.success) {
-            setRawStatus(result.state!.merkleStatus);
+            applyState(result.state!);
         }
     }
 
@@ -47,6 +55,7 @@ function useProvideMerkle(): MerkleProvider {
             const result = await syncMerkleTree(auth);
             if (result.success) {
                 setLastSyncedAt(Date.now());
+                await refresh();
             }
             return result;
         } finally {
@@ -68,9 +77,8 @@ function useProvideMerkle(): MerkleProvider {
             if (result.success) {
                 setRawStatus("active");
                 setLastSyncedAt(Date.now());
-            } else {
-                await refreshStatus();
             }
+            await refresh();
             return result;
         } catch (error) {
             return { success: false, error: (error as Error).message };
@@ -89,7 +97,7 @@ function useProvideMerkle(): MerkleProvider {
         let cancelled = false;
         getVaultState(auth).then((result) => {
             if (!cancelled && result.success) {
-                setRawStatus(result.state!.merkleStatus);
+                applyState(result.state!);
             }
         });
         return () => {
@@ -99,9 +107,10 @@ function useProvideMerkle(): MerkleProvider {
 
     return {
         status,
+        generation,
         busy,
         lastSyncedAt: lastSyncedAt ? lastSyncedAt / 1e3 : null,
-        refreshStatus,
+        refresh,
         triggerSync,
         migrate,
     };
