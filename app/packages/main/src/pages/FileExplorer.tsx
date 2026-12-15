@@ -120,7 +120,7 @@ const FileExplorer: React.FC = () => {
     const [showJobsModal, setShowJobsModal] = useState(false);
 
     const [showMoveDialog, setShowMoveDialog] = useState(false);
-    const [moveItemID, setMoveItemID] = useState<string>("");
+    const [moveItemIDs, setMoveItemIDs] = useState<string[]>([]);
 
     const [showSearchDialog, setShowSearchDialog] = useState(false);
 
@@ -308,7 +308,7 @@ const FileExplorer: React.FC = () => {
      * @param itemID the ID of the item to move
      */
     async function onMoveItem(itemID: string) {
-        setMoveItemID(itemID);
+        setMoveItemIDs([itemID]);
         setShowMoveDialog(true);
     }
 
@@ -482,7 +482,7 @@ const FileExplorer: React.FC = () => {
                             <MoveDialog
                                 isOpen={showMoveDialog}
                                 onDidDismiss={() => setShowMoveDialog(false)}
-                                itemID={moveItemID}
+                                itemIDs={moveItemIDs}
                             />
                             <SearchDialog isOpen={showSearchDialog} onDidDismiss={() => setShowSearchDialog(false)} />
 
