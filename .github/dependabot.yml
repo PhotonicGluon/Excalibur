@@ -25,6 +25,9 @@ updates:
         patterns:
           - "playwright"
           - "@playwright/*"
+      noble:
+        patterns:
+          - "@noble/*"
       tailwind:
         patterns:
           - "tailwindcss"
@@ -36,6 +39,7 @@ updates:
         patterns:
           - "@capacitor/*"
           - "@capawesome/*"
+          - "capacitor-blob-writer"
       electron:
         patterns:
           - "electron"
