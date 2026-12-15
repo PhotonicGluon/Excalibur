@@ -28,8 +28,8 @@ interface MoveDialogProps {
     isOpen: boolean;
     /** Callback when the dialog is dismissed */
     onDidDismiss: () => void;
-    /** ID of the item to move */
-    itemID: string;
+    /** IDs of the items to move */
+    itemIDs: string[];
 }
 
 const MoveDialog: React.FC<MoveDialogProps> = (props) => {
@@ -96,25 +96,29 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
             return;
         }
 
-        // Get the item name
-        // (Needed to tag the item with its new parent)
-        const itemResponse = await vaultIndex.getItem(props.itemID);
-        if (!itemResponse.success || !itemResponse.item) {
-            await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
-            return;
-        }
-        const itemName = itemResponse.item.name;
+        for (const itemID of props.itemIDs) {
+            // Get the item name
+            // (Needed to tag the item with its new parent)
+            const itemResponse = await vaultIndex.getItem(itemID);
+            if (!itemResponse.success || !itemResponse.item) {
+                await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
+                vaultIndex.invalidate(); // Earlier items may already have moved
+                return;
+            }
+            const itemName = itemResponse.item.name;
 
-        // Move the item
-        const moveResponse = await moveItem(auth, props.itemID, itemName, destFolderID);
-        if (!moveResponse.success) {
-            await explorerContext.presentSnackbar(`Failed to move item: ${moveResponse.error}`, "danger");
-            return;
+            // Move the item
+            const moveResponse = await moveItem(auth, itemID, itemName, destFolderID);
+            if (!moveResponse.success) {
+                await explorerContext.presentSnackbar(`Failed to move item: ${moveResponse.error}`, "danger");
+                vaultIndex.invalidate(); // Earlier items may already have moved
+                return;
+            }
         }
 
         // Invalidate the vault index to refresh the UI
         vaultIndex.invalidate();
-        await explorerContext.presentSnackbar("Item moved", "success");
+        await explorerContext.presentSnackbar(props.itemIDs.length === 1 ? "Item moved" : "Items moved", "success");
         props.onDidDismiss();
     }
 

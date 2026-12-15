@@ -59,7 +59,7 @@ const DirectoryListRaw: React.FC<ContainerProps> = (props: ContainerProps) => {
     } else if (props.directory.items && props.directory.items.length > 0) {
         MainBody = sortItems(props.directory, props.sortValues.sortType, props.sortValues.sortAsc).map((item, idx) => (
             <DirectoryItem
-                key={idx}
+                key={item.id}
                 itemUUID={item.id}
                 isGridType={isGridType}
                 oddRow={isOddRow(idx)}
