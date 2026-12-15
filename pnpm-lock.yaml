@@ -341,8 +341,8 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
       capacitor-blob-writer:
-        specifier: ^1.1.22
-        version: 1.1.22(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3))
+        specifier: ^2.0.1
+        version: 2.0.1(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3))
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -2006,11 +2006,11 @@ packages:
   caniuse-lite@1.0.30001826:
     resolution: {integrity: sha512-wTB+9tIbLro/BCXwLuNV1meHE4L9dS6dArMDwgYfNBPMYScqClHyGunhkCSDtHhe/69Xl0sHlKgBVZ+fNsYtWA==}
 
-  capacitor-blob-writer@1.1.22:
-    resolution: {integrity: sha512-pV2enhAllOmEor//jYtoI6HYoH7U601GdA8q38CW+/vWeIW4YDEvhAR22aUsEHjl5EkvdC/xZRlrLs82creyZw==}
+  capacitor-blob-writer@2.0.1:
+    resolution: {integrity: sha512-3hETj2rcnjFdWGHlB+n3wBGMjvWr2MYPQ4NzAdDDmC7NdiKAfIYZ4RgFvmECiHiHb2Wa17OPN4izCNmjxAcuXg==}
     peerDependencies:
-      '@capacitor/core': '>=3.0.0'
-      '@capacitor/filesystem': '>=1.0.0'
+      '@capacitor/core': '>=9.0.0'
+      '@capacitor/filesystem': '>=9.0.0'
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -6248,7 +6248,7 @@ snapshots:
 
   caniuse-lite@1.0.30001826: {}
 
-  capacitor-blob-writer@1.1.22(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3)):
+  capacitor-blob-writer@2.0.1(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3)):
     dependencies:
       '@capacitor/core': 8.6.3
       '@capacitor/filesystem': 8.1.5(@capacitor/core@8.6.3)
