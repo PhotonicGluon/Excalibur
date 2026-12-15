@@ -143,7 +143,7 @@ async def upload_file_endpoint(
         # Mark the tree dirty before deleting the existing file (so that if the delete fails, the tree is still marked
         # dirty)
         mark_dirty(existing_file.id)
-        rmitem(existing_file)
+        rmitem([existing_file])
 
     # Create the file in the database
     new_file_id = new_file.id

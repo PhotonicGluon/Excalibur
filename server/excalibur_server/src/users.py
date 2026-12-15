@@ -53,7 +53,7 @@ def remove_user(username: str):
     # Delete user's root folder
     root_item = get_item(user.fsitem_id)
     if root_item:
-        rmitem(root_item)
+        rmitem([root_item])
 
     # Remove user from database
     _remove_user_from_id(user.id)
