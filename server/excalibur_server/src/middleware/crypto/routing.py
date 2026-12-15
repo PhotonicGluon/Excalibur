@@ -65,6 +65,24 @@ FILES_ROUTING_TREE = RoutingTree(
                         "POST": EncryptedRoute(),
                     },
                 ),
+                "item": RoutingTree(
+                    segment="item",
+                    encrypted_routes={
+                        "POST": EncryptedRoute(),
+                    },
+                ),
+                "dir": RoutingTree(
+                    segment="dir",
+                    encrypted_routes={
+                        "POST": EncryptedRoute(),
+                    },
+                ),
+            },
+        ),
+        "delete": RoutingTree(
+            segment="delete",
+            encrypted_routes={
+                "POST": EncryptedRoute(),
             },
         ),
         "count": RoutingTree(
@@ -81,7 +99,6 @@ FILES_ROUTING_TREE = RoutingTree(
         ),
         "move": RoutingTree(
             segment="move",
-            has_path_param=True,
             encrypted_routes={
                 "POST": EncryptedRoute(),
             },
@@ -105,13 +122,6 @@ FILES_ROUTING_TREE = RoutingTree(
         ),
         "rename": RoutingTree(
             segment="rename",
-            has_path_param=True,
-            encrypted_routes={
-                "POST": EncryptedRoute(),
-            },
-        ),
-        "rename-multiple": RoutingTree(
-            segment="rename-multiple",
             encrypted_routes={
                 "POST": EncryptedRoute(),
             },

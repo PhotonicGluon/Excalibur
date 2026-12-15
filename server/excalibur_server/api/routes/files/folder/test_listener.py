@@ -191,7 +191,7 @@ class TestDirectoryChangesListener:
         file_id = self._upload(auth_client, test_user["root_id"])
 
         # Delete that file
-        response = auth_client.delete(f"/api/files/delete/{file_id}")
+        response = auth_client.post("/api/files/delete", json={"item_ids": [file_id]})
         assert response.status_code == 200
 
         # Check if the updates was transmitted
@@ -201,7 +201,7 @@ class TestDirectoryChangesListener:
     def test_delete_in_folder(self, auth_client: TestClient, test_user, ws_client: WebSocketTestSession):
         subdir_id = self._mkdir(auth_client, test_user["root_id"])
         file_id = self._upload(auth_client, subdir_id)
-        assert auth_client.delete(f"/api/files/delete/{file_id}").status_code == 200
+        assert auth_client.post("/api/files/delete", json={"item_ids": [file_id]}).status_code == 200
 
         assert self._receive(ws_client) == "."
         assert self._receive(ws_client) == subdir_id  # Creation
@@ -212,7 +212,7 @@ class TestDirectoryChangesListener:
         file_id = self._upload(auth_client, test_user["root_id"])
 
         # Rename file should work
-        response = auth_client.post(f"/api/files/rename/{file_id}", json=_random_name())
+        response = auth_client.post("/api/files/rename", json={file_id: _random_name()})
         assert response.status_code == 200
 
         # Check if the updates was transmitted
@@ -227,7 +227,7 @@ class TestDirectoryChangesListener:
 
         # Move the file from the first folder to the second one
         response = auth_client.post(
-            f"/api/files/move/{file_id}", json={"dest_id": dest_id, "name_tag": _random_name()["name_tag"]}
+            "/api/files/move", json={"dest_id": dest_id, "items": {file_id: _random_name()["name_tag"]}}
         )
         assert response.status_code == 200
 
@@ -242,7 +242,7 @@ class TestDirectoryChangesListener:
         file_id = self._upload(auth_client, src_id)
 
         response = auth_client.post(
-            f"/api/files/move/{file_id}", json={"dest_id": ".", "name_tag": _random_name()["name_tag"]}
+            "/api/files/move", json={"dest_id": ".", "items": {file_id: _random_name()["name_tag"]}}
         )
         assert response.status_code == 200
 
