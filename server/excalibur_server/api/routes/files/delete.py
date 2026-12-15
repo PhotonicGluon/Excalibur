@@ -65,7 +65,7 @@ def delete_endpoint(
             raise HTTPException(status_code=status.HTTP_417_EXPECTATION_FAILED, detail="Directory is not empty")
 
     # Mark ancestor chain as dirty before the item is deleted
-    mark_dirty(item.id)
+    mark_dirty([item.id])
 
-    rmitem(item)
+    rmitem([item])
     response.status_code = status.HTTP_202_ACCEPTED if item.is_folder else status.HTTP_200_OK

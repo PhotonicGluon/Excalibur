@@ -61,7 +61,7 @@ async def rename_path_endpoint(
         except IntegrityError:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Item already exists")
 
-    mark_dirty(item.id)
+    mark_dirty([item.id])
     background_tasks.add_task(add_folder_change, credentials, item.parent_id)
 
 
@@ -129,8 +129,7 @@ async def rename_multiple_endpoint(
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Item already exists")
 
     # Mark the chain of each item as dirty
-    for item_id in renames:
-        mark_dirty(item_id)
+    mark_dirty(renames)
 
     # Notify about each affected folder once
     parent_ids = {get_item(item_id).parent_id for item_id in renames}

@@ -88,7 +88,7 @@ async def move_path_endpoint(
         )
 
     # Dirty the original path's parents
-    mark_dirty(item.id)
+    mark_dirty([item.id])
 
     # Move the item
     with get_session() as session:
@@ -102,7 +102,7 @@ async def move_path_endpoint(
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Item already exists at destination")
 
     # Dirty the destination path's parents
-    mark_dirty(item.id)
+    mark_dirty([item.id])
 
     # Notify folder changes
     background_tasks.add_task(add_folder_change, credentials, item.parent_id)  # Source

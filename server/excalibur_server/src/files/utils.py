@@ -6,7 +6,7 @@ from sqlmodel import select
 
 from excalibur_server.api.logging import logger
 from excalibur_server.src.config import CONFIG
-from excalibur_server.src.db.operations import get_item, get_items_in_folder, get_session, mark_dirty_many
+from excalibur_server.src.db.operations import get_item, get_items_in_folder, get_session, mark_dirty
 from excalibur_server.src.db.tables import FSItem
 from excalibur_server.src.files.structures import Directory, File
 
@@ -88,7 +88,7 @@ def rmitem(items: Iterable[FSItem]):
         return
 
     with get_session() as session, session.begin():
-        mark_dirty_many({item.parent_id for item in items if item.parent_id is not None}, session)
+        mark_dirty({item.parent_id for item in items if item.parent_id is not None}, session)
 
         ordered = _collect_subtrees(session, items)
         file_paths = [CONFIG.storage.vault_folder / item.system_path for item in ordered if not item.is_folder]
