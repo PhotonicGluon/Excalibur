@@ -25,6 +25,9 @@ updates:
         patterns:
           - "playwright"
           - "@playwright/*"
+      noble:
+        patterns:
+          - "@noble/*"
       tailwind:
         patterns:
           - "tailwindcss"
@@ -36,6 +39,7 @@ updates:
         patterns:
           - "@capacitor/*"
           - "@capawesome/*"
+          - "capacitor-blob-writer"
       electron:
         patterns:
           - "electron"
@@ -47,6 +51,14 @@ updates:
         patterns:
           - "prettier"
           - "@trivago/prettier-plugin-sort-imports"
+    ignore:
+      # Ignore Capacitor major updates (i.e., V9) for now
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@capawesome/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "capacitor-blob-writer"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "uv"
     directory: "/server"

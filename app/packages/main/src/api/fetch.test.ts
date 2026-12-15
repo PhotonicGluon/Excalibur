@@ -53,6 +53,44 @@ describe("timedFetch", () => {
         expect(fetchMock.mock.calls[1][1].signal).toBeUndefined();
     });
 
+    test("passes the caller's signal through when there is no timeout", async () => {
+        fetchMock.mockResolvedValue(new Response("", { status: 200 }));
+        const controller = new AbortController();
+
+        await timedFetch("http://x.test/a", { signal: controller.signal }, null);
+        expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal);
+    });
+
+    test("aborts when the caller's signal fires, even with a timeout", async () => {
+        fetchMock.mockImplementation(
+            (_url: string, init: RequestInit) =>
+                new Promise((_resolve, reject) => {
+                    init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
+                }),
+        );
+        const controller = new AbortController();
+
+        const pending = timedFetch("http://x.test/a", { signal: controller.signal }, 60);
+        controller.abort();
+        const response = await pending;
+        expect(response.status).toBe(408);
+        expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+    });
+
+    test("still times out when the caller's signal never fires", async () => {
+        fetchMock.mockImplementation(
+            (_url: string, init: RequestInit) =>
+                new Promise((_resolve, reject) => {
+                    init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
+                }),
+        );
+        const controller = new AbortController();
+
+        const response = await timedFetch("http://x.test/a", { signal: controller.signal }, 0.05);
+        expect(response.status).toBe(408);
+        expect(controller.signal.aborted).toBe(false);
+    });
+
     test("uses 3 seconds by default", async () => {
         const spy = vi.spyOn(AbortSignal, "timeout");
         fetchMock.mockResolvedValue(new Response("", { status: 200 }));
