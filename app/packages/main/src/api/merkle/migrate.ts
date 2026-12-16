@@ -109,12 +109,7 @@ export async function completeMigration(
     auth: AuthProvider,
     attestation: AttestationBase,
 ): Promise<{ success: boolean; error?: string; conflict?: boolean; attestation?: Attestation }> {
-    const response = await sendEncryptedBody(
-        auth,
-        "POST",
-        "/merkle/migration/complete",
-        attestationToWire(attestation),
-    );
+    const response = await sendEncryptedBody(auth, "POST", "/merkle/migrate/complete", attestationToWire(attestation));
     switch (response.status) {
         case 200:
             break; // Continue with normal flow
