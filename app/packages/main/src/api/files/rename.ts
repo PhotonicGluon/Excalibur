@@ -3,7 +3,7 @@ import { computeNameTag, encryptName } from "@lib/files/names";
 import { scheduleMerkleSync } from "@lib/merkle";
 import { b64encodeURLSafe } from "@lib/util";
 
-import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
@@ -61,22 +61,11 @@ export async function renameItem(
     }
 
     const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemID, "utf-8"));
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/files/rename/${b64encodeURLSafe(encryptedID)}`,
-        auth.authInfo!.key!,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${auth.getToken()}`,
-                "Content-Type": "application/octet-stream",
-                "X-Encrypted": "true",
-                "X-Content-Type": "application/json",
-            },
-            // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-            body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-                Buffer.from(JSON.stringify(encryptedName), "utf-8"),
-            ),
-        },
+    const response = await sendEncryptedBody(
+        auth,
+        "POST",
+        `/files/rename/${b64encodeURLSafe(encryptedID)}`,
+        encryptedName,
     );
     switch (response.status) {
         case 200:
@@ -133,19 +122,7 @@ export async function renameItems(
         return { success: false, error: (error as Error).message };
     }
 
-    const response = await popFetch(`${auth.serverInfo!.apiURL}/files/rename-multiple`, auth.authInfo!.key!, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${auth.getToken()}`,
-            "Content-Type": "application/octet-stream",
-            "X-Encrypted": "true",
-            "X-Content-Type": "application/json",
-        },
-        // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-        body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-            Buffer.from(JSON.stringify(encryptedRenames), "utf-8"),
-        ),
-    });
+    const response = await sendEncryptedBody(auth, "POST", "/files/rename-multiple", encryptedRenames);
     switch (response.status) {
         case 200:
             // Continue with normal flow

@@ -3,6 +3,7 @@ import { Attestation, AttestationBase, MigrationEntry, VaultState } from "@lib/m
 import { b64encode } from "@lib/util";
 
 import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
@@ -75,19 +76,7 @@ export async function fillMigration(
         ]),
     );
 
-    const response = await popFetch(`${auth.serverInfo!.apiURL}/merkle/migrate/fill`, auth.authInfo!.key!, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${auth.getToken()}`,
-            "Content-Type": "application/octet-stream",
-            "X-Encrypted": "true",
-            "X-Content-Type": "application/json",
-        },
-        // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-        body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-            Buffer.from(JSON.stringify(entriesWire), "utf-8"),
-        ),
-    });
+    const response = await sendEncryptedBody(auth, "POST", "/merkle/migrate/fill", entriesWire);
     switch (response.status) {
         case 200:
             break; // Continue with normal flow
@@ -120,19 +109,12 @@ export async function completeMigration(
     auth: AuthProvider,
     attestation: AttestationBase,
 ): Promise<{ success: boolean; error?: string; conflict?: boolean; attestation?: Attestation }> {
-    const response = await popFetch(`${auth.serverInfo!.apiURL}/merkle/migrate/complete`, auth.authInfo!.key!, {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${auth.getToken()}`,
-            "Content-Type": "application/octet-stream",
-            "X-Encrypted": "true",
-            "X-Content-Type": "application/json",
-        },
-        // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-        body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-            Buffer.from(JSON.stringify(attestationToWire(attestation)), "utf-8"),
-        ),
-    });
+    const response = await sendEncryptedBody(
+        auth,
+        "POST",
+        "/merkle/migration/complete",
+        attestationToWire(attestation),
+    );
     switch (response.status) {
         case 200:
             break; // Continue with normal flow

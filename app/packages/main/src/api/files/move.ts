@@ -3,7 +3,7 @@ import { computeNameTag } from "@lib/files/names/crypto";
 import { scheduleMerkleSync } from "@lib/merkle";
 import { b64encodeURLSafe } from "@lib/util";
 
-import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
@@ -25,28 +25,14 @@ export async function moveItem(
     destFolderID: string,
 ): Promise<{ success: boolean; error?: string }> {
     const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemID, "utf-8"));
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/files/move/${b64encodeURLSafe(encryptedID)}`,
-        auth.authInfo!.key!,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${auth.getToken()}`,
-                "Content-Type": "application/octet-stream",
-                "X-Encrypted": "true",
-                "X-Content-Type": "application/json",
-            },
-            // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-            body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-                Buffer.from(
-                    JSON.stringify({
-                        dest_id: destFolderID,
-                        name_tag: computeNameTag(auth.vaultInfo!.nameKeys, destFolderID, itemName).toString("base64"),
-                    }),
-                    "utf-8",
-                ),
-            ),
-        },
+    const response = await sendEncryptedBody(
+        auth,
+        `/files/move/${b64encodeURLSafe(encryptedID)}`,
+        JSON.stringify({
+            dest_id: destFolderID,
+            name_tag: computeNameTag(auth.vaultInfo!.nameKeys, destFolderID, itemName).toString("base64"),
+        }),
+        "POST",
     );
     switch (response.status) {
         case 200:

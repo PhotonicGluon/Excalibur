@@ -1,7 +1,7 @@
 import ExEF from "@lib/crypto/exef";
 import { Attestation, Mutation } from "@lib/merkle";
 
-import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
@@ -32,22 +32,11 @@ export async function applyMutation(
     auth: AuthProvider,
     mutation: Mutation,
 ): Promise<{ success: boolean; error?: string; conflict?: boolean; attestation?: Attestation }> {
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/merkle/mutate`,
-        auth.authInfo!.key!,
-        {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${auth.getToken()}`,
-                "Content-Type": "application/octet-stream",
-                "X-Encrypted": "true",
-                "X-Content-Type": "application/json",
-            },
-            // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-            body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-                Buffer.from(JSON.stringify(mutationToWire(mutation)), "utf-8"),
-            ),
-        },
+    const response = await sendEncryptedBody(
+        auth,
+        "PUT",
+        "/merkle/mutate",
+        mutationToWire(mutation),
         LARGE_OPERATION_TIMEOUT,
     );
     switch (response.status) {

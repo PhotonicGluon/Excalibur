@@ -1,7 +1,7 @@
 import ExEF from "@lib/crypto/exef";
 import { b64decode } from "@lib/util";
 
-import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
@@ -25,22 +25,11 @@ export async function getContentMACInputs(
     itemIDs: string[],
 ): Promise<{ success: boolean; error?: string; inputs?: Record<string, Buffer | null> }> {
     try {
-        const response = await popFetch(
-            `${auth.serverInfo!.apiURL}/merkle/content-mac-inputs`,
-            auth.authInfo!.key!,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${auth.getToken()}`,
-                    "Content-Type": "application/octet-stream",
-                    "X-Encrypted": "true",
-                    "X-Content-Type": "application/json",
-                },
-                // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-                body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-                    Buffer.from(JSON.stringify(itemIDs), "utf-8"),
-                ),
-            },
+        const response = await sendEncryptedBody(
+            auth,
+            "POST",
+            "/merkle/content-mac-inputs",
+            itemIDs,
             LARGE_OPERATION_TIMEOUT,
         );
         switch (response.status) {
