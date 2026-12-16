@@ -1,55 +1,68 @@
-import { IS_DEV } from "@lib/consts";
 import ExEF from "@lib/crypto/exef";
 import { computeNameTag } from "@lib/files/names";
-import { b64encodeURLSafe } from "@lib/util";
 
-import { popFetch } from "@api/fetch";
 import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
 /**
- * Checks if an item exists.
+ * The IDs given to a check, mapped to the result for each of them, or `null` if no such item
+ * exists.
+ */
+type CheckResult<T> = Record<string, T | null>;
+
+/**
+ * Sends a batch check request and reads the result.
  *
  * @param auth the current authentication provider
- * @param itemID the ID of the item to check (use `.` to specify the root directory)
- * @returns a promise which resolves to an object with a success boolean and optionally an error
- *      message or the type of the item
+ * @param path the path of the check endpoint
+ * @param ids the IDs to check (use `.` to specify the root directory)
  */
-export async function checkItem(
+async function _batchCheck<T>(
     auth: AuthProvider,
-    itemID: string,
-): Promise<{ success: boolean; error?: string; type?: "file" | "directory" }> {
-    let additionalHeaders = {};
-    if (!IS_DEV || itemID === ".") {
-        // A bare `.` would get stripped from the URL, so it must always be encrypted
-        const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemID, "utf-8"));
-        itemID = b64encodeURLSafe(encryptedID);
-        additionalHeaders = { "X-Encrypted": "true" };
+    path: string,
+    ids: string[],
+): Promise<{ success: boolean; error?: string; result?: CheckResult<T> }> {
+    if (ids.length === 0) {
+        return { success: true, result: {} };
     }
 
-    const response = await popFetch(`${auth.serverInfo!.apiURL}/files/check/item/${itemID}`, auth.authInfo!.key!, {
-        method: "HEAD",
-        headers: { Authorization: `Bearer ${auth.getToken()}`, ...additionalHeaders },
-    });
+    const response = await sendEncryptedBody(auth, "POST", path, ids);
     switch (response.status) {
         case 200:
             // Continue with normal flow
             break;
-        case 202:
-            // Continue with normal flow
-            break;
         case 401:
             return { success: false, error: "Unauthorized" };
-        case 404:
-            return { success: false, error: "Item not found" };
         case 408:
             return { success: false, error: "Request timeout" };
+        case 422:
+            return { success: false, error: "Validation error" };
         default:
             return { success: false, error: "Unknown error" };
     }
 
-    return { success: true, type: response.status === 200 ? "file" : "directory" };
+    const result = (await new ExEF(auth.authInfo!.key).decryptResponse<CheckResult<T>>(response))!;
+    return {
+        success: true,
+        result,
+    };
+}
+
+/**
+ * Checks if items exist.
+ *
+ * @param auth the current authentication provider
+ * @param itemIDs the IDs of the items to check (use `.` to specify the root directory)
+ * @returns a promise which resolves to an object with a success boolean and optionally an error
+ *      message or the result. The result maps each ID to the type of the item, or `null` if no such
+ *      item exists
+ */
+export async function checkItems(
+    auth: AuthProvider,
+    itemIDs: string[],
+): Promise<{ success: boolean; error?: string; result?: CheckResult<"file" | "directory"> }> {
+    return await _batchCheck(auth, "/files/check/item", itemIDs);
 }
 
 /**
@@ -111,42 +124,17 @@ export async function checkNames(
 }
 
 /**
- * Checks the existence of a directory, and whether it is empty.
+ * Checks the existence of directories, and whether each is empty.
  *
  * @param auth the current authentication provider
- * @param folderID the ID of the folder to check (use `.` to specify the root directory)
+ * @param folderIDs the IDs of the folders to check (use `.` to specify the root directory)
  * @returns a promise which resolves to an object with a success boolean and optionally an error
- *      message
+ *      message or the result. The result maps each ID to `"empty"` or `"nonempty"`, or `null` if it
+ *      is not a directory (that the user can access)
  */
-export async function checkDir(
+export async function checkDirs(
     auth: AuthProvider,
-    folderID: string,
-): Promise<{ success: boolean; error?: string; isEmpty?: boolean }> {
-    const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(folderID, "utf-8"));
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/files/check/dir/${b64encodeURLSafe(encryptedID)}`,
-        auth.authInfo!.key!,
-        {
-            method: "HEAD",
-            headers: { Authorization: `Bearer ${auth.getToken()}`, "X-Encrypted": "true" },
-        },
-    );
-    switch (response.status) {
-        case 200:
-            // Continue with normal flow
-            break;
-        case 202:
-            // Continue with normal flow
-            break;
-        case 401:
-            return { success: false, error: "Unauthorized" };
-        case 404:
-            return { success: false, error: "Directory not found" };
-        case 408:
-            return { success: false, error: "Request timeout" };
-        default:
-            return { success: false, error: "Unknown error" };
-    }
-
-    return { success: true, isEmpty: response.status === 200 };
+    folderIDs: string[],
+): Promise<{ success: boolean; error?: string; result?: CheckResult<"empty" | "nonempty"> }> {
+    return await _batchCheck(auth, "/files/check/dir", folderIDs);
 }

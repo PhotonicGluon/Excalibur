@@ -24,6 +24,7 @@
             "@pages/*": ["./src/pages/*"],
             "@theme/*": ["./src/theme/*"],
             "@assets/*": ["../../resources/*"],
+            "@test/*": ["./src/test/*"],
             "@root/*": ["../../*"]
         },
         "types": ["vitest/globals", "@vitest/browser-playwright"]

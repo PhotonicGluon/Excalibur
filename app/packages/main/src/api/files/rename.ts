@@ -1,7 +1,5 @@
-import ExEF from "@lib/crypto/exef";
 import { computeNameTag, encryptName } from "@lib/files/names";
 import { scheduleMerkleSync } from "@lib/merkle";
-import { b64encodeURLSafe } from "@lib/util";
 
 import { sendEncryptedBody } from "@api/request";
 
@@ -37,62 +35,6 @@ async function encryptNewName(
 }
 
 /**
- * Renames the item with the given ID to the new name.
- *
- * @param auth the current authentication provider
- * @param itemID the ID of the item to rename
- * @param parentID the real ID of the folder that contains the item (not `.`), since names are tagged
- *      together with their parent's ID
- * @param newName the new name for the item
- * @returns a promise which resolves to an object with a success boolean and optionally an error
- *      message
- */
-export async function renameItem(
-    auth: AuthProvider,
-    itemID: string,
-    parentID: string,
-    newName: string,
-): Promise<{ success: boolean; error?: string }> {
-    let encryptedName: { name_enc: string; name_tag: string };
-    try {
-        encryptedName = await encryptNewName(auth, itemID, parentID, newName);
-    } catch (error: unknown) {
-        return { success: false, error: (error as Error).message };
-    }
-
-    const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemID, "utf-8"));
-    const response = await sendEncryptedBody(
-        auth,
-        "POST",
-        `/files/rename/${b64encodeURLSafe(encryptedID)}`,
-        encryptedName,
-    );
-    switch (response.status) {
-        case 200:
-            // Continue with normal flow
-            break;
-        case 401:
-            return { success: false, error: "Unauthorized" };
-        case 404:
-            return { success: false, error: "Item not found" };
-        case 408:
-            return { success: false, error: "Request timeout" };
-        case 409:
-            return { success: false, error: "Item with that name already exists" };
-        case 412:
-            return { success: false, error: "Cannot rename root directory" };
-        case 422:
-            return { success: false, error: "Validation error" };
-        default:
-            return { success: false, error: "Unknown error" };
-    }
-
-    // Trigger a sync and report success
-    scheduleMerkleSync(auth);
-    return { success: true };
-}
-
-/**
  * Renames multiple items at once.
  *
  * The operation is all-or-nothing on the server. If any rename is rejected, none of the items in
@@ -122,7 +64,7 @@ export async function renameItems(
         return { success: false, error: (error as Error).message };
     }
 
-    const response = await sendEncryptedBody(auth, "POST", "/files/rename-multiple", encryptedRenames);
+    const response = await sendEncryptedBody(auth, "POST", "/files/rename", encryptedRenames);
     switch (response.status) {
         case 200:
             // Continue with normal flow
