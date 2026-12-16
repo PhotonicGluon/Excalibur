@@ -30,9 +30,10 @@ overrides:
   prettier@<3.8.4: ">=3.8.4"
   readable-stream@<4: ">=4"
   # Security
-  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
   glob@<14.0.6: ^14.0.6
   minimatch@>=7.0.0 <11.0.10: ^11.0.10
+  semver@>=7.0.0 <7.8.6: ^7.8.6
   tar@<8.0.2: ^8.0.2
 
 patchedDependencies:
