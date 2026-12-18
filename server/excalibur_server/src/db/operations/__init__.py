@@ -20,6 +20,7 @@ from .fsitem import mark_dirty as mark_dirty
 from .fsitem import remove_item as remove_item
 from .helpers import close_all_engines as close_all_engines
 from .helpers import get_session as get_session
+from .helpers import write_lock as write_lock
 from .user import add_user as add_user
 from .user import get_user as get_user
 from .user import get_user_from_id as get_user_from_id

@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from sqlmodel import Session
 
-from excalibur_server.src.db.operations import get_item, get_session, mark_dirty, remove_item
+from excalibur_server.src.db.operations import get_item, get_session, mark_dirty, remove_item, write_lock
 from excalibur_server.src.db.tables import FSItem
 
 THREADS = 8
@@ -40,7 +40,7 @@ def test_concurrent_writers_do_not_conflict(folder_chain):
             if index % 2:
                 mark_dirty(file)
             else:
-                with get_session() as session, session.begin():
+                with write_lock, get_session() as session, session.begin():
                     for item_id in folder_chain:
                         node = session.get(FSItem, item_id)
                         node.node_hash = b"hash"

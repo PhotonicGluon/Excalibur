@@ -7,7 +7,13 @@ from sqlalchemy.exc import IntegrityError
 
 from excalibur_server.api.routes.files import encrypted_router, router
 from excalibur_server.src.auth.credentials import Credentials, get_credentials
-from excalibur_server.src.db.operations import get_pending_name_items, get_session, has_pending_names, mark_dirty
+from excalibur_server.src.db.operations import (
+    get_pending_name_items,
+    get_session,
+    has_pending_names,
+    mark_dirty,
+    write_lock,
+)
 from excalibur_server.src.db.tables import FSItem
 from excalibur_server.src.files.structures import EncryptedName
 from excalibur_server.src.users import get_user_from_id
@@ -114,7 +120,7 @@ def fill_names_endpoint(
 
     root_id = get_user_from_id(credentials.user_id).fsitem_id
 
-    with get_session() as session:
+    with write_lock, get_session() as session:
         try:
             with session.begin():
                 for item_id, name in names.items():

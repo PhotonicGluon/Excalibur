@@ -4,7 +4,7 @@ from sqlalchemy import func, not_
 from sqlalchemy.orm import Session
 from sqlmodel import select
 
-from excalibur_server.src.db.operations.helpers import get_session
+from excalibur_server.src.db.operations.helpers import get_session, write_lock
 from excalibur_server.src.db.tables import FSItem
 
 # Reject if node hash is not provided OR if it's a file lacking a content MAC
@@ -297,7 +297,7 @@ def mark_dirty(item_id: UUID):
     :raises ValueError: if a circular reference is detected in the filesystem item hierarchy
     """
 
-    with get_session() as session, session.begin():
+    with write_lock, get_session() as session, session.begin():
         curr_id = item_id
         seen_ids = set()
         while curr_id is not None:
