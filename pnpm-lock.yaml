@@ -198,8 +198,8 @@ importers:
         specifier: ^9.1.7
         version: 9.1.7
       node:
-        specifier: runtime:^22.0.0
-        version: runtime:22.23.5
+        specifier: runtime:^24.23.0
+        version: runtime:24.23.0
       start-server-and-test:
         specifier: ^3.0.13
         version: 3.0.13(supports-color@11.0.0)
@@ -291,32 +291,32 @@ importers:
   app/packages/main:
     dependencies:
       '@capacitor/android':
-        specifier: 8.6.3
-        version: 8.6.3(@capacitor/core@8.6.3)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/app':
-        specifier: ^8.1.2
-        version: 8.1.2(@capacitor/core@8.6.3)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.0.0)
       '@capacitor/core':
-        specifier: 8.6.3
-        version: 8.6.3
+        specifier: ^9.0.0
+        version: 9.0.0
       '@capacitor/filesystem':
-        specifier: ^8.1.6
-        version: 8.1.6(@capacitor/core@8.6.3)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/keyboard':
-        specifier: ^8.0.6
-        version: 8.0.6(@capacitor/core@8.6.3)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@capacitor/preferences':
-        specifier: ^8.0.1
-        version: 8.0.1(@capacitor/core@8.6.3)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.0.0)
       '@capacitor/privacy-screen':
-        specifier: ^2.0.1
-        version: 2.0.1(@capacitor/core@8.6.3)
+        specifier: ^3.0.0
+        version: 3.0.0(@capacitor/core@9.0.0)
       '@capacitor/screen-orientation':
-        specifier: ^8.0.2
-        version: 8.0.2(@capacitor/core@8.6.3)
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.0.0)
       '@capawesome/capacitor-file-picker':
-        specifier: ^8.1.1
-        version: 8.1.1(@capacitor/core@8.6.3)
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.0.0)
       '@ionic/core':
         specifier: ^9.1.0
         version: 9.1.0
@@ -342,8 +342,8 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
       capacitor-blob-writer:
-        specifier: ^1.1.22
-        version: 1.1.22(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3))
+        specifier: ^2.0.1
+        version: 2.0.1(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0))
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -427,10 +427,10 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0(@types/node@26.6.12)(supports-color@11.0.0)
       '@capacitor/cli':
-        specifier: 8.6.3
-        version: 8.6.3(supports-color@11.0.0)
+        specifier: ^9.0.0
+        version: 9.0.0(supports-color@11.0.0)
       '@playwright/test':
-        specifier: ^1.65.2
+        specifier: 1.65.2
         version: 1.65.2
       '@types/create-hash':
         specifier: ^1.2.6
@@ -578,61 +578,61 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@capacitor/android@8.6.3':
-    resolution: {integrity: sha512-hTRLGYBUr7UoFSvn+1dnTwgPV7q0FgcTAVA6Y2i0wYzEkq3vR3oSaIs6ERO8WiqeIAupbbL74iG3OwM7BA1bcQ==}
+  '@capacitor/android@9.0.0':
+    resolution: {integrity: sha512-Utw6UPfVUytTRgcaN7ijBci8YJGLqQnzpvfYIvmSwjm/3h4i9AHoUNlae+rlCoDbgXfVTYpoCkH9Z+hthLZDmQ==}
     peerDependencies:
-      '@capacitor/core': ^8.6.0
+      '@capacitor/core': ^9.0.0
 
-  '@capacitor/app@8.1.2':
-    resolution: {integrity: sha512-uKBlsrXH0IdvUn69e/KKYbZ32A06pcrUdG8LWuZ/6y33YMXZXLEEdNSwl+jKS/SrsTWqnePs8EqSWaiQM3mUGA==}
+  '@capacitor/app@9.0.2':
+    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/assets@4.0.0':
     resolution: {integrity: sha512-6fi6bYunaawAZ9kkbJheB1Kon7AbqS3AYblQ2ocAnHGyO7YQX3gsgcH7hptklrpbcLT8B6KMyuBZqfDgChCyrw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
 
-  '@capacitor/cli@8.6.3':
-    resolution: {integrity: sha512-HBZ5mb9CNv5TzEW+vjB3aWKi7JIZRb7ExxsVaH/OLd19qXlarWxc2vUXAKtM6Zl2LmTb/rX8hN1q1BvwO7gb7w==}
-    engines: {node: '>=22.0.0'}
+  '@capacitor/cli@9.0.0':
+    resolution: {integrity: sha512-TrhLREreSMRntQeQd2vNJRgj8JkI6oELhjvSYQihA9Otjek76gd+gbG248+xKUBXwb0q6YDm+eRceC+KnFDbIg==}
+    engines: {node: '>=24.0.0'}
     hasBin: true
 
-  '@capacitor/core@8.6.3':
-    resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
+  '@capacitor/core@9.0.0':
+    resolution: {integrity: sha512-LbXWyB/KpqpKUxabIkhEK7KRjkNXaX8IBwm5zQyCpDbL2FAS6XNGmfyoSl+X6Mg4+z5XUYJXWYO3GAVx5QZRMQ==}
 
-  '@capacitor/filesystem@8.1.6':
-    resolution: {integrity: sha512-gDSaxJB85Q4Iy0Ot4Qd/i8bCFK+qkT6RDQdr1Mv51UgWvHJQHXw+kzGP8wniBklakOor4Gh/6r4rEEFd0U+6Ww==}
+  '@capacitor/filesystem@9.0.0':
+    resolution: {integrity: sha512-+vyUuzuWFpBAhzOUF1AbfX4BqnUhRZBRrIDyYsBMjwoW9Y9PgJ/4RXDVQTm8pADasdvpGV6qF9jMJgSV+/GXCg==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/keyboard@8.0.6':
-    resolution: {integrity: sha512-Bbe+9V0qaT6dzEFJEK7BUWR01l2+vZE8FM5ITF/WgKtx+G6eGZ6d5+YiSMRJBAK0VGjdO59v8yiQ10Doa5KyvQ==}
+  '@capacitor/keyboard@9.0.0':
+    resolution: {integrity: sha512-A/JPuJgqAlBVvcN6e/xVcblVMmzq7GWyPE3/bd4SrnpOs9w+M22MHPV0qMuv61+xQRLcm17bQDWh0rXShvnpTw==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/preferences@8.0.1':
-    resolution: {integrity: sha512-T6no3ebi79XJCk91U3Jp/liJUwgBdvHR+s6vhvPkPxSuch7z3zx5Rv1bdWM6sWruNx+pViuEGqZvbfCdyBvcHQ==}
+  '@capacitor/preferences@9.0.2':
+    resolution: {integrity: sha512-erygUSk9qOgDEmaKlxPGCtKjbVDnaO+EOBeNJCIycS5ohGKMipMz2pfCqPNQwqFT+DUVMVIZU11nq9t/h+k9pQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/privacy-screen@2.0.1':
-    resolution: {integrity: sha512-NDKXhf2tGMZu6JcVTDtwfUw0Y7BMBfcoinhxVqRhzHaBCO7HgXF7MRX2HLk0T+l4/2uzmRb3AvUKHiF4BW8drA==}
+  '@capacitor/privacy-screen@3.0.0':
+    resolution: {integrity: sha512-bPbgOLci30pRLbHkGL4cmDX3zpNV+8KO5vLnRgSqajYiH7/urTUrd50cMDuD1Da1d60Jrz6k0Ksv7jkZrUi7Yw==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
-  '@capacitor/screen-orientation@8.0.2':
-    resolution: {integrity: sha512-4hC/LBRI3m0Mm3J+U7NyFd3WtQt/GryYgutOqygP1NTw3eAn1p1d+88Z8GwsuGpRj2vxyWySDUJSndXyAfxwUw==}
+  '@capacitor/screen-orientation@9.0.2':
+    resolution: {integrity: sha512-eL3I3yL1TUYU58eigFF4xHfZqThW/EKOIA8kDkTBuKY2Np/EPgxCPaGcECwFBDUf2l0nCHlZ2Ma2Hn60WwDcTQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
 
-  '@capawesome/capacitor-file-picker@8.1.1':
-    resolution: {integrity: sha512-4zDRca+uQbhFkbASoRbMpvXRbuCVhmVATDYLL9MG5UvILer01uUcN7oQhuxpltVir2YnP+1O8LasnwYlqlLM5g==}
+  '@capawesome/capacitor-file-picker@9.0.0':
+    resolution: {integrity: sha512-zGSwDbj/NwhDwUrIpSGsmlyp7CsSTBxKw2jndv/nL5visf7K6N23W2p5kkSgqwvKW+zQtSGuvgag5PdATPEOfQ==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@electron-internal/extract-zip@1.0.8':
     resolution: {integrity: sha512-8iajeLFbzNwM0m3AsQZSZgYREWglAImyGvvFSWU34FgMW8sHlzdwj9QKvv9dgN7jMP591EFUF/sLOC3Jl9YIjQ==}
@@ -1761,6 +1761,11 @@ packages:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
 
+  agent-cli-detector@0.1.8:
+    resolution: {integrity: sha512-o9iM2eTePg7zrZQNoC80Dgljvz53u6MT0EPeBshRKipEl2K3825mthxQCGsYkHob7pFZ/VCwKXMJJ5qa8Z44EA==}
+    engines: {node: '>=18.18'}
+    hasBin: true
+
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
@@ -2012,11 +2017,11 @@ packages:
   caniuse-lite@1.0.30001826:
     resolution: {integrity: sha512-wTB+9tIbLro/BCXwLuNV1meHE4L9dS6dArMDwgYfNBPMYScqClHyGunhkCSDtHhe/69Xl0sHlKgBVZ+fNsYtWA==}
 
-  capacitor-blob-writer@1.1.22:
-    resolution: {integrity: sha512-pV2enhAllOmEor//jYtoI6HYoH7U601GdA8q38CW+/vWeIW4YDEvhAR22aUsEHjl5EkvdC/xZRlrLs82creyZw==}
+  capacitor-blob-writer@2.0.1:
+    resolution: {integrity: sha512-3hETj2rcnjFdWGHlB+n3wBGMjvWr2MYPQ4NzAdDDmC7NdiKAfIYZ4RgFvmECiHiHb2Wa17OPN4izCNmjxAcuXg==}
     peerDependencies:
-      '@capacitor/core': '>=3.0.0'
-      '@capacitor/filesystem': '>=1.0.0'
+      '@capacitor/core': '>=9.0.0'
+      '@capacitor/filesystem': '>=9.0.0'
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -3344,7 +3349,7 @@ packages:
     resolution: {integrity: sha512-X75ZN8DCLftGM5iKwoYLA3rjnrAEs97MkzvSd4q2746Tgpg8b8XWiBGiBG4ZpgcAqBgtgPHTiAc8ZMCvZuikDw==}
     engines: {node: '>=10'}
 
-  node@runtime:22.23.5:
+  node@runtime:24.23.0:
     resolution:
       type: variations
       variants:
@@ -3352,9 +3357,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-8N2guueWeKtus8oCF59P5TRGPOb2irlC0rSbBX5HhDM=
+            integrity: sha256-VfZnVsG8CrPFFfUckNMVyTS3Z6Qb686IyqqdysuOl2o=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-aix-ppc64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-aix-ppc64.tar.gz
           targets:
             - cpu: ppc64
               os: aix
@@ -3362,9 +3367,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-5xMZlXWbYaAXC2RgENKtNaXTe0yw1HHz6DF+rG90Lz0=
+            integrity: sha256-/O7r9XwfTxiqaqkhFOYOOlX6ijEhD/+sUqKIaySpV8Y=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-darwin-arm64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz
           targets:
             - cpu: arm64
               os: darwin
@@ -3372,9 +3377,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-xTODI4IGua5NsjxdimNkXi51O+yKtRpJzIGTmqZOlCI=
+            integrity: sha256-/qdoTtiYsgQRmoQKgoPnBi62HFoYXBllmW0uv8Nu9mY=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-darwin-x64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-x64.tar.gz
           targets:
             - cpu: x64
               os: darwin
@@ -3382,9 +3387,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-i9Pcae7o8/ImMVqA19HU+szyF6TI+uUAForC448726M=
+            integrity: sha256-v2XaFw5DeZYYMJifKujlbMU3eX/4NlaNqVXqZqJnp/0=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-arm64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64.tar.gz
           targets:
             - cpu: arm64
               os: linux
@@ -3392,19 +3397,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-As0iGAhyFIG6Pt2LUWJKORtFNXVDuBROb/eqw14VAKw=
+            integrity: sha256-aLmIcT6CZH2xPP0VFVTEdQg5dGpbukjFI3EFHgw1jYs=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-armv7l.tar.gz
-          targets:
-            - cpu: armv7l
-              os: linux
-        - resolution:
-            archive: tarball
-            bin:
-              node: bin/node
-            integrity: sha256-3kagJ+6zlC1YnaY/LFc05z1cU6rIJF51CIoawTvaLgQ=
-            type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-ppc64le.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-ppc64le.tar.gz
           targets:
             - cpu: ppc64le
               os: linux
@@ -3412,9 +3407,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-UPjhE79mOLudWuZiCIP9kLmOjh968Q74fMqdyXnNs5s=
+            integrity: sha256-dszhyX7vNtkMktEIqZ/CmHMfYSMJEvb+EyD5pYW4lLY=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-s390x.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-s390x.tar.gz
           targets:
             - cpu: s390x
               os: linux
@@ -3422,9 +3417,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-g7i6kW6yLom6gnRCakD3qgARxuTF/3elsDeT94GpB4Y=
+            integrity: sha256-KNCq7b/HTS/7VD2Y1v4fAS0f++P6QvlnYaVmxw9Wb4A=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-x64-musl.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
           targets:
             - cpu: x64
               os: linux
@@ -3433,9 +3428,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-xUEYEErMUkYztavhBrv0SlMSbsi05foQXLkrXX3ooaE=
+            integrity: sha256-hyRUgxZOYmvMJnEXQ11WQmCcU983omzFHZVFzJlWtJo=
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-x64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64.tar.gz
           targets:
             - cpu: x64
               os: linux
@@ -3443,10 +3438,10 @@ packages:
             archive: zip
             bin:
               node: node.exe
-            integrity: sha256-wYVoF/YRc4x3U077/4paF5kFk+qyQEa8jSwjp3oWDRM=
-            prefix: node-v22.23.5-win-arm64
+            integrity: sha256-quHXc230qbqNKapOFWkLBn80RNGcGYj/3cnt+n6fw0g=
+            prefix: node-v24.23.0-win-arm64
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-win-arm64.zip
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-arm64.zip
           targets:
             - cpu: arm64
               os: win32
@@ -3454,31 +3449,20 @@ packages:
             archive: zip
             bin:
               node: node.exe
-            integrity: sha256-ShkQgulwaGaDA3nVd9LMilDHdvzZQ2qNBhsGPtDZoOM=
-            prefix: node-v22.23.5-win-x64
+            integrity: sha256-f4y1WFs4Dlk5KJSMJflN7eqYf19ajVH7vzsqFRHMh3I=
+            prefix: node-v24.23.0-win-x64
             type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-win-x64.zip
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-x64.zip
           targets:
             - cpu: x64
-              os: win32
-        - resolution:
-            archive: zip
-            bin:
-              node: node.exe
-            integrity: sha256-nAEkVoPIfj+B7t+62CwWZWEXSWJ80bC1pCkh25NhtKY=
-            prefix: node-v22.23.5-win-x86
-            type: binary
-            url: https://nodejs.org/download/release/v22.23.5/node-v22.23.5-win-x86.zip
-          targets:
-            - cpu: x86
               os: win32
         - resolution:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-UccuOhOFsQ1MhipAyEX8e+pbGeMMfhCdvcwgd8VeObs=
+            integrity: sha256-4umCxWm/NmMsTqFYhRJoNHmCDoXluxWRjuGBfyafUOU=
             type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-arm64-musl.tar.gz
+            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64-musl.tar.gz
           targets:
             - cpu: arm64
               os: linux
@@ -3487,14 +3471,14 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-WRb60QoF5H8ty9cPmToDln/9UTMPQEFeyK/dmSjcEL4=
+            integrity: sha256-tmbo8h45GyXmuIYks6kKpzqrmVqeBF9Rx8BlZLErrBg=
             type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v22.23.5/node-v22.23.5-linux-x64-musl.tar.gz
+            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
           targets:
             - cpu: x64
               os: linux
               libc: musl
-    version: 22.23.5
+    version: 24.23.0
     hasBin: true
 
   nopt@9.0.0:
@@ -4735,13 +4719,13 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@capacitor/android@8.6.3(@capacitor/core@8.6.3)':
+  '@capacitor/android@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/app@8.1.2(@capacitor/core@8.6.3)':
+  '@capacitor/app@9.0.2(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
   '@capacitor/assets@4.0.0(@types/node@26.6.12)(supports-color@11.0.0)':
     dependencies:
@@ -4762,11 +4746,12 @@ snapshots:
       - encoding
       - supports-color
 
-  '@capacitor/cli@8.6.3(supports-color@11.0.0)':
+  '@capacitor/cli@9.0.0(supports-color@11.0.0)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@11.0.0)
       '@ionic/utils-subprocess': 3.0.1(supports-color@11.0.0)
       '@ionic/utils-terminal': 2.3.5(supports-color@11.0.0)
+      agent-cli-detector: 0.1.8
       commander: 12.1.0
       debug: 4.4.3(supports-color@11.0.0)
       env-paths: 2.2.1
@@ -4785,36 +4770,36 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@capacitor/core@8.6.3':
+  '@capacitor/core@9.0.0':
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3)':
+  '@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
       '@capacitor/synapse': 1.0.4
 
-  '@capacitor/keyboard@8.0.6(@capacitor/core@8.6.3)':
+  '@capacitor/keyboard@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/preferences@8.0.1(@capacitor/core@8.6.3)':
+  '@capacitor/preferences@9.0.2(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/privacy-screen@2.0.1(@capacitor/core@8.6.3)':
+  '@capacitor/privacy-screen@3.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
-  '@capacitor/screen-orientation@8.0.2(@capacitor/core@8.6.3)':
+  '@capacitor/screen-orientation@9.0.2(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
   '@capacitor/synapse@1.0.4': {}
 
-  '@capawesome/capacitor-file-picker@8.1.1(@capacitor/core@8.6.3)':
+  '@capawesome/capacitor-file-picker@9.0.0(@capacitor/core@9.0.0)':
     dependencies:
-      '@capacitor/core': 8.6.3
+      '@capacitor/core': 9.0.0
 
   '@electron-internal/extract-zip@1.0.8': {}
 
@@ -5937,6 +5922,8 @@ snapshots:
 
   agent-base@7.1.4: {}
 
+  agent-cli-detector@0.1.8: {}
+
   ajv@6.15.0:
     dependencies:
       fast-deep-equal: 3.1.3
@@ -6309,10 +6296,10 @@ snapshots:
 
   caniuse-lite@1.0.30001826: {}
 
-  capacitor-blob-writer@1.1.22(@capacitor/core@8.6.3)(@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3)):
+  capacitor-blob-writer@2.0.1(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0)):
     dependencies:
-      '@capacitor/core': 8.6.3
-      '@capacitor/filesystem': 8.1.6(@capacitor/core@8.6.3)
+      '@capacitor/core': 9.0.0
+      '@capacitor/filesystem': 9.0.0(@capacitor/core@9.0.0)
 
   chai@6.3.0: {}
 
@@ -7846,7 +7833,7 @@ snapshots:
       util: 0.12.5
       vm-browserify: 1.1.2
 
-  node@runtime:22.23.5: {}
+  node@runtime:24.23.0: {}
 
   nopt@9.0.0:
     dependencies:
