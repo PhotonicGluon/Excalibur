@@ -1,0 +1,96 @@
+import { expect, test } from "../fixtures";
+import { login } from "../support/commands";
+import { item, previewModal, uploadFileWithContent } from "./helpers";
+
+/** A 1x1 PNG image */
+const PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+    "base64",
+);
+
+test.beforeEach(async ({ page, account }) => {
+    await login(page, account.username, account.password);
+});
+
+test.describe("File previews", () => {
+    test("should show the text of a text file", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.txt`;
+        await uploadFileWithContent(page, fileName, Buffer.from("Hello from the preview!\nSecond line", "utf-8"));
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByTestId("preview-title")).toHaveText(fileName);
+        await expect(modal.getByTestId("preview-text")).toHaveText("Hello from the preview!\nSecond line");
+        await expect(modal.getByTestId("preview-truncated")).toHaveCount(0);
+    });
+
+    test("should show only the start of a large text file", async ({ page }) => {
+        const fileName = `preview-large-${Date.now()}.txt`;
+        await uploadFileWithContent(page, fileName, Buffer.from("x".repeat(300_000), "utf-8"));
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByTestId("preview-truncated")).toBeVisible();
+        expect((await modal.getByTestId("preview-text").textContent())!.length).toBe(64 * 1024);
+    });
+
+    test("should show an image", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.png`;
+        await uploadFileWithContent(page, fileName, PNG);
+
+        await item(page, fileName).click();
+        const image = previewModal(page).getByTestId("preview-image");
+        await expect(image).toBeVisible();
+        await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+    });
+
+    test("should say that other files cannot be previewed", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.zip`;
+        await uploadFileWithContent(page, fileName, Buffer.from("not really a zip"));
+
+        await item(page, fileName).click();
+        await expect(previewModal(page).getByTestId("preview-unavailable")).toBeVisible();
+    });
+
+    test("should download from the preview", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.zip`;
+        await uploadFileWithContent(page, fileName, Buffer.from("download me"));
+
+        await item(page, fileName).click();
+        const downloadPromise = page.waitForEvent("download");
+        await previewModal(page).locator("ion-header").getByRole("button", { name: "Download", exact: true }).click();
+        const download = await downloadPromise;
+        expect(download.suggestedFilename()).toBe(fileName);
+        expect(await download.failure()).toBeNull();
+    });
+
+    test("should offer the actions menu, and close before acting", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.zip`;
+        await uploadFileWithContent(page, fileName, Buffer.from("rename me"));
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await modal.getByRole("button", { name: "More actions" }).click();
+        await expect(page.locator("ion-popover .item", { hasText: "Download" })).toHaveCount(0);
+        await page.locator("ion-popover .item", { hasText: "Rename" }).click();
+
+        await expect(modal).toHaveCount(0);
+        await expect(page.locator("ion-alert")).toBeVisible();
+    });
+
+    test("should close from the close button and with Escape", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.zip`;
+        await uploadFileWithContent(page, fileName, Buffer.from("close me"));
+        const modal = previewModal(page);
+
+        await item(page, fileName).click();
+        await expect(modal).toBeVisible();
+        await modal.getByRole("button", { name: "Close preview" }).click();
+        await expect(modal).toHaveCount(0);
+
+        await item(page, fileName).click();
+        await expect(modal).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(modal).toHaveCount(0);
+    });
+});

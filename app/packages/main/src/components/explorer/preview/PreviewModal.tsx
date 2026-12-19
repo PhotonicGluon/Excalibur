@@ -16,6 +16,7 @@ import { close, downloadOutline, ellipsisVertical } from "ionicons/icons";
 import { File } from "@lib/files/structures";
 import { useFileDownload } from "@lib/hooks/file-download";
 import { mimetypeToIcon } from "@lib/icons";
+import { getPreviewKind } from "@lib/preview/kind";
 import { bytesToHumanReadable } from "@lib/util";
 import { timestampToDateString } from "@lib/util/date";
 import { getMIMEType } from "@lib/util/mime";
@@ -23,6 +24,8 @@ import { getMIMEType } from "@lib/util/mime";
 import { useItemActionsMenu } from "@components/explorer/ItemActionsMenu";
 import { useSettings } from "@components/settings/context";
 
+import ImagePreview from "./ImagePreview";
+import TextPreview from "./TextPreview";
 import { PreviewUnavailable } from "./states-components";
 
 interface ContainerProps {
@@ -51,14 +54,27 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
 
     // Render
     const mimetype = getMIMEType(file.name);
+    const kind = getPreviewKind(file.name, mimetype);
 
     function onDownload() {
         /* async */ download({ id: file.id, name: file.name }, loadedBlob.current ?? undefined);
     }
 
-    // TODO: Handle different kinds of previews
-    const body = <PreviewUnavailable onDownload={onDownload} />;
-
+    let body: React.ReactNode;
+    switch (kind) {
+        case "text":
+            body = <TextPreview file={file} onDownload={onDownload} />;
+            break;
+        case "image":
+            body = (
+                <ImagePreview file={file} onLoaded={(blob) => (loadedBlob.current = blob)} onDownload={onDownload} />
+            );
+            break;
+        default:
+            // TODO: Also handle video previews
+            body = <PreviewUnavailable onDownload={onDownload} />;
+            break;
+    }
     return (
         <IonModal
             className="file-preview-modal md:[--height:min(90vh,800px)] md:[--width:min(90vw,1100px)]"

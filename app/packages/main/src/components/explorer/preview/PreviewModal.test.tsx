@@ -28,6 +28,12 @@ vi.mock("@lib/files/download", async (importOriginal) => ({
     savedFileExists,
 }));
 
+/** A 1x1 PNG image */
+const PNG_BYTES = Uint8Array.from(
+    atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="),
+    (c) => c.charCodeAt(0),
+);
+
 function makeFile(name: string, size: number = 1234): File {
     return {
         id: "file-uuid",
@@ -110,6 +116,8 @@ function renderModal(file: File, options: RenderOptions = {}) {
     );
 }
 
+const encode = (s: string) => new TextEncoder().encode(s);
+
 describe("<PreviewModal />", () => {
     beforeEach(() => {
         vi.resetAllMocks();
@@ -122,6 +130,97 @@ describe("<PreviewModal />", () => {
         await renderModal(makeFile("notes.txt", 1234));
         await expect.element(page.getByTestId("preview-title")).toHaveTextContent("notes.txt");
         await expect.element(page.getByText("1.23 kB", { exact: false })).toBeInTheDocument();
+    });
+
+    describe("text files", () => {
+        it("shows the whole text of a small file", async () => {
+            downloadAndDecryptHead.mockResolvedValue({
+                data: encode("hello\nworld"),
+                complete: true,
+                legacyTooLarge: false,
+            });
+            await renderModal(makeFile("notes.txt"));
+            await expect.element(page.getByTestId("preview-text")).toHaveTextContent("hello world");
+            await expect.element(page.getByTestId("preview-truncated")).not.toBeInTheDocument();
+        });
+
+        it("indicates when the text is truncated", async () => {
+            downloadAndDecryptHead.mockResolvedValue({
+                data: encode("start..."),
+                complete: false,
+                legacyTooLarge: false,
+            });
+            await renderModal(makeFile("big.log", 5_000_000));
+            await expect.element(page.getByTestId("preview-text")).toHaveTextContent("start...");
+            await expect.element(page.getByTestId("preview-truncated")).toMatchTextContent("of 5.00 MB");
+        });
+
+        it("treats binary content as unavailable", async () => {
+            downloadAndDecryptHead.mockResolvedValue({
+                data: new Uint8Array([1, 0, 2]),
+                complete: true,
+                legacyTooLarge: false,
+            });
+            await renderModal(makeFile("weird.txt"));
+            await expect.element(page.getByTestId("preview-unavailable")).toBeInTheDocument();
+            await expect.element(page.getByText("binary content", { exact: false })).toBeInTheDocument();
+        });
+
+        it("explains when a legacy ExEF v3 file is too large", async () => {
+            downloadAndDecryptHead.mockResolvedValue({
+                data: new Uint8Array(0),
+                complete: false,
+                legacyTooLarge: true,
+            });
+            await renderModal(makeFile("old.txt"));
+            await expect.element(page.getByText("legacy ExEF v3 format", { exact: false })).toBeInTheDocument();
+        });
+
+        it("shows errors and retries", async () => {
+            downloadAndDecryptHead.mockRejectedValueOnce(new Error("Failed to get file: Unknown error"));
+            downloadAndDecryptHead.mockResolvedValueOnce({
+                data: encode("ok now"),
+                complete: true,
+                legacyTooLarge: false,
+            });
+            await renderModal(makeFile("notes.txt"));
+            await expect
+                .element(page.getByTestId("preview-error"))
+                .toHaveTextContent("Failed to get file: Unknown error");
+            await page.getByRole("button", { name: "Retry" }).click();
+            await expect.element(page.getByTestId("preview-text")).toHaveTextContent("ok now");
+        });
+    });
+
+    describe("images", () => {
+        it("loads a small image automatically, and reuses it when downloading", async () => {
+            const blob = new Blob([PNG_BYTES]);
+            downloadAndDecrypt.mockResolvedValue(blob);
+            await renderModal(makeFile("pic.png", PNG_BYTES.length));
+
+            await expect.element(page.getByTestId("preview-image")).toBeVisible();
+            await page.getByRole("banner").getByRole("button", { name: "Download", exact: true }).click();
+            await expect.poll(() => saveBlob).toHaveBeenCalledWith(blob, "pic.png");
+            expect(downloadAndDecrypt).toHaveBeenCalledOnce();
+        });
+
+        it("asks before loading a large image", async () => {
+            downloadAndDecrypt.mockResolvedValue(new Blob([PNG_BYTES]));
+            await renderModal(makeFile("huge.png", 50_000_000));
+
+            const loadButton = page.getByRole("button", { name: "Load preview (50.00 MB)" });
+            await expect.element(loadButton).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+
+            await loadButton.click();
+            await expect.element(page.getByTestId("preview-image")).toBeVisible();
+        });
+
+        it("says when an image cannot be displayed", async () => {
+            downloadAndDecrypt.mockResolvedValue(new Blob([encode("not an image")]));
+            await renderModal(makeFile("broken.png"));
+            await expect.element(page.getByText("This image couldn't be displayed.")).toBeInTheDocument();
+        });
     });
 
     it("shows 'Preview unavailable' for other files", async () => {
