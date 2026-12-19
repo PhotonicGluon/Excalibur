@@ -12,28 +12,37 @@ import { AuthProvider } from "@components/auth/context";
  * @param auth the current authentication provider
  * @param fileID the ID of the file to download
  * @param signal an abort signal to cancel the request
+ * @param range an inclusive range of bytes of the stored file to request. Note that the server may
+ *      ignore it and send the whole file (`partial = false`).
  * @returns a promise which resolves to an object with a success boolean and optionally an error
  *      message, or the file size, a boolean indicating whether the file is encrypted using the
- *      E2EE key, and a ReadableStream of data. Note that this stream may be encrypted using the
- *      vault key only (`e2ee = false`) or double-encrypted using both the vault key and the E2EE
- *      key (`e2ee = true`)
+ *      E2EE key, whether only the requested range was sent (`partial = true`), and a ReadableStream
+ *      of data. Note that this stream may be encrypted using the vault key only (`e2ee = false`) or
+ *      double-encrypted using both the vault key and the E2EE key (`e2ee = true`). When E2EE
+ *      encrypted, a partial response is a complete ExEF message wrapping just that range
  */
 export async function downloadFile(
     auth: AuthProvider,
     fileID: string,
     signal?: AbortSignal,
+    range?: { start: number; end: number },
 ): Promise<{
     success: boolean;
     error?: string;
     fileSize?: number;
     e2ee?: boolean;
+    partial?: boolean;
     dataStream?: ReadableStream<Uint8Array>;
 }> {
-    let additionalHeaders = {};
+    const additionalHeaders: Record<string, string> = {};
+    if (range) {
+        additionalHeaders["Range"] = `bytes=${range.start}-${range.end}`;
+    }
+
     if (!IS_DEV) {
         const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(fileID, "utf-8"));
         fileID = b64encodeURLSafe(encryptedID);
-        additionalHeaders = { "X-Encrypted": "true" };
+        additionalHeaders["X-Encrypted"] = "true";
     }
 
     const response = await popFetch(
@@ -55,6 +64,9 @@ export async function downloadFile(
         case 200:
             // Continue with normal flow
             break;
+        case 206:
+            // Partial content, for range requests. It is normal, so continue
+            break;
         case 401:
             return { success: false, error: "Unauthorized" };
         case 404:
@@ -72,6 +84,7 @@ export async function downloadFile(
         success: true,
         fileSize: fileSize,
         e2ee: response.headers.get("X-Encrypted") === "true",
+        partial: response.status === 206,
         dataStream: response.body!,
     };
 }
