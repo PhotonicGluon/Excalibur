@@ -1,0 +1,108 @@
+import React, { useRef } from "react";
+
+import {
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonLabel,
+    IonModal,
+    IonNote,
+    IonToolbar,
+} from "@ionic/react";
+import { close, downloadOutline, ellipsisVertical } from "ionicons/icons";
+
+import { File } from "@lib/files/structures";
+import { useFileDownload } from "@lib/hooks/file-download";
+import { mimetypeToIcon } from "@lib/icons";
+import { bytesToHumanReadable } from "@lib/util";
+import { timestampToDateString } from "@lib/util/date";
+import { getMIMEType } from "@lib/util/mime";
+
+import { useItemActionsMenu } from "@components/explorer/ItemActionsMenu";
+import { useSettings } from "@components/settings/context";
+
+import { PreviewUnavailable } from "./states-components";
+
+interface ContainerProps {
+    /** The file to preview */
+    file: File;
+    /** Whether the popup is open */
+    isOpen: boolean;
+    /** Called when the popup should close */
+    onClose: () => void;
+    /** Called once the popup has finished closing */
+    onDidDismiss: () => void;
+}
+
+const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDismiss }) => {
+    // Contexts
+    const settings = useSettings();
+    const { download } = useFileDownload();
+    const [showPopover] = useItemActionsMenu(
+        { itemUUID: file.id, fullpath: file.fullpath, name: file.name, isDir: false },
+        { onBeforeAction: onClose, includeDownload: false },
+    );
+
+    // Refs
+    /** Complete, decrypted file data, if a preview loaded it; reused when downloading */
+    const loadedBlob = useRef<Blob | null>(null);
+
+    // Render
+    const mimetype = getMIMEType(file.name);
+
+    function onDownload() {
+        /* async */ download({ id: file.id, name: file.name }, loadedBlob.current ?? undefined);
+    }
+
+    // TODO: Handle different kinds of previews
+    const body = <PreviewUnavailable onDownload={onDownload} />;
+
+    return (
+        <IonModal
+            className="file-preview-modal md:[--height:min(90vh,800px)] md:[--width:min(90vw,1100px)]"
+            data-testid="file-preview"
+            isOpen={isOpen}
+            onDidDismiss={onDidDismiss}
+            onWillDismiss={onClose}
+        >
+            <IonHeader>
+                <IonToolbar>
+                    <div className="flex min-w-0 items-center gap-3 pl-4">
+                        <IonIcon
+                            className="size-6 shrink-0"
+                            icon={mimetypeToIcon(mimetype ?? "unknown/unknown", settings.iconStyle)}
+                        />
+                        <div className="min-w-0">
+                            <IonLabel className="block truncate font-medium" data-testid="preview-title">
+                                {file.name}
+                            </IonLabel>
+                            <IonNote className="block truncate text-xs">
+                                {bytesToHumanReadable(file.size, settings.fileSizeUnits)} ·{" "}
+                                {timestampToDateString(file.creation_time)}
+                            </IonNote>
+                        </div>
+                    </div>
+                    <IonButtons slot="end">
+                        <IonButton onClick={onDownload} aria-label="Download">
+                            <IonIcon icon={downloadOutline} />
+                            <span className="ml-1 hidden md:inline">Download</span>
+                        </IonButton>
+                        <IonButton onClick={(e) => showPopover({ event: e.nativeEvent })} aria-label="More actions">
+                            <IonIcon slot="icon-only" icon={ellipsisVertical} />
+                        </IonButton>
+                        <IonButton onClick={onClose} aria-label="Close preview">
+                            <IonIcon slot="icon-only" icon={close} />
+                        </IonButton>
+                    </IonButtons>
+                </IonToolbar>
+            </IonHeader>
+            <IonContent scrollY={false} className="[--padding-bottom:var(--ion-safe-area-bottom)]">
+                {body}
+            </IonContent>
+        </IonModal>
+    );
+};
+
+export default PreviewModal;

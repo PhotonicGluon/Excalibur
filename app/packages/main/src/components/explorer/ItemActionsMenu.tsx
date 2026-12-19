@@ -1,6 +1,7 @@
 import { IonContent, IonIcon, IonItem, IonLabel, IonList, IonText, useIonPopover } from "@ionic/react";
-import { moveOutline, pencilOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
+import { downloadOutline, moveOutline, pencilOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
 
+import { useFileDownload } from "@lib/hooks/file-download";
 import { verifyItemIntegrity } from "@lib/merkle";
 
 import { useAuth } from "@components/auth/context";
@@ -14,6 +15,8 @@ export interface ActionableItem {
     itemUUID?: string;
     /** Path to the item from the root directory */
     fullpath?: string;
+    /** Name of the item */
+    name?: string;
     /** Whether the item is a directory */
     isDir: boolean;
 }
@@ -23,6 +26,8 @@ export interface ItemActionsMenuOptions {
      * Callback that is called before an action is executed (e.g., rename, move, delete).
      */
     onBeforeAction?: () => void;
+    /** Whether to include the "Download" entry for files (default `true`) */
+    includeDownload?: boolean;
 }
 
 /**
@@ -35,6 +40,16 @@ export interface ItemActionsMenuOptions {
 export function useItemActionsMenu(item: ActionableItem, options: ItemActionsMenuOptions = {}) {
     const auth = useAuth();
     const explorerContext = useExplorerContext();
+    const { download } = useFileDownload();
+    const showDownload = (options.includeDownload ?? true) && !item.isDir && !!item.itemUUID && !!item.name;
+
+    /**
+     * Handles the user clicking the download button on a file.
+     */
+    async function onClickDownload() {
+        dismissPopover();
+        await download({ id: item.itemUUID!, name: item.name! });
+    }
 
     /**
      * Handles the user clicking the rename button on an item.
@@ -96,6 +111,14 @@ export function useItemActionsMenu(item: ActionableItem, options: ItemActionsMen
     const Popover = () => (
         <IonContent>
             <IonList lines="none" className="h-full [&_ion-label]:flex [&_ion-label]:items-center">
+                {showDownload && (
+                    <IonItem button={true} onClick={() => onClickDownload()}>
+                        <IonLabel>
+                            <IonIcon icon={downloadOutline} size="large" />
+                            <IonText className="pl-2">Download</IonText>
+                        </IonLabel>
+                    </IonItem>
+                )}
                 <IonItem button={true} onClick={() => onClickRename()}>
                     <IonLabel>
                         <IonIcon icon={pencilOutline} size="large" />

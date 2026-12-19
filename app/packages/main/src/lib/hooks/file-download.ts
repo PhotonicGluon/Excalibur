@@ -18,7 +18,7 @@ import { useJobsManager } from "@components/explorer/jobs/context";
  */
 export interface DownloadableFile {
     /** The server-assigned UUID of the file */
-    uuid: string;
+    id: string;
     /** The (decrypted) name of the file */
     name: string;
 }
@@ -62,7 +62,7 @@ export function useFileDownload() {
             // Download and decrypt the file, updating the progress as it goes
             const fileDataBlob =
                 preloaded ??
-                (await downloadAndDecrypt(auth, file.uuid, signal, {
+                (await downloadAndDecrypt(auth, file.id, signal, {
                     onDecryptStart: (worker) => jobsManager.updateJob(jobID, "Decrypting...", 0, worker),
                     onProgress: (progress) => jobsManager.updateProgress(jobID, progress),
                 }));
