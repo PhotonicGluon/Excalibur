@@ -9,8 +9,8 @@ export const SUPPORTED_VERSIONS = [3, 4] as const;
 export type ExEFVersion = (typeof SUPPORTED_VERSIONS)[number];
 
 // The version byte lives at offset 4, so we need at least 5 bytes to identify a stream
-const VERSION_OFFSET = 4;
-const MIN_IDENTIFY_BYTES = VERSION_OFFSET + 1;
+export const VERSION_OFFSET = 4;
+export const MIN_IDENTIFY_BYTES = VERSION_OFFSET + 1;
 
 // Helper functions
 /**

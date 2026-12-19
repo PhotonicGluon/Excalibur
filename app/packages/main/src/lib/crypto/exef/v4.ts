@@ -125,6 +125,35 @@ export function deriveCryptoKey(key: Buffer, salt: Buffer, cipherID: CipherID, k
 }
 
 /**
+ * Decrypts and authenticates a single ExEF v4 chunk, independently of the others.
+ *
+ * @param cryptoKey the crypto key derived from {@link deriveCryptoKey}
+ * @param headerBytes the complete ExEF v4 header
+ * @param index the chunk index
+ * @param isFinal whether this is the final chunk
+ * @param ctWithTag the chunk's ciphertext followed by its 16-byte tag
+ * @returns the chunk's plaintext
+ * @note since ExEF v4 encrypts tne pre-encryption plaintext (which is formed by combining a length
+ *      prefix, the actual plaintext, and PADME padding), the chunk that is returned is part of the
+ *      pre-encryption plaintext, *not* the actual plaintext
+ * @throws {Error} if the chunk authentication fails
+ */
+export async function decryptChunk(
+    cryptoKey: Buffer,
+    headerBytes: Buffer,
+    index: number,
+    isFinal: boolean,
+    ctWithTag: Buffer,
+): Promise<Buffer> {
+    const cipher = gcm(cryptoKey, nonce(index), aad(headerBytes, index, isFinal));
+    try {
+        return Buffer.from(await cipher.decrypt(ctWithTag));
+    } catch {
+        throw new Error("chunk authentication failed");
+    }
+}
+
+/**
  * Runs the ExEF v4 structural header checks in the order mandated by the specification.
  *
  * @param exponent the chunk size exponent
@@ -575,17 +604,18 @@ export class Decryptor extends BaseDecryptor {
             this._ctBuffer = this._ctBuffer.subarray(expected);
 
             const isFinal = this._chunkIndex === this._header.chunkCount - 1;
-            const cipher = gcm(
-                this._cryptoKey!,
-                nonce(this._chunkIndex),
-                aad(this._headerBytes!, this._chunkIndex, isFinal),
-            );
 
             let chunkPt: Buffer;
             try {
-                chunkPt = Buffer.from(await cipher.decrypt(Buffer.concat([ct, tag])));
-            } catch (_error) {
-                this._error = new Error("chunk authentication failed");
+                chunkPt = await decryptChunk(
+                    this._cryptoKey!,
+                    this._headerBytes!,
+                    this._chunkIndex,
+                    isFinal,
+                    Buffer.concat([ct, tag]),
+                );
+            } catch (error) {
+                this._error = error as Error;
                 this._failed = true;
                 return;
             }

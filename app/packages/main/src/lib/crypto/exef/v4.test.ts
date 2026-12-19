@@ -3,6 +3,7 @@ import { expect } from "vitest";
 import { sha256 } from "@lib/crypto/hashing";
 
 import { ExEFv4, HeaderV4, KeyStrength } from "./index";
+import { HEADER_SIZE, TAG_SIZE, decryptChunk, deriveCryptoKey } from "./v4";
 
 // Keys of each supported strength
 const KEY_128 = Buffer.from("1".repeat(16), "utf-8");
@@ -211,6 +212,74 @@ describe("ExEF v4", () => {
 
         it("should reject an out-of-range exponent when encrypting", () => {
             expect(() => new ExEFv4(KEYS[192], SALT, undefined, 31)).toThrow("exponent must be betwee");
+        });
+    });
+
+    describe("random-access chunk decryption", () => {
+        async function setup() {
+            const exef = await new ExEFv4(KEYS[192], SALT, undefined, 12).encrypt(MULTI_CHUNK_PT);
+            const headerBytes = exef.subarray(0, HEADER_SIZE);
+            const header = HeaderV4.fromBuffer(headerBytes);
+            const cryptoKey = deriveCryptoKey(KEYS[192], header.salt, header.cipherID, header.keySize);
+
+            // The pre-encryption plaintext: length prefix + plaintext + zero padding
+            const padded = Buffer.alloc(header.paddedSize);
+            padded.writeBigUInt64BE(BigInt(MULTI_CHUNK_PT.length), 0);
+            MULTI_CHUNK_PT.copy(padded, 8);
+
+            /** The ciphertext + tag of chunk `i` */
+            const chunk = (i: number) => {
+                const start = HEADER_SIZE + i * (header.chunkSize + TAG_SIZE);
+                return exef.subarray(start, start + header.computeChunkPlaintextSize(i) + TAG_SIZE);
+            };
+            return { header, headerBytes, cryptoKey, padded, chunk };
+        }
+
+        it("should decrypt every chunk on its own, in any order", async () => {
+            const { header, headerBytes, cryptoKey, padded, chunk } = await setup();
+            expect(header.chunkCount).toBe(3);
+
+            for (const i of [2, 0, 1]) {
+                const isFinal = i === header.chunkCount - 1;
+                const pt = await decryptChunk(cryptoKey, headerBytes, i, isFinal, chunk(i));
+                const start = i * header.chunkSize;
+                expect(pt.equals(padded.subarray(start, start + header.computeChunkPlaintextSize(i)))).toBe(true);
+            }
+        });
+
+        it("should reject a tampered chunk", async () => {
+            const { headerBytes, cryptoKey, chunk } = await setup();
+            const tampered = Buffer.from(chunk(1));
+            tampered[10] ^= 0x01;
+            await expect(decryptChunk(cryptoKey, headerBytes, 1, false, tampered)).rejects.toThrow(
+                "chunk authentication failed",
+            );
+        });
+
+        it("should reject a chunk at the wrong index", async () => {
+            const { headerBytes, cryptoKey, chunk } = await setup();
+            await expect(decryptChunk(cryptoKey, headerBytes, 0, false, chunk(1))).rejects.toThrow(
+                "chunk authentication failed",
+            );
+        });
+
+        it("should reject a wrong final flag", async () => {
+            const { headerBytes, cryptoKey, chunk } = await setup();
+            await expect(decryptChunk(cryptoKey, headerBytes, 1, true, chunk(1))).rejects.toThrow(
+                "chunk authentication failed",
+            );
+            await expect(decryptChunk(cryptoKey, headerBytes, 2, false, chunk(2))).rejects.toThrow(
+                "chunk authentication failed",
+            );
+        });
+
+        it("should reject a tampered header", async () => {
+            const { headerBytes, cryptoKey, chunk } = await setup();
+            const tamperedHeader = Buffer.from(headerBytes);
+            tamperedHeader[HEADER_SIZE - 1] = 0x01; // A reserved byte
+            await expect(decryptChunk(cryptoKey, tamperedHeader, 0, false, chunk(0))).rejects.toThrow(
+                "chunk authentication failed",
+            );
         });
     });
 });
