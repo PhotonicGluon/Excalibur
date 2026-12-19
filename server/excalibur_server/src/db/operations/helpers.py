@@ -40,6 +40,12 @@ def get_engine(db_path: str) -> Engine:
         return engine
 
 
+write_lock = threading.RLock()
+"""
+Reentrant lock that forces writes to happen one after another (and not simultaneously).
+"""
+
+
 @contextmanager
 def get_session() -> Iterator[Session]:
     """

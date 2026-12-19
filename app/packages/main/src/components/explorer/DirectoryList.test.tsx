@@ -1,3 +1,5 @@
+import { ComponentProps } from "react";
+import { vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 
@@ -60,6 +62,7 @@ describe("<DirectoryList />", () => {
         rowAlternatingColours: RowAlternatingColours = "off",
         pretendPending: boolean = false,
         listenerConnected: boolean = true,
+        extraProps: Partial<ComponentProps<typeof DirectoryList>> = {},
     ) {
         const defaultProps: Directory = {
             id: "root",
@@ -83,6 +86,7 @@ describe("<DirectoryList />", () => {
                         presentAlert: () => Promise.resolve(),
                         dismissAlert: () => Promise.resolve(),
                         presentSnackbar: () => Promise.resolve(),
+                        updateBlocking: () => Promise.resolve(),
                     }}
                 >
                     <settingsContext.Provider
@@ -92,6 +96,7 @@ describe("<DirectoryList />", () => {
                             rowAlternatingColours,
                             fileSizeUnits: "si",
                             fileReadChunkSize: 262144,
+                            concurrentUploadsLimit: 8,
                             cryptoKeyStrength: 128,
                             cryptoChunkSizeExponent: 16,
                             change: () => {},
@@ -105,6 +110,7 @@ describe("<DirectoryList />", () => {
                             directory={pretendPending ? null : defaultProps}
                             listenerConnected={listenerConnected}
                             viewLayout="list"
+                            {...extraProps}
                         />
                     </settingsContext.Provider>
                 </explorerContext.Provider>
@@ -182,6 +188,23 @@ describe("<DirectoryList />", () => {
         await expect.poll(() => allItems().elements().length).toBe(NUM_PENDING_ITEMS);
         await expect.element(page.getByCss("#directory-list ion-skeleton-text").first()).toBeInTheDocument();
         await expect.element(statsLabels().filter({ hasText: "Items" })).not.toBeInTheDocument();
+    });
+
+    it("does not render an error if there is none", async () => {
+        await renderComponent({}, "off", true);
+        await expect.element(page.getByText("Failed to load", { exact: false })).not.toBeInTheDocument();
+        await expect.element(page.getByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    });
+
+    it("renders the error and retry button instead of skeletons if loading failed", async () => {
+        const onRetry = vi.fn();
+        await renderComponent({}, "off", true, true, { error: "Request timeout", onRetry });
+
+        await expect.element(page.getByText("Failed to load: Request timeout")).toBeInTheDocument();
+        await expect.element(page.getByCss("#directory-list ion-skeleton-text")).not.toBeInTheDocument();
+
+        await page.getByRole("button", { name: "Retry" }).click();
+        expect(onRetry).toHaveBeenCalledTimes(1);
     });
 
     it("renders row alternating colours", async () => {

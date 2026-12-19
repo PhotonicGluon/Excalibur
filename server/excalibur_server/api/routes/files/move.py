@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from excalibur_server.api.path_handling import get_user_item
 from excalibur_server.api.routes.files import add_folder_change, encrypted_router
 from excalibur_server.src.auth.credentials import Credentials, get_credentials
-from excalibur_server.src.db.operations import get_item_ancestors, get_session, mark_dirty
+from excalibur_server.src.db.operations import get_item_ancestors, get_session, mark_dirty, write_lock
 from excalibur_server.src.db.tables import FSItem
 from excalibur_server.src.files.structures import MAX_BATCH_ITEMS, NAME_TAG_SIZE
 from excalibur_server.src.users import get_user_from_id
@@ -110,7 +110,7 @@ async def move_endpoint(
     # Move the items in a single transaction, so that a conflict undoes every move. The dirty marking is part of the
     # transaction, so that it can never be missing for a move that went through
     item_ids = [item.id for item in items]
-    with get_session() as session:
+    with write_lock, get_session() as session:
         try:
             with session.begin():
                 # Dirty the original paths' parents

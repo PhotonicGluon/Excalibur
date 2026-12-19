@@ -12,6 +12,7 @@ from excalibur_server.src.db.operations import (
     get_session,
     get_unverified,
     get_user_from_id,
+    write_lock,
 )
 from excalibur_server.src.db.tables import Attestation, FSItem, VaultState
 from excalibur_server.src.merkle.enums import MerkleStatus
@@ -64,7 +65,7 @@ def begin_migration_endpoint(credentials: Annotated[Credentials, Depends(get_cre
 
     root_id = get_user_from_id(credentials.user_id).fsitem_id
 
-    with get_session() as session, session.begin():
+    with write_lock, get_session() as session, session.begin():
         vault_state = session.get(VaultState, root_id)
         if vault_state is None:
             vault_state = VaultState(root_id=root_id)
@@ -120,7 +121,7 @@ def fill_migration_endpoint(
 
     root_id = get_user_from_id(credentials.user_id).fsitem_id
 
-    with get_session() as session, session.begin():
+    with write_lock, get_session() as session, session.begin():
         vault_state = session.get(VaultState, root_id)
         if vault_state is None or vault_state.merkle_status != MerkleStatus.MIGRATING:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Vault is not migrating")
@@ -188,7 +189,7 @@ def complete_migration_endpoint(
     new_attestation = Attestation.from_base(attestation, root_id)
     result = new_attestation.model_copy()
 
-    with get_session() as session, session.begin():
+    with write_lock, get_session() as session, session.begin():
         vault_state = session.get(VaultState, root_id)
         if vault_state is None or vault_state.merkle_status != MerkleStatus.MIGRATING:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Vault is not migrating")

@@ -5,7 +5,7 @@ from sqlalchemy import func, not_
 from sqlalchemy.orm import Session
 from sqlmodel import select
 
-from excalibur_server.src.db.operations.helpers import get_session
+from excalibur_server.src.db.operations.helpers import get_session, write_lock
 from excalibur_server.src.db.tables import FSItem
 
 # Reject if node hash is not provided OR if it's a file lacking a content MAC
@@ -327,7 +327,7 @@ def mark_dirty(item_ids: Iterable[UUID], session: Session | None = None):
         _mark(session)
         return
 
-    with get_session() as new_session, new_session.begin():
+    with write_lock, get_session() as new_session, new_session.begin():
         _mark(new_session)
 
 
