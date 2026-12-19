@@ -1,4 +1,4 @@
-⬆️ Updated Capacitor dependencies:
+⬆️ Updated Capacitor dependencies ([#431](https://github.com/PhotonicGluon/Excalibur/pull/431)):
 
 - `@capacitor/android` from `8.6.3` to `9.0.0`
 - `@capacitor/app` from `8.1.2` to `9.0.2`
