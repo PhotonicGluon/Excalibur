@@ -82,8 +82,8 @@ describe("EncryptedRangeReader", () => {
         ["without E2EE", false],
     ])("%s", (_, e2ee) => {
         test("reports the plaintext size", async () => {
-            await serve(PLAINTEXT, { e2ee });
-            const reader = await EncryptedRangeReader.open(AUTH, "id", PLAINTEXT.length);
+            const stored = await serve(PLAINTEXT, { e2ee });
+            const reader = await EncryptedRangeReader.open(AUTH, "id", stored.length);
             expect(reader.size).toBe(PLAINTEXT.length);
         });
 
@@ -105,8 +105,8 @@ describe("EncryptedRangeReader", () => {
     });
 
     test("reads an empty file", async () => {
-        await serve(Buffer.alloc(0));
-        const reader = await EncryptedRangeReader.open(AUTH, "id", 0);
+        const stored = await serve(Buffer.alloc(0));
+        const reader = await EncryptedRangeReader.open(AUTH, "id", stored.length);
         expect(reader.size).toBe(0);
         expect((await readAll(reader.read(0, 100))).length).toBe(0);
     });
@@ -158,8 +158,12 @@ describe("EncryptedRangeReader", () => {
     });
 
     test("refuses a file whose size does not match its listing", async () => {
-        await serve(PLAINTEXT);
-        await expect(EncryptedRangeReader.open(AUTH, "id", 1234)).rejects.toMatchObject({ reason: "size-mismatch" });
+        const stored = await serve(PLAINTEXT);
+        for (const size of [PLAINTEXT.length, stored.length - 1, stored.length + 1]) {
+            await expect(EncryptedRangeReader.open(AUTH, "id", size)).rejects.toMatchObject({
+                reason: "size-mismatch",
+            });
+        }
     });
 
     test("fails to open a file with a tampered header", async () => {

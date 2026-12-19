@@ -117,7 +117,7 @@ export class EncryptedRangeReader {
      *
      * @param auth the current authentication provider
      * @param fileID the ID of the file to read from
-     * @param expectedSize the expected size of the file, if known
+     * @param encryptedSize the encrypted size of the file, if known
      * @param signal an abort signal to cancel opening
      * @returns a promise which resolves to the reader
      * @throws {StreamingUnsupported} if the file or server does not support streaming
@@ -127,7 +127,7 @@ export class EncryptedRangeReader {
     static async open(
         auth: AuthProvider,
         fileID: string,
-        expectedSize?: number,
+        encryptedSize?: number,
         signal?: AbortSignal,
     ): Promise<EncryptedRangeReader> {
         // Read the header
@@ -146,6 +146,14 @@ export class EncryptedRangeReader {
             throw new DownloadError(`Failed to decrypt file: ${(e as Error).message}`, { cause: e });
         }
 
+        const supposedEncryptedSize = HEADER_SIZE + header.bodySize;
+        if (encryptedSize !== undefined && supposedEncryptedSize !== encryptedSize) {
+            throw new StreamingUnsupported(
+                "size-mismatch",
+                `The header describes ${supposedEncryptedSize} stored bytes, but the file is listed with ${encryptedSize}`,
+            );
+        }
+
         // Create the reader
         const cryptoKey = deriveCryptoKey(auth.vaultInfo!.key, header.salt, header.cipherID, header.keySize);
         const reader = new EncryptedRangeReader(auth, fileID, header, headerBytes, cryptoKey);
@@ -153,13 +161,6 @@ export class EncryptedRangeReader {
         // Read the first chunk to get the (now authenticated) header, containing the plaintext size
         const chunk0 = (await reader._getChunks(0, 0, signal))[0];
         reader._ptSize = readUInt64BE(chunk0, 0);
-        if (expectedSize !== undefined && reader._ptSize !== expectedSize) {
-            throw new StreamingUnsupported(
-                "size-mismatch",
-                `Encrypted size ${reader._ptSize} does not match the listed size ${expectedSize}`,
-            );
-        }
-
         return reader;
     }
 
