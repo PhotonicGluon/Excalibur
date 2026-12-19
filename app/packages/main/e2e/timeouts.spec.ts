@@ -69,6 +69,24 @@ test.describe("Login", () => {
     });
 });
 
+test.describe("First file listing", () => {
+    test("should show the error if loading the vault times out, and recover", async ({ page, account }) => {
+        await onboard(page);
+        await page.goto("/login");
+        await hang(page, "**/api/files/all"); // The first listing needs this to build the vault index
+
+        await page.locator("[label='Username'] input").fill(account.username);
+        await page.locator("[label='Password'] input").fill(account.password);
+        await page.locator("#login-button").click();
+        await expectURLToInclude(page, "/files");
+
+        // The error must stay on screen (not just flash as a toast), instead of endless skeletons
+        const error = page.locator("ion-label", { hasText: "Failed to load: Request timeout" });
+        await expect(error).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator("ion-skeleton-text")).toHaveCount(0);
+    });
+});
+
 test.describe("File explorer", () => {
     // Run one after another on a single worker, so these slow tests do not add to the load of other tests
     test.describe.configure({ mode: "serial" });
