@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { IonApp } from "@ionic/react";
 
 import { File } from "@lib/files/structures";
+import { StreamingUnsupported } from "@lib/preview/stream/range-reader";
 
 import { AuthProvider, authContext } from "@components/auth/context";
 import { explorerContext } from "@components/explorer/context";
@@ -13,12 +14,16 @@ import { settingsContext } from "@components/settings/context";
 
 import PreviewModal from "./PreviewModal";
 
-const { downloadAndDecrypt, downloadAndDecryptHead, saveBlob, savedFileExists } = vi.hoisted(() => ({
-    downloadAndDecrypt: vi.fn(),
-    downloadAndDecryptHead: vi.fn(),
-    saveBlob: vi.fn(),
-    savedFileExists: vi.fn(),
-}));
+const { downloadAndDecrypt, downloadAndDecryptHead, saveBlob, savedFileExists, openReader, startStream } = vi.hoisted(
+    () => ({
+        downloadAndDecrypt: vi.fn(),
+        downloadAndDecryptHead: vi.fn(),
+        saveBlob: vi.fn(),
+        savedFileExists: vi.fn(),
+        openReader: vi.fn(),
+        startStream: vi.fn(),
+    }),
+);
 
 vi.mock("@lib/files/download", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@lib/files/download")>()),
@@ -26,6 +31,16 @@ vi.mock("@lib/files/download", async (importOriginal) => ({
     downloadAndDecryptHead,
     saveBlob,
     savedFileExists,
+}));
+
+vi.mock("@lib/preview/stream/range-reader", async (importOriginal) => {
+    const original = await importOriginal<typeof import("@lib/preview/stream/range-reader")>();
+    return { ...original, EncryptedRangeReader: { open: openReader } };
+});
+
+vi.mock("@lib/preview/stream/transport", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@lib/preview/stream/transport")>()),
+    startStream,
 }));
 
 /** A 1x1 PNG image */
@@ -220,6 +235,79 @@ describe("<PreviewModal />", () => {
             downloadAndDecrypt.mockResolvedValue(new Blob([encode("not an image")]));
             await renderModal(makeFile("broken.png"));
             await expect.element(page.getByText("This image couldn't be displayed.")).toBeInTheDocument();
+        });
+    });
+
+    describe("videos", () => {
+        it("streams a video through the player page", async () => {
+            const reader = { size: 1234 };
+            const close = vi.fn();
+            openReader.mockResolvedValue(reader);
+            startStream.mockResolvedValue({ playerURL: "about:blank#player", close });
+
+            const screen = await renderModal(makeFile("clip.webm", 1234));
+            await expect.element(page.getByTestId("preview-video-player")).toHaveAttribute("src", "about:blank#player");
+            expect(openReader).toHaveBeenCalledWith(expect.anything(), "file-uuid", 1234, expect.any(AbortSignal));
+            expect(startStream).toHaveBeenCalledWith(reader, "video/webm");
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+
+            await screen.unmount();
+            expect(close).toHaveBeenCalled();
+        });
+
+        it.each([
+            ["exef-v3", "legacy ExEF v3 format, which doesn't support streaming"],
+            ["no-range", "the server didn't accept partial (Range) requests"],
+            ["no-transport", "this platform doesn't support streaming"],
+            ["size-mismatch", "encrypted header doesn't match its listed size"],
+        ] as const)("explains why it cannot stream (%s)", async (reason, message) => {
+            openReader.mockRejectedValue(new StreamingUnsupported(reason));
+            await renderModal(makeFile("clip.webm", 50_000_000));
+
+            await expect.element(page.getByRole("button", { name: "Load video (50.00 MB)" })).toBeInTheDocument();
+            await expect.element(page.getByText(message, { exact: false })).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+        });
+
+        it("loads the whole video on request, and reuses it when downloading", async () => {
+            const blob = new Blob(["not really a video"]);
+            openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
+            downloadAndDecrypt.mockResolvedValue(blob);
+            await renderModal(makeFile("clip.webm", 50_000_000));
+
+            await page.getByRole("button", { name: "Load video (50.00 MB)" }).click();
+            await expect.poll(() => downloadAndDecrypt).toHaveBeenCalledOnce();
+            await expect.element(page.getByText("This video couldn't be played.")).toBeInTheDocument();
+
+            await page.getByRole("banner").getByRole("button", { name: "Download", exact: true }).click();
+            await expect.poll(() => saveBlob).toHaveBeenCalledWith(blob, "clip.webm");
+            expect(downloadAndDecrypt).toHaveBeenCalledOnce();
+        });
+
+        it("shows errors when opening the stream fails, and retries", async () => {
+            openReader.mockRejectedValueOnce(new Error("Failed to get file: Unknown error"));
+            openReader.mockResolvedValueOnce({ size: 10 });
+            startStream.mockResolvedValue({ playerURL: "about:blank#retry", close: vi.fn() });
+            await renderModal(makeFile("clip.webm", 10));
+
+            await expect
+                .element(page.getByTestId("preview-error"))
+                .toHaveTextContent("Failed to get file: Unknown error");
+            await page.getByRole("button", { name: "Retry" }).click();
+            await expect.element(page.getByTestId("preview-video-player")).toHaveAttribute("src", "about:blank#retry");
+        });
+
+        it("says when the device cannot play the format", async () => {
+            const canPlayType = vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("");
+            try {
+                await renderModal(makeFile("clip.webm"));
+                await expect
+                    .element(page.getByText("This video format isn't supported on this device."))
+                    .toBeInTheDocument();
+                expect(openReader).not.toHaveBeenCalled();
+            } finally {
+                canPlayType.mockRestore();
+            }
         });
     });
 

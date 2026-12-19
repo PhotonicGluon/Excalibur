@@ -6,6 +6,13 @@ export const PREVIEW_LIMITS = {
     imageAutoLoad: 20 * 1000 * 1000, // TODO: Make this a setting
     /** Number of bytes shown in a text preview */
     textSnippet: 64 * 1024, // TODO: Make this a setting
+    /**
+     * Videos that cannot be streamed are downloaded in full only up to this size without asking, in
+     * bytes.
+     *
+     * Note that a `0` means to always ask.
+     */
+    videoFullLoad: 0,
 };
 
 /** Fraction of replacement characters above which decoded text is deemed binary */

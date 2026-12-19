@@ -224,5 +224,5 @@ describe("EncryptedRangeReader", () => {
         for (const [start, end] of requests) {
             expect(end - start + 1).toBeLessThanOrEqual(1024 * 1024 + ((1024 * 1024) / CHUNK) * 16);
         }
-    });
+    }, 30_000); // Many tiny chunks are slow to load
 });

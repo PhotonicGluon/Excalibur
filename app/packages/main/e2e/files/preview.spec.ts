@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "../fixtures";
 import { login } from "../support/commands";
 import { item, previewModal, uploadFileWithContent } from "./helpers";
@@ -7,6 +9,9 @@ const PNG = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
     "base64",
 );
+
+/** A 10-second test video */
+const VIDEO = readFileSync(new URL("../assets/sample-video.webm", import.meta.url));
 
 test.beforeEach(async ({ page, account }) => {
     await login(page, account.username, account.password);
@@ -42,6 +47,55 @@ test.describe("File previews", () => {
         const image = previewModal(page).getByTestId("preview-image");
         await expect(image).toBeVisible();
         await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+    });
+
+    test("should stream a video and seek in it", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.webm`;
+        await uploadFileWithContent(page, fileName, VIDEO);
+
+        // Record the file downloads made while previewing
+        const downloads: (string | null)[] = [];
+        page.on("request", (request) => {
+            if (request.url().includes("/files/download/")) downloads.push(request.headers()["range"] ?? null);
+        });
+
+        await item(page, fileName).click();
+        const player = previewModal(page).getByTestId("preview-video-player");
+        await expect(player).toBeVisible();
+        const video = page.frameLocator('[data-testid="preview-video-player"]').locator("video");
+
+        // The video loads, with its full duration
+        await expect
+            .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 20_000 })
+            .toBeGreaterThanOrEqual(1);
+        const duration = await video.evaluate((v: HTMLVideoElement) => v.duration);
+        expect(duration).toBeGreaterThan(9);
+        expect(duration).toBeLessThan(11);
+
+        // Seeking near the end, then back, works
+        for (const target of [duration * 0.8, 1]) {
+            await video.evaluate(
+                (v: HTMLVideoElement, t) =>
+                    new Promise<void>((resolve, reject) => {
+                        v.addEventListener("seeked", () => resolve(), { once: true });
+                        v.addEventListener("error", () => reject(new Error(v.error?.message)), { once: true });
+                        v.currentTime = t;
+                    }),
+                target,
+            );
+            expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(target, 0);
+        }
+
+        // It plays successfully
+        await video.evaluate((v: HTMLVideoElement) => {
+            v.muted = true;
+            return v.play();
+        });
+        await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1.2);
+
+        // Only ranges of the file were fetched, never the whole file in one go
+        expect(downloads.length).toBeGreaterThan(0);
+        expect(downloads.every((range) => range !== null && /^bytes=\d+-\d+$/.test(range))).toBe(true);
     });
 
     test("should say that other files cannot be previewed", async ({ page }) => {

@@ -26,6 +26,7 @@ import { useSettings } from "@components/settings/context";
 
 import ImagePreview from "./ImagePreview";
 import TextPreview from "./TextPreview";
+import VideoPreview from "./VideoPreview";
 import { PreviewUnavailable } from "./states-components";
 
 interface ContainerProps {
@@ -70,8 +71,12 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                 <ImagePreview file={file} onLoaded={(blob) => (loadedBlob.current = blob)} onDownload={onDownload} />
             );
             break;
+        case "video":
+            body = (
+                <VideoPreview file={file} onLoaded={(blob) => (loadedBlob.current = blob)} onDownload={onDownload} />
+            );
+            break;
         default:
-            // TODO: Also handle video previews
             body = <PreviewUnavailable onDownload={onDownload} />;
             break;
     }
