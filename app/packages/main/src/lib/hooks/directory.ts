@@ -65,18 +65,20 @@ export function useDirectory(): {
 
             // Get the directory contents
             const response = await vaultIndex.listdirByPath(path);
-            if (!response.success) {
-                presentSnackbar("Failed to refresh contents", "danger");
-                return;
-            }
-
-            const directory = response.directory!;
 
             // If this request is not the latest, ignore it
             if (requestNum < latestRequestRef.current) {
                 console.debug(`Not setting directory contents (${requestNum} < latest ${latestRequestRef.current})`);
                 return;
             }
+
+            if (!response.success) {
+                presentSnackbar("Failed to refresh contents", "danger");
+                setError(response.error ?? "Unknown error");
+                return;
+            }
+
+            const directory = response.directory!;
 
             // Set the directory contents
             currentFolderIDRef.current = directory.id;

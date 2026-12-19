@@ -97,6 +97,37 @@ describe("<FilesArea />", () => {
         listdirByPath.mockImplementation(async (path) => ({ success: true, directory: makeDirectory(path) }));
     });
 
+    it("lists the directory exactly once on mount", async () => {
+        await render(<Harness path="." refreshTrigger={0} />);
+
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+        expect(listdirByPath).toHaveBeenCalledTimes(1);
+        expect(listdirByPath).toHaveBeenCalledWith(".");
+    });
+
+    it("lists the directory exactly once when the path changes", async () => {
+        const { rerender } = await render(<Harness path="." refreshTrigger={0} />);
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+        listdirByPath.mockClear();
+
+        await rerender(<Harness path="docs" refreshTrigger={0} />);
+
+        await expect.element(page.getByText("file in docs.txt")).toBeInTheDocument();
+        expect(listdirByPath).toHaveBeenCalledTimes(1);
+        expect(listdirByPath).toHaveBeenCalledWith("docs");
+    });
+
+    it("lists the directory exactly once when a refresh is triggered", async () => {
+        const { rerender } = await render(<Harness path="." refreshTrigger={0} />);
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+        listdirByPath.mockClear();
+
+        await rerender(<Harness path="." refreshTrigger={1} />);
+
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+        expect(listdirByPath).toHaveBeenCalledTimes(1);
+    });
+
     it("shows the error and a retry button if the first listing fails, instead of staying on skeletons", async () => {
         listdirByPath.mockResolvedValueOnce({ success: false, error: "Request timeout" });
         await render(<Harness path="." refreshTrigger={0} />);
