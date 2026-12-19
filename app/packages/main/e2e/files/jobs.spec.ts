@@ -1,6 +1,6 @@
 import { expect, test } from "../fixtures";
 import { login, selectMenuItem } from "../support/commands";
-import { createFile, item } from "./helpers";
+import { createFile, downloadViaPreview, item } from "./helpers";
 
 test.beforeEach(async ({ page, account }) => {
     await login(page, account.username, account.password);
@@ -47,7 +47,7 @@ test.describe("Check Job Cancellations", () => {
         await login(page, account.username, account.password); // Log in afresh to remove the upload job
 
         // Create a file download task
-        await item(page, fileName).click();
+        await downloadViaPreview(page, fileName);
 
         // Check that the job is listed
         await page.locator("ion-modal").getByRole("button", { name: "Expand Modal" }).click();

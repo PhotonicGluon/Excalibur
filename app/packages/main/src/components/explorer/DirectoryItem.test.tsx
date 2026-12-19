@@ -4,6 +4,8 @@ import { page } from "vitest/browser";
 import { IonApp } from "@ionic/react";
 import { documentOutline, musicalNotesOutline } from "ionicons/icons";
 
+import { File } from "@lib/files/structures";
+
 import { settingsContext } from "@components/settings/context";
 
 import DirectoryItem, { ContainerProps } from "./DirectoryItem";
@@ -18,6 +20,7 @@ describe("<DirectoryItem />", () => {
                 renameHook: () => Promise<void>;
                 moveHook: () => Promise<void>;
                 deleteHook: () => Promise<void>;
+                previewHook: (file: File) => void;
             }
         > = {
             renameHook: () => Promise.resolve(),
@@ -45,6 +48,7 @@ describe("<DirectoryItem />", () => {
                         rowAlternatingColours: "normal",
                         fileSizeUnits: "si",
                         fileReadChunkSize: 262144,
+                        concurrentUploadsLimit: 8,
                         cryptoKeyStrength: 128,
                         cryptoChunkSizeExponent: 16,
                         change: () => {},
@@ -73,6 +77,7 @@ describe("<DirectoryItem />", () => {
                                 onRename: (_itemID, _path) => props.renameHook!(),
                                 onMove: (_itemID) => props.moveHook!(),
                                 onDelete: (_itemID, _isDir) => props.deleteHook!(),
+                                openPreview: (file) => props.previewHook?.(file),
                                 presentAlert: () => Promise.resolve(),
                                 dismissAlert: () => Promise.resolve(),
                                 presentSnackbar: () => Promise.resolve(),
@@ -162,5 +167,35 @@ describe("<DirectoryItem />", () => {
         await renderComponent({ onClickItemOverride: clickHook });
         await page.getByCss("#directory-item ion-grid").click();
         await expect.poll(() => clickHook).toHaveBeenCalled();
+    });
+
+    it("opens the preview when a file is clicked", async () => {
+        const previewHook = vi.fn();
+        await renderComponent({ previewHook, itemUUID: "file-uuid" });
+        await page.getByCss("#directory-item ion-grid").click();
+        await expect
+            .poll(() => previewHook)
+            .toHaveBeenCalledWith({
+                id: "file-uuid",
+                parent_id: null,
+                name: "Sample File.txt",
+                creation_time: 1577934245,
+                fullpath: "/some/path",
+                type: "file",
+                size: 123456,
+            });
+    });
+
+    it("offers Download in the ellipsis menu for files only", async () => {
+        await renderComponent({ itemUUID: "file-uuid" });
+        await page.getByCss("#directory-item .button").click();
+        await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).toBeInTheDocument();
+    });
+
+    it("does not offer Download in the ellipsis menu for directories", async () => {
+        await renderComponent({ itemUUID: "dir-uuid", type: "directory", size: undefined });
+        await page.getByCss("#directory-item .button").click();
+        await expect.element(page.getByCss(".item").filter({ hasText: "Rename" })).toBeInTheDocument();
+        await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).not.toBeInTheDocument();
     });
 });

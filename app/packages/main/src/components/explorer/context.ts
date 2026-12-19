@@ -3,6 +3,8 @@ import { createContext, useContext } from "react";
 import { AlertOptions, Color } from "@ionic/core";
 import { HookOverlayOptions } from "@ionic/react/dist/types/hooks/HookOverlayOptions";
 
+import { File } from "@lib/files/structures";
+
 /**
  * Explorer context to be shared among explorer components that require it.
  */
@@ -29,6 +31,12 @@ export interface ExplorerContext {
      * @param isDir whether the item is a directory
      */
     onDelete: (itemID: string, isDir: boolean) => Promise<void>;
+    /**
+     * Function that opens the preview popup for a file.
+     *
+     * @param file the file to preview
+     */
+    openPreview: (file: File) => void;
     /**
      * Present an alert.
      *

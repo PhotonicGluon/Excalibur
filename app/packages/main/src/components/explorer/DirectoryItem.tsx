@@ -17,12 +17,12 @@ import {
 import { ellipsisVertical } from "ionicons/icons";
 
 import { File, FileLike } from "@lib/files/structures";
-import { useFileDownload } from "@lib/hooks/file-download";
 import { getIcon, mimetypeToIcon } from "@lib/icons";
 import { bytesToHumanReadable } from "@lib/util";
 import { timestampToDateString } from "@lib/util/date";
 import { getMIMEType } from "@lib/util/mime";
 
+import { useExplorerContext } from "@components/explorer/context";
 import { useSettings } from "@components/settings/context";
 
 import { useItemActionsMenu } from "./ItemActionsMenu";
@@ -60,10 +60,11 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     // Contexts
     const settings = useSettings();
     const router = useIonRouter();
-    const { download } = useFileDownload();
+    const explorerContext = useExplorerContext();
     const [showPopover] = useItemActionsMenu({
         itemUUID: props.itemUUID,
         fullpath: props.fullpath,
+        name: props.name,
         isDir: !isFile,
     });
 
@@ -71,7 +72,7 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     /**
      * Handles the user clicking on an item.
      */
-    async function onClickItem() {
+    function onClickItem() {
         if (props.onClickItemOverride) {
             props.onClickItemOverride(props.fullpath!);
             return;
@@ -85,7 +86,15 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             return;
         }
 
-        await download({ uuid: props.itemUUID!, name: props.name! });
+        explorerContext.openPreview({
+            id: props.itemUUID!,
+            parent_id: props.parent_id ?? null,
+            name: props.name!,
+            creation_time: props.creation_time!,
+            fullpath: props.fullpath!,
+            type: "file",
+            size: props.size!,
+        });
     }
 
     // Render
