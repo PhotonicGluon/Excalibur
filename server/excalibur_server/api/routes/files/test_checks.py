@@ -11,6 +11,7 @@ from excalibur_server.api.app import app
 from excalibur_server.src.crypto.exef import ExEF
 from excalibur_server.src.db.operations import get_item
 from excalibur_server.src.db.tables import FSItem
+from excalibur_server.src.files.structures import MAX_BATCH_ITEMS
 
 
 @pytest.fixture()
@@ -46,58 +47,55 @@ def dir_with_items(test_user, db_session: Session, name_fields) -> dict:
         db_session.commit()
 
 
-class TestCheckItem:
-    @staticmethod
-    def _encrypt(value: str) -> str:
-        from base64 import b64encode
+class TestCheckItems:
+    def test_no_auth(self):
+        assert TestClient(app).post("/api/files/check/item", json=[str(uuid4())]).status_code == 401
 
-        return b64encode(ExEF(b"one demo 16B key").encrypt(value.encode()), altchars=b"-_").decode("UTF-8")
-
-    def test_no_auth(self, dir_with_items):
-        response = TestClient(app).head(f"/api/files/check/item/{dir_with_items['file'].id}")
-        assert response.status_code == 401
-
-    def test_existent(self, auth_client: TestClient, dir_with_items):
-        # Root directory should exist
-        response = auth_client.head(f"/api/files/check/item/{dir_with_items['root']}")
-        assert response.status_code == 202  # Is directory
-
-        # File should exist
-        response = auth_client.head(f"/api/files/check/item/{dir_with_items['file'].id}")
-        assert response.status_code == 200  # Is file
-
-        # Directory should exist
-        response = auth_client.head(f"/api/files/check/item/{dir_with_items['folder'].id}")
-        assert response.status_code == 202  # Is directory
-
-        # Subfile should exist
-        response = auth_client.head(f"/api/files/check/item/{dir_with_items['subfile'].id}")
-        assert response.status_code == 200  # Is file
-
-    def test_non_existent(self, auth_client: TestClient, dir_with_items):
-        response = auth_client.head(f"/api/files/check/item/{uuid4()}")
-        assert response.status_code == 404
-
-    def test_invalid_id(self, auth_client: TestClient, dir_with_items):
-        response = auth_client.head("/api/files/check/item/not-a-uuid")
-        assert response.status_code == 404
-
-    def test_encrypted_id(self, auth_client: TestClient, dir_with_items):
-        # Existent
-        response = auth_client.head(
-            f"/api/files/check/item/{self._encrypt(str(dir_with_items['file'].id))}", headers={"X-Encrypted": "true"}
-        )
+    def test_types(self, auth_client: TestClient, decrypt_json, dir_with_items):
+        ids = [str(dir_with_items[key].id) for key in ("file", "folder", "empty-folder", "subfile")]
+        response = auth_client.post("/api/files/check/item", json=ids)
         assert response.status_code == 200
+        assert decrypt_json(response) == dict(zip(ids, ["file", "directory", "directory", "file"], strict=True))
 
-        # Non-existent
-        response = auth_client.head(
-            f"/api/files/check/item/{self._encrypt(str(uuid4()))}", headers={"X-Encrypted": "true"}
-        )
-        assert response.status_code == 404
+    def test_unknown_invalid_and_foreign_are_null(
+        self, auth_client: TestClient, db_session: Session, decrypt_json, dir_with_items
+    ):
+        other_root = FSItem(parent_id=None, root_id=uuid4(), is_folder=True)
+        db_session.add(other_root)
+        db_session.commit()
+        other_root_id = str(other_root.id)
 
-    def test_root_dot_encrypted(self, auth_client: TestClient, dir_with_items):
-        response = auth_client.head(f"/api/files/check/item/{self._encrypt('.')}", headers={"X-Encrypted": "true"})
-        assert response.status_code == 202  # Is directory
+        try:
+            ids = [str(uuid4()), "not-a-uuid", other_root_id, str(dir_with_items["file"].id)]
+            response = auth_client.post("/api/files/check/item", json=ids)
+            assert decrypt_json(response) == {ids[0]: None, ids[1]: None, ids[2]: None, ids[3]: "file"}
+        finally:
+            db_session.delete(db_session.get(FSItem, other_root.id))
+            db_session.commit()
+
+    def test_root_dot(self, auth_client: TestClient, decrypt_json, dir_with_items):
+        response = auth_client.post("/api/files/check/item", json=["."])
+        assert decrypt_json(response) == {".": "directory"}
+
+    def test_empty_and_duplicates(self, auth_client: TestClient, decrypt_json, dir_with_items):
+        assert decrypt_json(auth_client.post("/api/files/check/item", json=[])) == {}
+
+        file_id = str(dir_with_items["file"].id)
+        response = auth_client.post("/api/files/check/item", json=[file_id, file_id])
+        assert decrypt_json(response) == {file_id: "file"}
+
+    def test_encrypted_body(self, encrypted_post, decrypt_json, dir_with_items):
+        ids = [str(dir_with_items["folder"].id), str(dir_with_items["file"].id)]
+        response = encrypted_post("/api/files/check/item", ids)
+        assert response.status_code == 200
+        assert decrypt_json(response) == {ids[0]: "directory", ids[1]: "file"}
+
+    def test_invalid_body(self, auth_client: TestClient):
+        assert auth_client.post("/api/files/check/item", json={"a": 1}).status_code == 422
+
+    def test_too_many_items(self, auth_client: TestClient):
+        ids = [str(uuid4()) for _ in range(MAX_BATCH_ITEMS + 1)]
+        assert auth_client.post("/api/files/check/item", json=ids).status_code == 422
 
 
 class TestCheckNames:
@@ -271,30 +269,46 @@ class TestCheckNames:
         assert self._decrypt_and_parse_response(response) == "1" * num_tags
 
 
-class TestCheckDir:
+class TestCheckDirs:
     def test_no_auth(self):
-        response = TestClient(app).head(f"/api/files/check/dir/{uuid4()}")
-        assert response.status_code == 401
+        assert TestClient(app).post("/api/files/check/dir", json=[str(uuid4())]).status_code == 401
 
-    def test_existent(self, auth_client: TestClient, dir_with_items):
-        response = auth_client.head(f"/api/files/check/dir/{dir_with_items['empty-folder'].id}")
-        assert response.status_code == 200  # Empty
+    def test_empty_and_non_empty(self, auth_client: TestClient, decrypt_json, dir_with_items):
+        empty, non_empty = str(dir_with_items["empty-folder"].id), str(dir_with_items["folder"].id)
+        response = auth_client.post("/api/files/check/dir", json=[empty, non_empty])
+        assert response.status_code == 200
+        assert decrypt_json(response) == {empty: "empty", non_empty: "nonempty"}
 
-        response = auth_client.head(f"/api/files/check/dir/{dir_with_items['folder'].id}")
-        assert response.status_code == 202  # Non-empty
+    def test_files_and_unknown_ids_are_null(self, auth_client: TestClient, decrypt_json, dir_with_items):
+        ids = [str(dir_with_items["file"].id), str(uuid4()), "not-a-uuid"]
+        response = auth_client.post("/api/files/check/dir", json=ids)
+        assert decrypt_json(response) == dict.fromkeys(ids)
 
-    def test_non_existent(self, auth_client: TestClient, dir_with_items):
-        response = auth_client.head(f"/api/files/check/dir/{uuid4()}")
-        assert response.status_code == 404
+    def test_root_dot(self, auth_client: TestClient, decrypt_json, dir_with_items):
+        assert decrypt_json(auth_client.post("/api/files/check/dir", json=["."])) == {".": "nonempty"}
 
-    def test_not_a_directory(self, auth_client: TestClient, dir_with_items):
-        response = auth_client.head(f"/api/files/check/dir/{dir_with_items['file'].id}")
-        assert response.status_code == 404
+    def test_empty_list(self, auth_client: TestClient, decrypt_json):
+        assert decrypt_json(auth_client.post("/api/files/check/dir", json=[])) == {}
 
-    def test_encrypted_id(self, auth_client: TestClient, dir_with_items):
-        id_encrypted = ExEF(b"one demo 16B key").encrypt(str(dir_with_items["folder"].id).encode())
-        response = auth_client.head(
-            f"/api/files/check/dir/{b64encode(id_encrypted, altchars=b'-_').decode('UTF-8')}",
-            headers={"X-Encrypted": "true"},
-        )
-        assert response.status_code == 202
+    def test_encrypted_body(self, encrypted_post, decrypt_json, dir_with_items):
+        ids = [str(dir_with_items["folder"].id), str(dir_with_items["empty-folder"].id)]
+        response = encrypted_post("/api/files/check/dir", ids)
+        assert response.status_code == 200
+        assert decrypt_json(response) == {ids[0]: "nonempty", ids[1]: "empty"}
+
+    def test_foreign_folder_is_null(self, auth_client: TestClient, db_session: Session, decrypt_json):
+        other_root = FSItem(parent_id=None, root_id=uuid4(), is_folder=True)
+        db_session.add(other_root)
+        db_session.commit()
+        other_root_id = other_root.id
+
+        try:
+            response = auth_client.post("/api/files/check/dir", json=[str(other_root_id)])
+            assert decrypt_json(response) == {str(other_root_id): None}
+        finally:
+            db_session.delete(db_session.get(FSItem, other_root_id))
+            db_session.commit()
+
+    def test_too_many_items(self, auth_client: TestClient):
+        ids = [str(uuid4()) for _ in range(MAX_BATCH_ITEMS + 1)]
+        assert auth_client.post("/api/files/check/dir", json=ids).status_code == 422

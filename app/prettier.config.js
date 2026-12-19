@@ -14,6 +14,7 @@ const config = {
         "^@native/(.*)$",
         "^(?:@components|@contexts)/(.*)$",
         "^@pages/(.*)$",
+        "^@test/(.*)$",
         "^@theme(/?.*)$",
         "^@assets/(.*)$",
         "^[./]",

@@ -1,4 +1,3 @@
-import json
 from base64 import b64decode, b64encode
 from uuid import UUID, uuid4
 
@@ -7,231 +6,221 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from excalibur_server.api.app import app
-from excalibur_server.src.crypto.exef import ExEF
-from excalibur_server.src.db.operations import add_item, get_item, get_item_by_name_tag, remove_item
+from excalibur_server.src.db.operations import add_item, get_item, get_item_by_name_tag, get_session, remove_item
 from excalibur_server.src.db.tables import FSItem
+from excalibur_server.src.files.structures import MAX_BATCH_ITEMS
+
+
+def _make(db_session: Session, root_id, parent_id, name: str, name_fields, is_folder: bool = False) -> FSItem:
+    item = FSItem(parent_id=parent_id, root_id=root_id, is_folder=is_folder, **name_fields(parent_id, name))
+    db_session.add(item)
+    db_session.commit()
+    return item
+
+
+def _wipe(root_id, db_session: Session):
+    """
+    Removes everything that the test created in the user's vault (items may have moved anywhere).
+    """
+
+    db_session.rollback()
+    db_session.expire_all()
+    with get_session() as session, session.begin():
+        for item in session.query(FSItem).filter(FSItem.root_id == root_id, FSItem.id != root_id).all():
+            session.delete(item)
 
 
 @pytest.fixture
 def move_body(encrypted_name):
-    """
-    :returns: helper that builds a move request body, where the item has the name `name`
-    """
-
-    def _move_body(dest_id: UUID | str, name: str) -> dict:
+    def _move_body(dest_id: UUID | str, *named_items: tuple[FSItem | UUID, str]) -> dict:
         # Tags are bound to the parent, so we compute the tag as if the item were in the destination
         tag_parent = UUID(str(dest_id)) if dest_id != "." else UUID(int=0)
-        return {"dest_id": str(dest_id), "name_tag": encrypted_name(tag_parent, name)["name_tag"]}
+        return {
+            "dest_id": str(dest_id),
+            "items": {
+                str(getattr(item, "id", item)): encrypted_name(tag_parent, name)["name_tag"]
+                for item, name in named_items
+            },
+        }
 
     return _move_body
 
 
 class TestMove:
-    def _make_file(self, db_session: Session, root_id, parent: FSItem, name: str, name_fields) -> FSItem:
-        file = FSItem(parent_id=parent.id, root_id=root_id, is_folder=False, **name_fields(parent.id, name))
-        db_session.add(file)
-        db_session.commit()
-        return file
-
-    @pytest.fixture()
+    @pytest.fixture
     def move_folder(self, test_user, db_session: Session, name_fields) -> tuple[FSItem, FSItem]:
-        """
-        :yields: a folder that contains the test items, and a folder inside it that items can be moved into
-        """
-
         root_id = test_user["root_id"]
+        containing = _make(db_session, root_id, root_id, "move-folder", name_fields, True)
+        move_into = _make(db_session, root_id, containing.id, "move-into", name_fields, True)
+        yield containing, move_into
 
-        # Create a folder that contains the test items
-        containing_folder = FSItem(
-            parent_id=root_id, root_id=root_id, is_folder=True, **name_fields(root_id, "move-folder")
-        )
-        db_session.add(containing_folder)
+        _wipe(root_id, db_session)
 
-        # Create a folder that we can move items into
-        move_into = FSItem(
-            parent_id=containing_folder.id,
-            root_id=root_id,
-            is_folder=True,
-            **name_fields(containing_folder.id, "move-into"),
-        )
-        db_session.add(move_into)
+    @pytest.fixture
+    def files(self, test_user, db_session: Session, move_folder, name_fields) -> list[FSItem]:
+        containing, _ = move_folder
+        return [_make(db_session, test_user["root_id"], containing.id, f"m-file-{i}", name_fields) for i in range(3)]
 
-        db_session.commit()
-        yield containing_folder, move_into
-
-        # Clean up
-        if get_item(containing_folder.id) is not None:
-            db_session.delete(move_into)
-            db_session.delete(containing_folder)
-            db_session.commit()
-
-    def test_no_auth(self):
-        body = {"dest_id": str(uuid4()), "name_tag": b64encode(b"\x01" * 32).decode()}
-        response = TestClient(app).post(f"/api/files/move/{uuid4()}", json=body)
+    def test_no_auth(self, move_body):
+        response = TestClient(app).post("/api/files/move", json=move_body(uuid4(), (uuid4(), "x")))
         assert response.status_code == 401
 
-    def test_move(self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body):
-        containing, move_into = move_folder
-        file = self._make_file(db_session, test_user["root_id"], containing, "m-file", name_fields)
-        original_enc = file.name_enc
+    def test_move_multiple(self, auth_client: TestClient, files, move_folder, move_body):
+        _, move_into = move_folder
+        originals = {file.id: file.name_enc for file in files}
 
-        body = move_body(move_into.id, "m-file")
-        response = auth_client.post(f"/api/files/move/{file.id}", json=body)
-        assert response.status_code == 200, ExEF(b"one demo 16B key").decrypt(response.content).decode("UTF-8")
-
-        # The parent and the tag changed, but not the encrypted name
-        moved = get_item(file.id)
-        assert moved.parent_id == move_into.id
-        assert moved.name_tag == b64decode(body["name_tag"])
-        assert moved.name_enc == original_enc
-        assert get_item_by_name_tag(move_into.id, b64decode(body["name_tag"])).id == file.id
-
-    def test_move_into_root(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
-    ):
-        root_id = test_user["root_id"]
-        file = self._make_file(db_session, root_id, move_folder[0], "m-file-root", name_fields)
-
-        response = auth_client.post(f"/api/files/move/{file.id}", json=move_body(root_id, "m-file-root"))
+        body = move_body(move_into.id, *((file, f"m-file-{i}") for i, file in enumerate(files)))
+        response = auth_client.post("/api/files/move", json=body)
         assert response.status_code == 200
-        assert get_item(file.id).parent_id == root_id
 
-    def test_move_into_root_with_dot(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, encrypted_name
-    ):
-        root_id = test_user["root_id"]
-        file = self._make_file(db_session, root_id, move_folder[0], "m-file-dot", name_fields)
+        for file in files:
+            moved = get_item(file.id)
+            assert moved.parent_id == move_into.id
+            assert moved.name_tag == b64decode(body["items"][str(file.id)])
+            assert moved.name_enc == originals[file.id]  # The encrypted name does not change
+            assert get_item_by_name_tag(move_into.id, moved.name_tag).id == file.id
 
-        body = {"dest_id": ".", "name_tag": encrypted_name(root_id, "m-file-dot")["name_tag"]}
-        response = auth_client.post(f"/api/files/move/{file.id}", json=body)
-        assert response.status_code == 200
-        assert get_item(file.id).parent_id == root_id
-
-    def test_move_with_encrypted_ids(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
-    ):
-        containing, move_into = move_folder
-        file = self._make_file(db_session, test_user["root_id"], containing, "m-file-enc", name_fields)
-
-        # Prepare request
-        headers = {
-            "Content-Type": "application/octet-stream",
-            "X-Encrypted": "true",
-            "X-Content-Type": "application/json",
-        }
-        id_encrypted = ExEF(b"one demo 16B key").encrypt(str(file.id).encode("utf-8"))
-        body = move_body(move_into.id, "m-file-enc")
-        body_encrypted = ExEF(b"one demo 16B key").encrypt(json.dumps(body).encode("utf-8"))
-
-        # Make request
-        response = auth_client.post(
-            f"/api/files/move/{b64encode(id_encrypted, altchars=b'-_').decode('utf-8')}",
-            headers=headers,
-            content=body_encrypted,
+    def test_move_with_encrypted_body(self, encrypted_post, files, move_folder, move_body):
+        _, move_into = move_folder
+        response = encrypted_post(
+            "/api/files/move", move_body(move_into.id, (files[0], "m-file-0"), (files[1], "m-file-1"))
         )
-        assert response.status_code == 200, ExEF(b"one demo 16B key").decrypt(response.content).decode("UTF-8")
-        assert get_item(file.id).parent_id == move_into.id
+        assert response.status_code == 200
+        assert get_item(files[0].id).parent_id == move_into.id
+        assert get_item(files[1].id).parent_id == move_into.id
+        assert get_item(files[2].id).parent_id == move_folder[0].id
 
-    def test_move_nonexistent(self, auth_client: TestClient, move_body):
-        response = auth_client.post(f"/api/files/move/{uuid4()}", json=move_body(uuid4(), "x"))
-        assert response.status_code == 404
+    def test_move_empty(self, auth_client: TestClient, files, move_folder, move_body):
+        assert auth_client.post("/api/files/move", json=move_body(move_folder[1].id)).status_code == 200
+        assert all(get_item(file.id).parent_id == move_folder[0].id for file in files)
 
-    def test_move_item_of_another_user(self, auth_client: TestClient, test_user, db_session: Session, move_body):
+    def test_move_into_root(self, auth_client: TestClient, test_user, files, move_body):
+        root_id = test_user["root_id"]
+        response = auth_client.post("/api/files/move", json=move_body(root_id, (files[0], "m-file-0")))
+        assert response.status_code == 200
+        assert get_item(files[0].id).parent_id == root_id
+
+    def test_move_into_root_with_dot(self, auth_client: TestClient, test_user, files, encrypted_name):
+        root_id = test_user["root_id"]
+        body = {"dest_id": ".", "items": {str(files[0].id): encrypted_name(root_id, "m-file-0")["name_tag"]}}
+        assert auth_client.post("/api/files/move", json=body).status_code == 200
+        assert get_item(files[0].id).parent_id == root_id
+
+    def test_nonexistent_item_changes_nothing(self, auth_client: TestClient, files, move_folder, move_body):
+        body = move_body(move_folder[1].id, (files[0], "m-file-0"), (uuid4(), "x"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 404
+        assert get_item(files[0].id).parent_id == move_folder[0].id
+
+    def test_item_of_another_user_changes_nothing(
+        self, auth_client: TestClient, db_session: Session, files, move_folder, move_body
+    ):
         other_root = FSItem(parent_id=None, root_id=uuid4(), is_folder=True)
         other_item = FSItem(parent_id=other_root.id, root_id=other_root.id, name_enc=b"orig", name_tag=b"\x0c" * 32)
         db_session.add_all([other_root, other_item])
         db_session.commit()
+        other_root_id, other_item_id = other_root.id, other_item.id
 
         try:
-            response = auth_client.post(f"/api/files/move/{other_item.id}", json=move_body(test_user["root_id"], "x"))
-            assert response.status_code == 404
-            assert get_item(other_item.id).parent_id == other_root.id
+            body = move_body(move_folder[1].id, (files[0], "m-file-0"), (other_item_id, "x"))
+            assert auth_client.post("/api/files/move", json=body).status_code == 404
+            assert get_item(files[0].id).parent_id == move_folder[0].id
+            assert get_item(other_item_id).parent_id == other_root_id
         finally:
-            db_session.delete(other_item)
-            db_session.delete(other_root)
+            db_session.delete(db_session.get(FSItem, other_item_id))
+            db_session.delete(db_session.get(FSItem, other_root_id))
             db_session.commit()
 
-    def test_move_into_folder_of_another_user(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
-    ):
-        file = self._make_file(db_session, test_user["root_id"], move_folder[0], "m-file-foreign-dest", name_fields)
+    def test_into_folder_of_another_user(self, auth_client: TestClient, db_session: Session, files, move_body):
         other_root = FSItem(parent_id=None, root_id=uuid4(), is_folder=True)
         db_session.add(other_root)
         db_session.commit()
+        other_root_id = other_root.id
 
         try:
-            response = auth_client.post(
-                f"/api/files/move/{file.id}", json=move_body(other_root.id, "m-file-foreign-dest")
-            )
-            assert response.status_code == 404
-            assert get_item(file.id).parent_id == move_folder[0].id
+            body = move_body(other_root_id, (files[0], "m-file-0"))
+            assert auth_client.post("/api/files/move", json=body).status_code == 404
+            assert get_item(files[0].id).parent_id != other_root_id
         finally:
-            db_session.delete(other_root)
+            db_session.delete(db_session.get(FSItem, other_root_id))
             db_session.commit()
 
-    def test_dest_same_as_current(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
+    def test_destination_nonexistent(self, auth_client: TestClient, files, move_body):
+        assert auth_client.post("/api/files/move", json=move_body(uuid4(), (files[0], "x"))).status_code == 404
+
+    def test_destination_is_a_file(self, auth_client: TestClient, files, move_body):
+        response = auth_client.post("/api/files/move", json=move_body(files[1].id, (files[0], "m-file-0")))
+        assert response.status_code == 404
+
+    def test_dest_same_as_current(self, auth_client: TestClient, files, move_folder, move_body):
+        response = auth_client.post("/api/files/move", json=move_body(move_folder[0].id, (files[0], "m-file-0")))
+        assert response.status_code == 409
+
+    def test_one_already_in_destination_changes_nothing(
+        self, auth_client: TestClient, test_user, db_session: Session, files, move_folder, move_body, name_fields
     ):
-        containing, _ = move_folder
-        file = self._make_file(db_session, test_user["root_id"], containing, "m-file-same-as-current", name_fields)
+        _, move_into = move_folder
+        inside = _make(db_session, test_user["root_id"], move_into.id, "m-inside", name_fields)
 
-        response = auth_client.post(
-            f"/api/files/move/{file.id}", json=move_body(containing.id, "m-file-same-as-current")
-        )
-        assert response.status_code == 409  # Item already exists
+        body = move_body(move_into.id, (files[0], "m-file-0"), (inside, "m-inside"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 409
+        assert get_item(files[0].id).parent_id == move_folder[0].id
 
-    def test_already_exists(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
+    def test_move_root(self, auth_client: TestClient, test_user, files, move_folder, move_body):
+        body = move_body(move_folder[1].id, (files[0], "m-file-0"), (test_user["root_id"], "x"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 412
+        assert get_item(files[0].id).parent_id == move_folder[0].id
+
+    def test_collision_with_existing_rolls_back(
+        self, auth_client: TestClient, test_user, db_session: Session, files, move_folder, move_body, name_fields
     ):
-        root_id = test_user["root_id"]
-        file = self._make_file(db_session, root_id, move_folder[0], "m-file-already-exists", name_fields)
-        original_tag = file.name_tag
-        existing_file = FSItem(parent_id=root_id, root_id=root_id, **name_fields(root_id, "m-file-already-exists"))
-        db_session.add(existing_file)
-        db_session.commit()
+        _, move_into = move_folder
+        _make(db_session, test_user["root_id"], move_into.id, "m-file-1", name_fields)  # Same name as `files[1]`
+        original_tags = {file.id: file.name_tag for file in files}
 
-        response = auth_client.post(f"/api/files/move/{file.id}", json=move_body(root_id, "m-file-already-exists"))
-        assert response.status_code == 409  # Item already exists
+        body = move_body(move_into.id, *((file, f"m-file-{i}") for i, file in enumerate(files)))
+        assert auth_client.post("/api/files/move", json=body).status_code == 409
 
-        # Nothing changed
-        assert get_item(file.id).parent_id == move_folder[0].id
-        assert get_item(file.id).name_tag == original_tag
+        for file in files:
+            item = get_item(file.id)
+            assert item.parent_id == move_folder[0].id
+            assert item.name_tag == original_tags[file.id]
 
-    def test_destination_nonexistent(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
-    ):
-        file = self._make_file(db_session, test_user["root_id"], move_folder[0], "m-file-dest-dne", name_fields)
+    def test_duplicate_tags_in_batch_roll_back(self, auth_client: TestClient, files, move_folder, move_body):
+        _, move_into = move_folder
+        body = move_body(move_into.id, (files[0], "same-name"), (files[1], "same-name"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 409
+        assert get_item(files[0].id).parent_id == move_folder[0].id
+        assert get_item(files[1].id).parent_id == move_folder[0].id
 
-        response = auth_client.post(f"/api/files/move/{file.id}", json=move_body(uuid4(), "m-file-dest-dne"))
-        assert response.status_code == 404  # Destination not found
-
-    def test_destination_is_a_file(
-        self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields, move_body
-    ):
-        root_id = test_user["root_id"]
-        file = self._make_file(db_session, root_id, move_folder[0], "m-file-dest-file", name_fields)
-        other_file = FSItem(parent_id=root_id, root_id=root_id, **name_fields(root_id, "m-other-file"))
-        db_session.add(other_file)
-        db_session.commit()
-
-        response = auth_client.post(f"/api/files/move/{file.id}", json=move_body(other_file.id, "m-file-dest-file"))
-        assert response.status_code == 404  # Destination is not a folder
-
-    def test_move_root(self, auth_client: TestClient, test_user, move_folder, move_body):
-        response = auth_client.post(f"/api/files/move/{test_user['root_id']}", json=move_body(move_folder[0].id, "x"))
-        assert response.status_code == 412  # Cannot move root
-
-    def test_invalid_tag(self, auth_client: TestClient, test_user, db_session: Session, move_folder, name_fields):
-        containing, move_into = move_folder
-        file = self._make_file(db_session, test_user["root_id"], containing, "m-file-bad-tag", name_fields)
-
+    def test_invalid_tags(self, auth_client: TestClient, files, move_folder):
+        dest = str(move_folder[1].id)
         for body in (
-            {"dest_id": str(move_into.id), "name_tag": b64encode(b"short").decode()},
-            {"dest_id": str(move_into.id)},
-            str(move_into.id),  # The old body format
+            {"dest_id": dest, "items": {str(files[0].id): b64encode(b"short").decode()}},
+            {"dest_id": dest, "items": {"not-a-uuid": b64encode(b"\x01" * 32).decode()}},
+            {"dest_id": dest},
+            {"items": {}},
+            {"dest_id": dest, "name_tag": b64encode(b"\x01" * 32).decode()},  # The old body format
         ):
-            assert auth_client.post(f"/api/files/move/{file.id}", json=body).status_code == 422
-        assert get_item(file.id).parent_id == containing.id
+            assert auth_client.post("/api/files/move", json=body).status_code == 422
+        assert get_item(files[0].id).parent_id == move_folder[0].id
+
+    def test_too_many_items(self, auth_client: TestClient, move_folder):
+        tag = b64encode(b"\x01" * 32).decode()
+        body = {"dest_id": str(move_folder[1].id), "items": {str(uuid4()): tag for _ in range(MAX_BATCH_ITEMS + 1)}}
+        assert auth_client.post("/api/files/move", json=body).status_code == 422
+
+    def test_notifies_each_folder_once(
+        self, auth_client: TestClient, test_user, files, move_folder, move_body, notified
+    ):
+        calls = notified("move")
+        root_id = test_user["root_id"]
+        # `files[0]` starts in the root, so there are two distinct source folders
+        auth_client.post("/api/files/move", json=move_body(root_id, (files[0], "m-file-0"))).raise_for_status()
+        calls.clear()
+
+        body = move_body(move_folder[1].id, (files[0], "m-file-0"), (files[1], "m-file-1"), (files[2], "m-file-2"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 200
+        assert sorted(calls, key=str) == sorted([root_id, move_folder[0].id, move_folder[1].id], key=str)
 
 
 class TestMoveIntoSubtree:
@@ -264,34 +253,43 @@ class TestMoveIntoSubtree:
                     remove_item(ids[key])
 
     def test_into_itself(self, auth_client: TestClient, tree, move_body):
-        response = auth_client.post(f"/api/files/move/{tree['child'].id}", json=move_body(tree["child"].id, "child"))
+        response = auth_client.post("/api/files/move", json=move_body(tree["child"].id, (tree["child"], "child")))
         assert response.status_code == 412
         assert get_item(tree["child"].id).parent_id == tree["top"].id
 
     def test_into_child(self, auth_client: TestClient, tree, move_body):
-        response = auth_client.post(
-            f"/api/files/move/{tree['top'].id}", json=move_body(tree["child"].id, "subtree-top")
-        )
+        response = auth_client.post("/api/files/move", json=move_body(tree["child"].id, (tree["top"], "subtree-top")))
         assert response.status_code == 412
         assert get_item(tree["top"].id).parent_id != tree["child"].id
 
     def test_into_grandchild(self, auth_client: TestClient, tree, move_body):
-        response = auth_client.post(
-            f"/api/files/move/{tree['top'].id}", json=move_body(tree["grandchild"].id, "subtree-top")
-        )
-        assert response.status_code == 412
+        body = move_body(tree["grandchild"].id, (tree["top"], "subtree-top"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 412
         assert get_item(tree["top"].id).parent_id != tree["grandchild"].id
 
+    def test_into_descendant_of_another_selected_folder(self, auth_client: TestClient, test_user, tree, move_body):
+        # `sibling` is fine on its own, but `top` cannot go into `grandchild`
+        body = move_body(tree["grandchild"].id, (tree["sibling"], "sibling"), (tree["top"], "subtree-top"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 412
+        assert get_item(tree["sibling"].id).parent_id == tree["top"].id
+
     def test_into_sibling_is_allowed(self, auth_client: TestClient, tree, move_body):
-        response = auth_client.post(f"/api/files/move/{tree['child'].id}", json=move_body(tree["sibling"].id, "child"))
+        response = auth_client.post("/api/files/move", json=move_body(tree["sibling"].id, (tree["child"], "child")))
         assert response.status_code == 200
         assert get_item(tree["child"].id).parent_id == tree["sibling"].id
 
     def test_into_parent_of_ancestor_is_allowed(self, auth_client: TestClient, test_user, tree, move_body):
         # Moving a deep folder up to the root is fine
         root_id = test_user["root_id"]
-        response = auth_client.post(f"/api/files/move/{tree['grandchild'].id}", json=move_body(root_id, "grandchild"))
+        response = auth_client.post("/api/files/move", json=move_body(root_id, (tree["grandchild"], "grandchild")))
         assert response.status_code == 200
+        assert get_item(tree["grandchild"].id).parent_id == root_id
+
+    def test_selected_parent_and_child_move_independently(self, auth_client: TestClient, test_user, tree, move_body):
+        root_id = test_user["root_id"]
+        body = move_body(root_id, (tree["child"], "child"), (tree["grandchild"], "grandchild"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 200
+        assert get_item(tree["child"].id).parent_id == root_id
         assert get_item(tree["grandchild"].id).parent_id == root_id
 
 
@@ -305,15 +303,15 @@ class TestMoveMerkleEffects:
             parent_id=root_id, root_id=root_id, is_folder=True, **name_fields(root_id, "merkle-move-dst")
         )
         item = FSItem(parent_id=source.id, root_id=root_id, size=1, **name_fields(source.id, "merkle-move.txt"))
-        ids = {"source": source.id, "destination": destination.id, "item": item.id}
+        item_2 = FSItem(parent_id=source.id, root_id=root_id, size=1, **name_fields(source.id, "merkle-move-2.txt"))
+        ids = {"source": source.id, "destination": destination.id, "item": item.id, "item_2": item_2.id}
 
-        add_item(source)
-        add_item(destination)
-        add_item(item)
+        for fsitem in (source, destination, item, item_2):
+            add_item(fsitem)
 
         yield ids
 
-        for key in ("item", "destination", "source"):
+        for key in ("item", "item_2", "destination", "source"):
             if get_item(ids[key]) is not None:
                 remove_item(ids[key])
 
@@ -323,21 +321,33 @@ class TestMoveMerkleEffects:
         root_id = test_user["root_id"]
 
         mark_clean(move_tree["item"])
+        mark_clean(move_tree["item_2"])
         mark_clean(move_tree["destination"])
 
         source_version = get_item(move_tree["source"]).version
         destination_version = get_item(move_tree["destination"]).version
         item_version = get_item(move_tree["item"]).version
 
-        response = auth_client.post(
-            f"/api/files/move/{move_tree['item']}", json=move_body(move_tree["destination"], "merkle-move.txt")
+        body = move_body(
+            move_tree["destination"], (move_tree["item"], "merkle-move.txt"), (move_tree["item_2"], "merkle-move-2.txt")
         )
-        assert response.status_code == 200, ExEF(b"one demo 16B key").decrypt(response.content)
+        response = auth_client.post("/api/files/move", json=body)
+        assert response.status_code == 200
 
         assert get_item(move_tree["item"]).parent_id == move_tree["destination"]
 
-        # Both the folder the item left and the folder it arrived in are now dirty
+        # Both the folder the items left and the folder they arrived in are now dirty
         assert_dirty(move_tree["source"], source_version)
         assert_dirty(move_tree["destination"], destination_version)
         assert_dirty(move_tree["item"], item_version)
         assert get_item(root_id).node_hash is None
+
+    def test_failed_move_leaves_tree_clean(self, auth_client: TestClient, move_tree: dict, mark_clean, move_body):
+        mark_clean(move_tree["item"])
+        source_version = get_item(move_tree["source"]).version
+
+        body = move_body(move_tree["destination"], (move_tree["item"], "a"), (move_tree["item_2"], "a"))
+        assert auth_client.post("/api/files/move", json=body).status_code == 409
+
+        assert get_item(move_tree["source"]).version == source_version
+        assert get_item(move_tree["source"]).node_hash is not None

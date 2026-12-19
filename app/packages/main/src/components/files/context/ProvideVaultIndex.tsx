@@ -79,9 +79,11 @@ function useProvideVaultIndex(): VaultIndexProvider {
         // Concurrent requests share one load
         if (!loadingRef.current) {
             staleRef.current = false;
-            loadingRef.current = loadIndex(authRef.current, nameCacheRef.current).finally(() => {
-                loadingRef.current = null;
-            });
+            loadingRef.current = loadIndex(authRef.current, nameCacheRef.current)
+                .catch((error) => ({ success: false, error: String(error) }))
+                .finally(() => {
+                    loadingRef.current = null;
+                });
         }
         const result = await loadingRef.current;
         if (!result.success) {

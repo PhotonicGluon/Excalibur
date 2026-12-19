@@ -4,17 +4,17 @@ import { fakeAuth } from "../test/fakes";
 import { checkAPIUrl } from "./api-checks";
 import { getNewToken } from "./auth/token";
 import { popFetch, timedFetch } from "./fetch";
-import { checkDir, checkItem, checkNames } from "./files/checks";
+import { checkDirs, checkItems, checkNames } from "./files/checks";
 import { getCount } from "./files/count";
-import { deleteItem } from "./files/delete";
+import { deleteItems } from "./files/delete";
 import { downloadFile } from "./files/file/download";
 import { mkdir } from "./files/folder/create";
 import { listdir } from "./files/folder/list";
 import { getSubtree } from "./files/folder/subtree";
 import { getAllItems } from "./files/get-all";
-import { moveItem } from "./files/move";
+import { moveItems } from "./files/move";
 import { fillNames, getPendingNames, hasPendingNames } from "./files/names";
-import { renameItem, renameItems } from "./files/rename";
+import { renameItems } from "./files/rename";
 import { getLatestAttestation } from "./merkle/attestation";
 import { LARGE_OPERATION_TIMEOUT } from "./merkle/consts";
 import { getContentMACInputs } from "./merkle/content-mac";
@@ -63,12 +63,12 @@ function respond(status: number, body: string = "") {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const CASES: [string, () => Promise<any>][] = [
     ["getNewToken", () => getNewToken(auth)],
-    ["checkItem", () => checkItem(auth, "id")],
-    ["checkDir", () => checkDir(auth, "id")],
+    ["checkItems", () => checkItems(auth, ["id"])],
+    ["checkDirs", () => checkDirs(auth, ["id"])],
     ["listdir", () => listdir(auth, "id")],
     ["getSubtree", () => getSubtree(auth, "id")],
     ["getAllItems", () => getAllItems(auth)],
-    ["deleteItem", () => deleteItem(auth, "id")],
+    ["deleteItems", () => deleteItems(auth, ["id"])],
     ["downloadFile", () => downloadFile(auth, "id")],
     ["hasPendingNames", () => hasPendingNames(auth)],
     ["getPendingNames", () => getPendingNames(auth)],
@@ -158,8 +158,7 @@ describe("Other API timeout behaviour", () => {
 describe("Name-encrypting functions do not throw on a 408", () => {
     test.each([
         ["mkdir", () => mkdir(auth, "parent", "name")],
-        ["moveItem", () => moveItem(auth, "id", "name", "dest")],
-        ["renameItem", () => renameItem(auth, "id", "parent", "new")],
+        ["moveItems", () => moveItems(auth, [{ id: "id", name: "name" }], "dest")],
         ["renameItems", () => renameItems(auth, { id: { parentID: "p", name: "n" } })],
     ])("%s", async (_name, call) => {
         respond(408);

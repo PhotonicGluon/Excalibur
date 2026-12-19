@@ -71,5 +71,5 @@ async def create_directory_endpoint(
     except IntegrityError:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Directory already exists")
 
-    mark_dirty(new_folder_id)
+    mark_dirty([new_folder_id])
     background_tasks.add_task(add_folder_change, credentials, parent.id)

@@ -16,7 +16,7 @@ import { close } from "ionicons/icons";
 import { SortType } from "@lib/files/sorting";
 import { Directory } from "@lib/files/structures";
 
-import { moveItem } from "@api/files";
+import { moveItems } from "@api/files";
 
 import { useAuth } from "@components/auth/context";
 import DirectoryListRaw from "@components/explorer/DirectoryListRaw";
@@ -28,8 +28,8 @@ interface MoveDialogProps {
     isOpen: boolean;
     /** Callback when the dialog is dismissed */
     onDidDismiss: () => void;
-    /** ID of the item to move */
-    itemID: string;
+    /** IDs of the items to move */
+    itemIDs: string[];
 }
 
 const MoveDialog: React.FC<MoveDialogProps> = (props) => {
@@ -96,17 +96,20 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
             return;
         }
 
-        // Get the item name
-        // (Needed to tag the item with its new parent)
-        const itemResponse = await vaultIndex.getItem(props.itemID);
-        if (!itemResponse.success || !itemResponse.item) {
-            await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
-            return;
+        // Get the item names
+        // (Needed to tag the items with their new parent)
+        const items: { id: string; name: string }[] = [];
+        for (const itemID of props.itemIDs) {
+            const itemResponse = await vaultIndex.getItem(itemID);
+            if (!itemResponse.success || !itemResponse.item) {
+                await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
+                return;
+            }
+            items.push({ id: itemID, name: itemResponse.item.name });
         }
-        const itemName = itemResponse.item.name;
 
-        // Move the item
-        const moveResponse = await moveItem(auth, props.itemID, itemName, destFolderID);
+        // Move the items. The server moves all of them or none of them
+        const moveResponse = await moveItems(auth, items, destFolderID);
         if (!moveResponse.success) {
             await explorerContext.presentSnackbar(`Failed to move item: ${moveResponse.error}`, "danger");
             return;
@@ -114,7 +117,7 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
 
         // Invalidate the vault index to refresh the UI
         vaultIndex.invalidate();
-        await explorerContext.presentSnackbar("Item moved", "success");
+        await explorerContext.presentSnackbar(props.itemIDs.length === 1 ? "Item moved" : "Items moved", "success");
         props.onDidDismiss();
     }
 

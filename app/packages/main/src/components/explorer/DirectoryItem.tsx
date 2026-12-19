@@ -1,7 +1,4 @@
 import { Capacitor } from "@capacitor/core";
-import { Directory, Filesystem } from "@capacitor/filesystem";
-import writeBlob from "capacitor-blob-writer";
-import * as Comlink from "comlink";
 import React from "react";
 
 import {
@@ -25,15 +22,19 @@ import {
 import { ellipsisVertical, moveOutline, pencilOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
 
 import { randID } from "@lib/auth/util";
+import {
+    DownloadCancelledError,
+    DownloadError,
+    downloadAndDecrypt,
+    saveBlob,
+    savedFileExists,
+} from "@lib/files/download";
 import { File, FileLike } from "@lib/files/structures";
 import { getIcon, mimetypeToIcon } from "@lib/icons";
 import { verifyItemIntegrity } from "@lib/merkle";
 import { bytesToHumanReadable } from "@lib/util";
 import { timestampToDateString } from "@lib/util/date";
 import { getMIMEType } from "@lib/util/mime";
-import { DecryptionProcessor } from "@lib/workers/decrypt-stream";
-
-import { downloadFile } from "@api/files";
 
 import { useAuth } from "@components/auth/context";
 import { useExplorerContext } from "@components/explorer/context";
@@ -121,96 +122,34 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             console.debug(`Created new job for '${fileName}' with id '${jobID}'`);
 
             try {
-                // Send request for file
-                const response = await downloadFile(auth, props.itemUUID!, signal);
-                if (!response.success) {
-                    await explorerContext.presentSnackbar(`Failed to get file: ${response.error}`, "danger");
-                    throw new Error(response.error); // Propagate error to outer try-catch
-                }
+                // Download and decrypt the file, updating the progress as it goes
+                const fileDataBlob = await downloadAndDecrypt(auth, props.itemUUID!, signal, {
+                    onDecryptStart: (worker) => jobsManager.updateJob(jobID, "Decrypting...", 0, worker),
+                    onProgress: (progress) => jobsManager.updateProgress(jobID, progress),
+                });
 
-                const fileSize = response.fileSize!;
-
-                if (signal.aborted) throw new Error("Cancelled");
-
-                // Create stream that handles the decryption and updates the progress
-                const worker = new Worker(new URL("@lib/workers/decrypt-stream", import.meta.url), { type: "module" });
-                const processor = Comlink.wrap<DecryptionProcessor>(worker);
-
-                jobsManager.updateJob(jobID, "Decrypting...", 0, worker);
-
-                let fileDataBlob: Blob;
-                try {
-                    fileDataBlob = await processor.processStream(
-                        // `transfer()` moves datastream ownership to the worker instead of trying to clone it
-                        Comlink.transfer(response.dataStream!, [response.dataStream!]),
-                        auth.vaultInfo!.key,
-                        response.e2ee ? auth.authInfo!.key! : null,
-                        fileSize,
-                        // `proxy()` ensures the callback function works across threads
-                        Comlink.proxy((progress) => {
-                            if (!signal.aborted) {
-                                jobsManager.updateProgress(jobID, progress);
-                            }
-                        }),
-                    );
-                } catch (e) {
-                    if (signal.aborted) throw new Error("Cancelled"); // eslint-disable-line preserve-caught-error
-
-                    const err = e as Error;
-                    if (err.message.includes("header MAC")) {
-                        await explorerContext.presentSnackbar(
-                            `Failed to decrypt file: vault key may be incorrect`,
-                            "danger",
-                        );
-                    } else {
-                        await explorerContext.presentSnackbar(`Failed to decrypt file: ${err.message}`, "danger");
-                    }
-                    throw e; // Propagate error to outer try-catch
-                } finally {
-                    // Free up resources
-                    worker.terminate();
-                }
-
-                if (signal.aborted) throw new Error("Cancelled");
+                if (signal.aborted) throw new DownloadCancelledError();
 
                 // Save file
                 jobsManager.updateJob(jobID, "Saving...", null); // Must specify null to reset progress
                 console.debug(`Saving file ${fileName}...`);
                 try {
-                    if (Capacitor.getPlatform() === "web") {
-                        // Create a new a element to download the file
-                        const a = document.createElement("a");
-                        const url = URL.createObjectURL(fileDataBlob);
-                        a.href = url;
-                        a.download = fileName;
-                        document.body.appendChild(a);
-                        a.click();
-                        setTimeout(function () {
-                            document.body.removeChild(a);
-                            window.URL.revokeObjectURL(url);
-                        }, 0);
-                        await explorerContext.presentSnackbar("File downloaded", "success");
-                    } else {
-                        // Write file to documents folder
-                        await writeBlob({
-                            path: `Excalibur/${fileName}`,
-                            directory: Directory.Documents,
-                            blob: fileDataBlob,
-                            recursive: true,
-                            on_fallback(error) {
-                                console.error(error);
-                            },
-                        });
-                        await explorerContext.presentSnackbar("File saved to the documents folder", "success");
-                    }
+                    const savedTo = await saveBlob(fileDataBlob, fileName);
+                    await explorerContext.presentSnackbar(
+                        savedTo === "browser" ? "File downloaded" : "File saved to the documents folder",
+                        "success",
+                    );
                 } catch (e) {
                     await explorerContext.presentSnackbar(`Failed to save file: ${(e as Error).message}`, "danger");
                 }
             } catch (e) {
                 const err = e as Error;
-                if (err.message == "Cancelled" || err.name === "AbortError") {
+                if (err instanceof DownloadCancelledError || err.name === "AbortError") {
                     console.debug(`Job '${jobID}' (download) cancelled`);
                     return;
+                }
+                if (err instanceof DownloadError) {
+                    await explorerContext.presentSnackbar(err.message, "danger");
                 }
                 console.error(err);
                 jobsManager.updateJob(jobID, "Failed", false);
@@ -221,42 +160,32 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
         }
 
         // If on mobile, check if the file already exists
-        if (Capacitor.getPlatform() !== "web") {
-            try {
-                await Filesystem.stat({
-                    path: `Excalibur/${fileName}`,
-                    directory: Directory.Documents,
-                });
-
-                // If no error was thrown, that means that the file already exists on device
-                await explorerContext.presentAlert({
-                    header: "File already exists",
-                    message: "Do you want to override the existing file?",
-                    buttons: [
-                        {
-                            text: "No",
-                            role: "cancel",
-                            handler: () => {
-                                /* async */ explorerContext.presentSnackbar("Download cancelled", "warning");
-                            },
+        if (await savedFileExists(fileName)) {
+            await explorerContext.presentAlert({
+                header: "File already exists",
+                message: "Do you want to override the existing file?",
+                buttons: [
+                    {
+                        text: "No",
+                        role: "cancel",
+                        handler: () => {
+                            /* async */ explorerContext.presentSnackbar("Download cancelled", "warning");
                         },
-                        {
-                            text: "Yes",
-                            role: "confirm",
-                            handler: () => {
-                                /* async */ _handleDownload();
-                                /* async */ explorerContext.dismissAlert();
-                            },
+                    },
+                    {
+                        text: "Yes",
+                        role: "confirm",
+                        handler: () => {
+                            /* async */ _handleDownload();
+                            /* async */ explorerContext.dismissAlert();
                         },
-                    ],
-                });
-                return;
-            } catch {
-                // File does not exist; nothing else to do
-            }
+                    },
+                ],
+            });
+            return;
         }
 
-        _handleDownload();
+        /* async */ _handleDownload();
     }
 
     /**

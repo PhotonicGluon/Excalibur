@@ -10,6 +10,9 @@ from excalibur_server.src.db.tables import FSItem
 NAME_TAG_SIZE = 32
 "Size of an item's name tag, in bytes"
 
+MAX_BATCH_ITEMS = 10_000
+"Maximum number of items that a single batch request may refer to"
+
 
 # Main FS structures
 class Filelike(BaseModel):

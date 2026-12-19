@@ -1,53 +1,36 @@
-import ExEF from "@lib/crypto/exef";
 import { computeNameTag } from "@lib/files/names/crypto";
 import { scheduleMerkleSync } from "@lib/merkle";
-import { b64encodeURLSafe } from "@lib/util";
 
-import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
 /**
- * Moves the item with the given ID to the new destination folder.
+ * Moves the items with the given IDs to the new destination folder.
+ *
+ * If any item cannot be moved, none of them are.
  *
  * @param auth the current authentication provider
- * @param itemID the ID of the item to move
- * @param itemName the (decrypted) name of the item to move
- * @param destFolderID the real ID of the new destination folder for the item (not `.`), since names
- *      are tagged together with their parent's ID
+ * @param items the items to move, as their IDs and their names
+ * @param destFolderID the real ID of the new destination folder for the items (**not** `.`)
  * @returns a promise which resolves to an object with a success boolean and optionally an error
  *      message
  */
-export async function moveItem(
+export async function moveItems(
     auth: AuthProvider,
-    itemID: string,
-    itemName: string,
+    items: { id: string; name: string }[],
     destFolderID: string,
 ): Promise<{ success: boolean; error?: string }> {
-    const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemID, "utf-8"));
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/files/move/${b64encodeURLSafe(encryptedID)}`,
-        auth.authInfo!.key!,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${auth.getToken()}`,
-                "Content-Type": "application/octet-stream",
-                "X-Encrypted": "true",
-                "X-Content-Type": "application/json",
-            },
-            // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-            body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(
-                Buffer.from(
-                    JSON.stringify({
-                        dest_id: destFolderID,
-                        name_tag: computeNameTag(auth.vaultInfo!.nameKeys, destFolderID, itemName).toString("base64"),
-                    }),
-                    "utf-8",
-                ),
-            ),
-        },
-    );
+    if (items.length === 0) {
+        return { success: true };
+    }
+
+    const nameTags: Record<string, string> = {};
+    for (const { id, name } of items) {
+        nameTags[id] = computeNameTag(auth.vaultInfo!.nameKeys, destFolderID, name).toString("base64");
+    }
+
+    const response = await sendEncryptedBody(auth, "POST", "/files/move", { dest_id: destFolderID, items: nameTags });
     switch (response.status) {
         case 200:
             // Continue with normal flow

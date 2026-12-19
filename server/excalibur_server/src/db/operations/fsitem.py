@@ -1,10 +1,11 @@
+from collections.abc import Iterable
 from uuid import UUID
 
 from sqlalchemy import func, not_
 from sqlalchemy.orm import Session
 from sqlmodel import select
 
-from excalibur_server.src.db.operations.helpers import get_session
+from excalibur_server.src.db.operations.helpers import get_session, write_lock
 from excalibur_server.src.db.tables import FSItem
 
 # Reject if node hash is not provided OR if it's a file lacking a content MAC
@@ -285,35 +286,49 @@ def count_items_with_root(root_id: UUID, session: Session | None = None) -> int:
         return new_session.execute(statement).scalar_one()
 
 
-def mark_dirty(item_id: UUID):
+def mark_dirty(item_ids: Iterable[UUID], session: Session | None = None):
     """
-    Marks a filesystem item, along with all of its ancestors, as dirty.
+    Marks filesystem items, along with all of their ancestors, as dirty.
 
-    A dirty item must be re-hashed by the client before the next mutation can be committed.
+    If a session is given, the changes are made in the caller's transaction, and the caller is
+    responsible for committing the changes. Otherwise, they are committed in a transaction of their own.
 
-    Does nothing if the item does not exist.
+    Items that do not exist are ignored.
 
-    :param item_id: the ID of the filesystem item that was modified
+    :param item_ids: the IDs of the filesystem items that were modified
+    :param session: the session of the transaction to join, if any
     :raises ValueError: if a circular reference is detected in the filesystem item hierarchy
     """
 
-    with get_session() as session, session.begin():
-        curr_id = item_id
-        seen_ids = set()
-        while curr_id is not None:
-            if curr_id in seen_ids:
-                raise ValueError("Circular reference detected in filesystem item hierarchy")
-            seen_ids.add(curr_id)
+    def _mark(session: Session):
+        seen_ids: set[UUID] = set()
+        for item_id in item_ids:
+            curr_id = item_id
+            chain_ids: set[UUID] = set()
+            while curr_id is not None and curr_id not in seen_ids:
+                if curr_id in chain_ids:
+                    raise ValueError("Circular reference detected in filesystem item hierarchy")
+                chain_ids.add(curr_id)
 
-            item = session.get(FSItem, curr_id)
-            if item is None:
-                break
+                item = session.get(FSItem, curr_id)
+                if item is None:
+                    break
 
-            item.node_hash = None
-            item.version += 1
-            session.add(item)
+                item.node_hash = None
+                item.version += 1
+                session.add(item)
 
-            curr_id = item.parent_id
+                curr_id = item.parent_id
+            seen_ids |= chain_ids
+
+        session.flush()
+
+    if session is not None:
+        _mark(session)
+        return
+
+    with write_lock, get_session() as new_session, new_session.begin():
+        _mark(new_session)
 
 
 def remove_item(item_id: UUID):

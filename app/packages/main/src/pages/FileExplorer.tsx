@@ -44,7 +44,7 @@ import { TOAST_DURATION } from "@lib/consts";
 import { validateName } from "@lib/files/names";
 import { useTokenManager, useUploadFile } from "@lib/hooks";
 
-import { checkDir, checkNames, deleteItem, mkdir, renameItem } from "@api/files";
+import { checkDirs, checkNames, deleteItems, mkdir, renameItems } from "@api/files";
 
 import FolderOpener from "@native/FolderOpenerPlugin";
 
@@ -120,7 +120,7 @@ const FileExplorer: React.FC = () => {
     const [showJobsModal, setShowJobsModal] = useState(false);
 
     const [showMoveDialog, setShowMoveDialog] = useState(false);
-    const [moveItemID, setMoveItemID] = useState<string>("");
+    const [moveItemIDs, setMoveItemIDs] = useState<string[]>([]);
 
     const [showSearchDialog, setShowSearchDialog] = useState(false);
 
@@ -288,7 +288,9 @@ const FileExplorer: React.FC = () => {
                             return;
                         }
 
-                        const renameResponse = await renameItem(auth, itemID, parentID, newDisplayName);
+                        const renameResponse = await renameItems(auth, {
+                            [itemID]: { parentID, name: newDisplayName },
+                        });
                         if (!renameResponse.success) {
                             presentSnackbar(`Failed to rename item: ${renameResponse.error}`, "danger");
                             return;
@@ -308,7 +310,7 @@ const FileExplorer: React.FC = () => {
      * @param itemID the ID of the item to move
      */
     async function onMoveItem(itemID: string) {
-        setMoveItemID(itemID);
+        setMoveItemIDs([itemID]);
         setShowMoveDialog(true);
     }
 
@@ -321,12 +323,17 @@ const FileExplorer: React.FC = () => {
      */
     async function onDeleteItem(itemID: string, isDir: boolean, force: boolean = false) {
         if (isDir) {
-            const dirResponse = await checkDir(auth, itemID);
+            const dirResponse = await checkDirs(auth, [itemID]);
             if (!dirResponse.success) {
                 presentSnackbar(`Failed to delete item: ${dirResponse.error}`, "danger");
                 return;
             }
-            if (!dirResponse.isEmpty && !force) {
+            const dirState = dirResponse.result![itemID];
+            if (dirState === null) {
+                presentSnackbar("Failed to delete item: Directory not found", "danger");
+                return;
+            }
+            if (dirState === "nonempty" && !force) {
                 presentAlert({
                     header: "Directory is not empty",
                     message: "Are you sure that you want to delete the directory?",
@@ -346,7 +353,7 @@ const FileExplorer: React.FC = () => {
         }
 
         updateBlocking(true, "Deleting...");
-        const deleteResponse = await deleteItem(auth, itemID, isDir, force);
+        const deleteResponse = await deleteItems(auth, [itemID], isDir, force);
         updateBlocking(false);
 
         if (!deleteResponse.success) {
@@ -482,7 +489,7 @@ const FileExplorer: React.FC = () => {
                             <MoveDialog
                                 isOpen={showMoveDialog}
                                 onDidDismiss={() => setShowMoveDialog(false)}
-                                itemID={moveItemID}
+                                itemIDs={moveItemIDs}
                             />
                             <SearchDialog isOpen={showSearchDialog} onDidDismiss={() => setShowSearchDialog(false)} />
 

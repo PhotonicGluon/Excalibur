@@ -3,6 +3,7 @@ import { KeyGenAlgorithm } from "@lib/crypto/keygen";
 import { UserVaultInfo } from "@lib/users/structures";
 
 import { popFetch } from "@api/fetch";
+import { sendEncryptedBodyManually } from "@api/request";
 
 /**
  * Retrieves the vault info from the server.
@@ -77,17 +78,7 @@ export async function editVaultInfo(
     info: UserVaultInfo,
 ): Promise<{ success: boolean; error?: string }> {
     const rawBody = { keygen_algorithm: keygenAlgorithm, vault_info: JSON.stringify(info) };
-    const response = await popFetch(`${apiURL}/users/vault`, e2eeKey, {
-        method: "PUT",
-        headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/octet-stream",
-            "X-Encrypted": "true",
-            "X-Content-Type": "application/json",
-        },
-        // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-        body: await new ExEF(e2eeKey, { version: 4 }).encrypt(Buffer.from(JSON.stringify(rawBody), "utf-8")),
-    });
+    const response = await sendEncryptedBodyManually(apiURL, token, e2eeKey, "PUT", "/users/vault", rawBody);
     switch (response.status) {
         case 200:
             break; // Continue with normal flow

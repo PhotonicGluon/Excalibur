@@ -7,247 +7,225 @@ from sqlalchemy.orm import Session
 from excalibur_server.api.app import app
 from excalibur_server.src.config import CONFIG
 from excalibur_server.src.crypto.exef import ExEF
-from excalibur_server.src.db.operations import add_item, get_item, remove_item
+from excalibur_server.src.db.operations import get_item
 from excalibur_server.src.db.tables import FSItem
+from excalibur_server.src.files.structures import MAX_BATCH_ITEMS
 
 
-class TestDeletePath:
+def _body(*items, as_dir: bool = True, force: bool = False) -> dict:
+    return {"item_ids": [str(getattr(item, "id", item)) for item in items], "as_dir": as_dir, "force": force}
+
+
+def _blob(item: FSItem):
+    assert not item.is_folder
+    return CONFIG.storage.vault_folder / item.system_path
+
+
+class TestDelete:
     @pytest.fixture
-    def deletable_file(self, test_user, db_session: Session) -> FSItem:
+    def tree(self, test_user, db_session: Session, name_fields) -> dict[str, FSItem]:
         root_id = test_user["root_id"]
 
-        file = FSItem(
-            parent_id=root_id,
-            root_id=root_id,
-            name="test-delete.txt.exef",
-            is_folder=False,
-        )
-        file_path = CONFIG.storage.vault_folder / file.system_path
-        file_path.parent.mkdir(parents=True, exist_ok=True)
-        encrypted_data = ExEF(b"one demo 16B key").encrypt(b"test")
-        file.size = file_path.write_bytes(encrypted_data)
+        def make(name: str, parent: FSItem | None, is_folder: bool = False) -> FSItem:
+            parent_id = parent.id if parent else root_id
+            item = FSItem(parent_id=parent_id, root_id=root_id, is_folder=is_folder, **name_fields(parent_id, name))
+            if not is_folder:
+                path = _blob(item)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                item.size = path.write_bytes(ExEF(b"one demo 16B key").encrypt(name.encode()))
+            return item
 
-        db_session.add(file)
+        top = make("top", None, True)
+        tree = {
+            "top": top,
+            "a": make("a.txt", top),
+            "sub": make("sub", top, True),
+            "empty": make("empty", None, True),
+            "loose": make("loose.txt", None),
+        }
+        tree["b"] = make("b.txt", tree["sub"])
+
+        db_session.add_all(tree.values())
+        db_session.commit()
+        yield tree
+
+        for item in tree.values():
+            if get_item(item.id) is not None:
+                db_session.delete(db_session.get(FSItem, item.id))
+            if not item.is_folder:
+                _blob(item).unlink(missing_ok=True)
         db_session.commit()
 
-        yield file
-
-        if get_item(file.id) is not None:
-            db_session.delete(file)
-            db_session.commit()
-
-        if file_path.exists():
-            file_path.unlink()
-
-    @pytest.fixture
-    def deletable_folder(self, test_user, db_session: Session) -> FSItem:
-        root_id = test_user["root_id"]
-
-        folder = FSItem(
-            parent_id=root_id,
-            root_id=root_id,
-            name="test-delete",
-            is_folder=True,
-        )
-        db_session.add(folder)
-        db_session.commit()
-
-        yield folder
-
-        if get_item(folder.id) is not None:
-            db_session.delete(folder)
-            db_session.commit()
-
-    @pytest.fixture
-    def deletable_folder_with_items(self, test_user, db_session: Session) -> tuple[FSItem, list[FSItem]]:
-        root_id = test_user["root_id"]
-
-        # Make containing folder
-        folder = FSItem(
-            parent_id=root_id,
-            root_id=root_id,
-            name="test-delete-2",
-            is_folder=True,
-        )
-        db_session.add(folder)
-
-        # Make test files
-        file1 = FSItem(
-            parent_id=folder.id,
-            root_id=root_id,
-            name="test-delete.txt.exef",
-            is_folder=False,
-        )
-        file1_path = CONFIG.storage.vault_folder / file1.system_path
-        file1_path.parent.mkdir(parents=True, exist_ok=True)
-        encrypted_data = ExEF(b"one demo 16B key").encrypt(b"test")
-        file1.size = file1_path.write_bytes(encrypted_data)
-
-        db_session.add(file1)
-
-        file2 = FSItem(
-            parent_id=folder.id,
-            root_id=root_id,
-            name="test-delete2.txt.exef",
-            is_folder=False,
-        )
-        file2_path = CONFIG.storage.vault_folder / file2.system_path
-        file2_path.parent.mkdir(parents=True, exist_ok=True)
-        encrypted_data = ExEF(b"one demo 16B key").encrypt(b"test")
-        file2.size = file2_path.write_bytes(encrypted_data)
-        db_session.add(file2)
-
-        # Commit and yield
-        db_session.commit()
-        yield (folder, [file1, file2])
-
-        # Clean up
-        if get_item(folder.id) is not None:
-            db_session.delete(file1)
-            db_session.delete(file2)
-            db_session.delete(folder)
-            db_session.commit()
-
-        if file1_path.exists():
-            file1_path.unlink()
-        if file2_path.exists():
-            file2_path.unlink()
-
-    def test_no_auth(self, deletable_file: FSItem):
-        response = TestClient(app).delete(f"/api/files/delete/{deletable_file.id}")
+    def test_no_auth(self):
+        response = TestClient(app).post("/api/files/delete", json=_body(uuid4()))
         assert response.status_code == 401
 
-    def test_delete_file(self, auth_client: TestClient, deletable_file: FSItem):
-        # Ensure items exist before deletion
-        assert get_item(deletable_file.id) is not None
-        assert (CONFIG.storage.vault_folder / deletable_file.system_path).exists()
-
-        response = auth_client.delete(f"/api/files/delete/{deletable_file.id}")
+    def test_delete_file(self, auth_client: TestClient, tree):
+        response = auth_client.post("/api/files/delete", json=_body(tree["loose"], as_dir=False))
         assert response.status_code == 200
-        assert get_item(deletable_file.id) is None
-        assert not (CONFIG.storage.vault_folder / deletable_file.system_path).exists()
+        assert get_item(tree["loose"].id) is None
+        assert not _blob(tree["loose"]).exists()
 
-    def test_delete_folder(self, auth_client: TestClient, deletable_folder: FSItem):
-        item_id = deletable_folder.id
+    def test_delete_with_encrypted_body(self, encrypted_post, tree):
+        response = encrypted_post("/api/files/delete", _body(tree["loose"], tree["empty"]))
+        assert response.status_code == 200
+        assert get_item(tree["loose"].id) is None
+        assert get_item(tree["empty"].id) is None
 
-        # Not specifying `as_dir` should fail
-        response = auth_client.delete(f"/api/files/delete/{item_id}")
+    def test_delete_empty_list(self, auth_client: TestClient, tree):
+        assert auth_client.post("/api/files/delete", json=_body()).status_code == 200
+        assert all(get_item(item.id) is not None for item in tree.values())
+
+    def test_delete_mixed_batch_with_contents(self, auth_client: TestClient, tree):
+        response = auth_client.post("/api/files/delete", json=_body(tree["top"], tree["loose"], force=True))
+        assert response.status_code == 200
+
+        for key in ("top", "a", "sub", "b", "loose"):
+            assert get_item(tree[key].id) is None, key
+        for key in ("a", "b", "loose"):
+            assert not _blob(tree[key]).exists(), key
+        assert get_item(tree["empty"].id) is not None
+
+    def test_folder_requires_as_dir(self, auth_client: TestClient, tree):
+        response = auth_client.post("/api/files/delete", json=_body(tree["loose"], tree["empty"], as_dir=False))
         assert response.status_code == 400
-        assert get_item(deletable_folder.id) is not None
+        assert get_item(tree["loose"].id) is not None
+        assert get_item(tree["empty"].id) is not None
 
-        # Specifying `as_dir` should work
-        response = auth_client.delete(f"/api/files/delete/{item_id}?as_dir=true")
-        assert response.status_code == 202
-        assert get_item(deletable_folder.id) is None
-
-    def test_delete_folder_with_items(
-        self,
-        auth_client: TestClient,
-        deletable_folder_with_items: tuple[FSItem, list[FSItem]],
-    ):
-        folder, files = deletable_folder_with_items
-        item_id = folder.id
-
-        # Not specifying `as_dir` should fail
-        response = auth_client.delete(f"/api/files/delete/{item_id}")
-        assert response.status_code == 400
-
-        assert get_item(folder.id) is not None
-        for file in files:
-            assert get_item(file.id) is not None
-            assert (CONFIG.storage.vault_folder / file.system_path).exists()
-
-        # Not specifying `force` should fail
-        response = auth_client.delete(f"/api/files/delete/{item_id}?as_dir=true")
+    def test_non_empty_folder_requires_force(self, auth_client: TestClient, tree):
+        response = auth_client.post("/api/files/delete", json=_body(tree["loose"], tree["top"]))
         assert response.status_code == 417
+        assert all(get_item(item.id) is not None for item in tree.values())
+        assert _blob(tree["b"]).exists()
 
-        assert get_item(folder.id) is not None
-        for file in files:
-            assert get_item(file.id) is not None
-            assert (CONFIG.storage.vault_folder / file.system_path).exists()
+    def test_empty_folder_does_not_require_force(self, auth_client: TestClient, tree):
+        assert auth_client.post("/api/files/delete", json=_body(tree["empty"])).status_code == 200
+        assert get_item(tree["empty"].id) is None
 
-        # Specifying `force` should work
-        response = auth_client.delete(f"/api/files/delete/{item_id}?as_dir=true&force=true")
-        assert response.status_code == 202
+    def test_nested_selection_and_duplicates(self, auth_client: TestClient, tree):
+        body = _body(tree["top"], tree["sub"], tree["b"], tree["top"], force=True)
+        assert auth_client.post("/api/files/delete", json=body).status_code == 200
+        for key in ("top", "a", "sub", "b"):
+            assert get_item(tree[key].id) is None, key
 
-        assert get_item(folder.id) is None
-        for file in files:
-            assert get_item(file.id) is None
-            assert not (CONFIG.storage.vault_folder / file.system_path).exists()
-
-    def test_delete_with_encrypted_id(self, auth_client: TestClient, deletable_file: FSItem):
-        from base64 import b64encode
-
-        id_encrypted = ExEF(b"one demo 16B key").encrypt(str(deletable_file.id).encode("UTF-8"))
-        response = auth_client.delete(
-            f"/api/files/delete/{b64encode(id_encrypted, altchars=b'-_').decode('UTF-8')}",
-            headers={"X-Encrypted": "true"},
-        )
-        assert response.status_code == 200
-        assert get_item(deletable_file.id) is None
-        assert not (CONFIG.storage.vault_folder / deletable_file.system_path).exists()
-
-    def test_item_not_found(self, auth_client: TestClient):
-        response = auth_client.delete(f"/api/files/delete/{uuid4()}")
-        assert response.status_code == 404
-
-    def test_delete_root(self, test_user, auth_client: TestClient):
-        response = auth_client.delete(f"/api/files/delete/{test_user['root_id']}")
+    def test_root(self, auth_client: TestClient, test_user, tree):
+        response = auth_client.post("/api/files/delete", json=_body(tree["loose"], test_user["root_id"]))
         assert response.status_code == 412
+        assert get_item(tree["loose"].id) is not None
+
+    def test_nonexistent_changes_nothing(self, auth_client: TestClient, tree):
+        response = auth_client.post("/api/files/delete", json=_body(tree["loose"], uuid4()))
+        assert response.status_code == 404
+        assert get_item(tree["loose"].id) is not None
+        assert _blob(tree["loose"]).exists()
+
+    def test_item_of_another_user_changes_nothing(self, auth_client: TestClient, db_session: Session, tree):
+        other_root = FSItem(parent_id=None, root_id=uuid4(), is_folder=True)
+        other_root.root_id = other_root.id
+        other = FSItem(parent_id=other_root.id, root_id=other_root.id, name="other.txt.exef")
+        db_session.add_all([other_root, other])
+        db_session.commit()
+        other_id, other_root_id = other.id, other_root.id
+
+        try:
+            response = auth_client.post("/api/files/delete", json=_body(tree["loose"], other_id))
+            assert response.status_code == 404
+            assert get_item(tree["loose"].id) is not None
+            assert get_item(other_id) is not None
+        finally:
+            db_session.delete(db_session.get(FSItem, other_id))
+            db_session.delete(db_session.get(FSItem, other_root_id))
+            db_session.commit()
+
+    def test_invalid_body(self, auth_client: TestClient):
+        assert auth_client.post("/api/files/delete", json={"item_ids": ["not-a-uuid"]}).status_code == 422
+        assert auth_client.post("/api/files/delete", json={}).status_code == 422
+
+    def test_too_many_items(self, auth_client: TestClient):
+        body = {"item_ids": [str(uuid4()) for _ in range(MAX_BATCH_ITEMS + 1)]}
+        assert auth_client.post("/api/files/delete", json=body).status_code == 422
+
+    def test_legacy_plaintext_items(self, auth_client: TestClient, test_user, db_session: Session):
+        legacy = FSItem(parent_id=test_user["root_id"], root_id=test_user["root_id"], name="legacy.txt.exef")
+        db_session.add(legacy)
+        db_session.commit()
+
+        assert auth_client.post("/api/files/delete", json=_body(legacy, as_dir=False)).status_code == 200
+        assert get_item(legacy.id) is None
+
+    def test_blob_already_missing(self, auth_client: TestClient, tree):
+        _blob(tree["loose"]).unlink()
+        assert auth_client.post("/api/files/delete", json=_body(tree["loose"], as_dir=False)).status_code == 200
+        assert get_item(tree["loose"].id) is None
+
+    def test_blob_unlink_failure_leaves_no_rows(self, auth_client: TestClient, tree, monkeypatch):
+        def fail(self, *args, **kwargs):
+            raise PermissionError("nope")
+
+        monkeypatch.setattr("pathlib.Path.unlink", fail)
+        response = auth_client.post("/api/files/delete", json=_body(tree["loose"], as_dir=False))
+        assert response.status_code == 200
+        assert get_item(tree["loose"].id) is None
+
+    def test_notifies_each_parent_once(self, auth_client: TestClient, test_user, tree, notified):
+        calls = notified("delete")
+        body = _body(tree["a"], tree["sub"], tree["loose"], tree["empty"], force=True)
+        assert auth_client.post("/api/files/delete", json=body).status_code == 200
+        assert sorted(calls, key=str) == sorted([tree["top"].id, test_user["root_id"]], key=str)
 
 
 class TestDeleteMerkleEffects:
     @pytest.fixture
-    def nested_file(self, test_user) -> FSItem:
+    def nested(self, test_user, db_session: Session, name_fields) -> dict[str, FSItem]:
         root_id = test_user["root_id"]
+        folder = FSItem(parent_id=root_id, root_id=root_id, is_folder=True, **name_fields(root_id, "m-delete"))
+        file_1 = FSItem(parent_id=folder.id, root_id=root_id, **name_fields(folder.id, "m-1"))
+        file_2 = FSItem(parent_id=folder.id, root_id=root_id, **name_fields(folder.id, "m-2"))
+        db_session.add_all([folder, file_1, file_2])
+        db_session.commit()
+        yield {"folder": folder, "file_1": file_1, "file_2": file_2}
 
-        folder = FSItem(parent_id=root_id, root_id=root_id, name="merkle-delete", is_folder=True)
-        file = FSItem(parent_id=folder.id, root_id=root_id, name="merkle-delete.txt.exef", is_folder=False)
-        file_path = CONFIG.storage.vault_folder / file.system_path
-        file_path.parent.mkdir(parents=True, exist_ok=True)
-        file.size = file_path.write_bytes(b"delete me")
+        for item in (file_1, file_2, folder):
+            if get_item(item.id) is not None:
+                db_session.delete(db_session.get(FSItem, item.id))
+        db_session.commit()
 
-        folder_id, file_id = folder.id, file.id
-        add_item(folder)
-        add_item(file)
-
-        yield get_item(file_id)
-
-        for item_id in (file_id, folder_id):
-            if get_item(item_id) is not None:
-                remove_item(item_id)
-
-        if file_path.exists():
-            file_path.unlink()
-
-    def test_delete_marks_ancestors_dirty(
-        self, test_user, auth_client: TestClient, nested_file: FSItem, mark_clean, assert_dirty
+    def test_delete_marks_ancestors_dirty_once(
+        self, test_user, auth_client: TestClient, nested, mark_clean, assert_dirty
     ):
         root_id = test_user["root_id"]
-        folder_id = nested_file.parent_id
-
-        mark_clean(nested_file.id)
+        mark_clean(nested["file_1"].id)
+        mark_clean(nested["file_2"].id)
         root_version = get_item(root_id).version
-        folder_version = get_item(folder_id).version
+        folder_version = get_item(nested["folder"].id).version
 
-        response = auth_client.delete(f"/api/files/delete/{nested_file.id}")
-        assert response.status_code == 200
+        body = _body(nested["file_1"], nested["file_2"], as_dir=False)
+        assert auth_client.post("/api/files/delete", json=body).status_code == 200
 
-        assert get_item(nested_file.id) is None
-        assert_dirty(folder_id, folder_version)
+        assert_dirty(nested["folder"].id, folder_version)
         assert_dirty(root_id, root_version)
+
+        # Both items share the same ancestors, which are only bumped once
+        assert get_item(nested["folder"].id).version == folder_version + 1
+        assert get_item(root_id).version == root_version + 1
 
     def test_delete_folder_marks_ancestors_dirty(
-        self, test_user, auth_client: TestClient, nested_file: FSItem, mark_clean, assert_dirty
+        self, test_user, auth_client: TestClient, nested, mark_clean, assert_dirty
     ):
         root_id = test_user["root_id"]
-        folder_id = nested_file.parent_id
-
-        mark_clean(nested_file.id)
+        mark_clean(nested["file_1"].id)
         root_version = get_item(root_id).version
 
-        response = auth_client.delete(f"/api/files/delete/{folder_id}?as_dir=true&force=true")
-        assert response.status_code == 202
-
-        assert get_item(folder_id) is None
+        response = auth_client.post("/api/files/delete", json=_body(nested["folder"], force=True))
+        assert response.status_code == 200
+        assert get_item(nested["folder"].id) is None
         assert_dirty(root_id, root_version)
+
+    def test_failed_delete_leaves_clean_tree(self, test_user, auth_client: TestClient, nested, mark_clean):
+        mark_clean(nested["file_1"].id)
+        root_version = get_item(test_user["root_id"]).version
+
+        response = auth_client.post("/api/files/delete", json=_body(nested["file_1"], uuid4(), as_dir=False))
+        assert response.status_code == 404
+        assert get_item(test_user["root_id"]).version == root_version
+        assert get_item(test_user["root_id"]).node_hash is not None

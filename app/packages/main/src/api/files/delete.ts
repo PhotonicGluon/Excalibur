@@ -1,51 +1,48 @@
 import { IS_DEV } from "@lib/consts";
-import ExEF from "@lib/crypto/exef";
 import { type ItemType } from "@lib/files/structures";
 import { scheduleMerkleSync } from "@lib/merkle";
-import { b64encodeURLSafe } from "@lib/util";
 
 import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
 /**
- * Deletes the item with the given ID.
+ * Deletes the items with the given IDs.
  *
- * @param auth the current authentication provider.
- * @param itemID the ID of the item to delete.
- * @param isDir if true, the item is a directory and the directory should be deleted recursively.
- *      if false, the item is a file and only the file itself should be deleted.
- * @param force if true, the directory will be deleted even if it is not empty.
+ * If any item cannot be deleted, none of them are.
+ *
+ * @param auth the current authentication provider
+ * @param itemIDs the IDs of the items to delete
+ * @param isDir if true, the items may include directories, which are deleted recursively.
+ *      Otherwise, all items must be files
+ * @param force if true, directories will be deleted even if they are not empty
  * @returns a promise which resolves to an object with a success boolean and optionally an error
- *      message. If the item was deleted successfully, the `deletedType` field will also be set to
- *      `"directory"` or `"file"` to indicate the type of item that was deleted.
+ *      message. If the items were deleted successfully, the `deletedType` field will also be set
+ *      to `"directory"` or `"file"` according to `isDir`
  */
-export async function deleteItem(
+export async function deleteItems(
     auth: AuthProvider,
-    itemID: string,
+    itemIDs: string[],
     isDir?: boolean,
     force?: boolean,
 ): Promise<{ success: boolean; error?: string; deletedType?: ItemType }> {
-    let additionalHeaders = {};
-    if (!IS_DEV) {
-        const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemID, "utf-8"));
-        itemID = b64encodeURLSafe(encryptedID);
-        additionalHeaders = { "X-Encrypted": "true" };
+    const body = { item_ids: itemIDs, as_dir: isDir ?? false, force: force ?? false };
+
+    let response: Response;
+    if (IS_DEV) {
+        // In development the server also accepts plaintext bodies
+        response = await popFetch(`${auth.serverInfo!.apiURL}/files/delete`, auth.authInfo!.key!, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${auth.getToken()}`, "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+    } else {
+        response = await sendEncryptedBody(auth, "POST", "/files/delete", body);
     }
 
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/files/delete/${itemID}?as_dir=${isDir ? "true" : "false"}&force=${force ? "true" : "false"}`,
-        auth.authInfo!.key!,
-        {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${auth.getToken()}`, ...additionalHeaders },
-        },
-    );
     switch (response.status) {
         case 200:
-            // Continue with normal flow
-            break;
-        case 202:
             // Continue with normal flow
             break;
         case 400:

@@ -1,10 +1,13 @@
+import json
 from base64 import b64encode
 from collections.abc import Callable
 from hashlib import sha256
 from uuid import UUID
 
 import pytest
+from fastapi.testclient import TestClient
 
+from excalibur_server.src.crypto.exef import ExEF
 from excalibur_server.src.db.operations import get_item, get_session
 from excalibur_server.src.db.tables import FSItem
 
@@ -77,3 +80,52 @@ def assert_dirty() -> Callable[[UUID, int | None], None]:
             assert item.version > previous_version, f"Item '{item_id}' did not have its version bumped"
 
     return _assert_dirty
+
+
+@pytest.fixture
+def encrypted_post(auth_client: TestClient) -> Callable:
+    """
+    :returns: helper that POSTs a JSON body to a path, encrypted the way that clients do
+    """
+
+    def _encrypted_post(path: str, body):
+        return auth_client.post(
+            path,
+            headers={
+                "Content-Type": "application/octet-stream",
+                "X-Encrypted": "true",
+                "X-Content-Type": "application/json",
+            },
+            content=ExEF(b"one demo 16B key").encrypt(json.dumps(body).encode("utf-8")),
+        )
+
+    return _encrypted_post
+
+
+@pytest.fixture
+def decrypt_json() -> Callable:
+    """
+    :returns: helper that decrypts the JSON body of an encrypted response
+    """
+
+    def _decrypt_json(response):
+        return json.loads(ExEF(b"one demo 16B key").decrypt(response.content))
+
+    return _decrypt_json
+
+
+@pytest.fixture
+def notified(monkeypatch) -> Callable:
+    """
+    :returns: factory that patches `add_folder_change()` in the given route module, and gives the
+        list of the folder IDs that it was called with
+    """
+
+    def _notified(module: str) -> list[UUID]:
+        calls: list[UUID] = []
+        monkeypatch.setattr(
+            f"excalibur_server.api.routes.files.{module}.add_folder_change", lambda _, id: calls.append(id)
+        )
+        return calls
+
+    return _notified

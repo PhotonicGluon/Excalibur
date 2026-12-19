@@ -1,6 +1,8 @@
 import logging
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request, status
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 
 from excalibur_server.api.middlewares import add_middleware
 from excalibur_server.env import has_cors_validation, has_encryption, has_pop_checking, is_debug
@@ -45,6 +47,24 @@ app = FastAPI(
 
 # Add middlewares
 add_middleware(app, logger)
+
+
+@app.exception_handler(DBAPIError)
+async def database_error_handler(request: Request, exc: DBAPIError):
+    """
+    Reports a database write conflict as "409 Conflict" instead of a "500 Internal Server Error".
+
+    This allows clients to tell it apart from a server failure and retry or resync.
+    """
+
+    if "Conflict on update" not in str(exc):
+        raise exc
+
+    logger.warning(f"Database write conflict on {request.method} {request.url.path}")
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT, content={"detail": "Concurrent modification; please retry"}
+    )
+
 
 # Include routes
 master_router = APIRouter(prefix="/api")
