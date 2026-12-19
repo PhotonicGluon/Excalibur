@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 
-import { getURLEncodedPath, quote, quotePlus, validateURL } from "./url";
+import { getURLEncodedPath, isLocalNetworkURL, quote, quotePlus, validateURL } from "./url";
 
 describe("validateURL", () => {
     it("valid URL", () => {
@@ -101,5 +101,44 @@ describe("getURLEncodedPath", () => {
         it("empty query string", () => {
             expect(getURLEncodedPath("http://example.com/upload?", true)).toBe("/upload");
         });
+    });
+});
+
+describe("isLocalNetworkURL", () => {
+    it.each([
+        "http://10.0.2.2:8888",
+        "http://192.168.1.5",
+        "http://172.16.0.1",
+        "http://169.254.1.1",
+        "http://100.64.0.1",
+        "http://[fd12:3456::1]:8080",
+        "http://[fe80::1]",
+        "http://[ff02::1]",
+        "http://224.0.0.1",
+        "http://224.1.2.3:4567",
+        "http://239.255.255.250",
+        "http://[ff00:1:2::]",
+        "http://255.255.255.255",
+    ])("%s is private", (url) => {
+        expect(isLocalNetworkURL(url)).toBe(true);
+    });
+
+    it.each([
+        "http://localhost:8888",
+        "http://127.0.0.1",
+        "http://172.32.0.1",
+        "http://172.15.0.1",
+        "http://100.128.0.1",
+        "http://8.8.8.8",
+        "https://example.com",
+        "http://[2001:db8::1]",
+        "http://[fbff::1]",
+        "http://[fec0::1]",
+        "http://223.255.255.255",
+        "http://240.0.0.1",
+        "http://255.255.255.254",
+        "not a url",
+    ])("%s is not private", (url) => {
+        expect(isLocalNetworkURL(url)).toBe(false);
     });
 });

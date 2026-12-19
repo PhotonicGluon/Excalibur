@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { useEffect, useState } from "react";
 
 import {
@@ -16,11 +17,13 @@ import { settings } from "ionicons/icons";
 import { IS_DEV } from "@lib/consts";
 import { useEffectOnce } from "@lib/hooks";
 import Preferences from "@lib/preferences";
-import { validateURL } from "@lib/url";
+import { isLocalNetworkURL, validateURL } from "@lib/url";
 
 import { APICheckResult, checkAPIUrl } from "@api/api-checks";
 import { timedFetch } from "@api/fetch";
 import { getServerVersion } from "@api/well-known";
+
+import LocalNetwork from "@native/LocalNetworkPlugin";
 
 import LoadingIndicator from "@components/LoadingIndicator";
 import { useAuth } from "@components/auth/context";
@@ -70,6 +73,29 @@ const ServerChoice: React.FC = () => {
             return;
         }
         console.debug(`Received values: ${JSON.stringify(serverURL)}`);
+
+        // On Android 17+, connecting to a local network host needs a runtime permission
+        if (Capacitor.isPluginAvailable("LocalNetwork") && isLocalNetworkURL(serverURL)) {
+            const { granted } = await LocalNetwork.checkAccess();
+            if (!granted) {
+                presentAlert({
+                    header: "Local Network Access Required",
+                    message:
+                        "Excalibur needs permission to access devices on your local network to connect to this server. Please allow it when asked, or, if you denied it before, go to your settings and enable it.",
+                    buttons: [
+                        {
+                            text: "OK",
+                            role: "confirm",
+                            handler: () => {
+                                /* async */ LocalNetwork.requestAccess();
+                            },
+                        },
+                    ],
+                });
+                return;
+            }
+        }
+
         setIsLoading(true);
 
         // Check possible API urls
