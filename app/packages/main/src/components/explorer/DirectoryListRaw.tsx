@@ -1,5 +1,5 @@
-import { IonIcon, IonLabel, IonList } from "@ionic/react";
-import { sadOutline } from "ionicons/icons";
+import { IonButton, IonIcon, IonLabel, IonList } from "@ionic/react";
+import { alertCircleOutline, sadOutline } from "ionicons/icons";
 
 import { SortValues, sortItems } from "@lib/files/sorting";
 import { Directory, File } from "@lib/files/structures";
@@ -22,6 +22,10 @@ interface ContainerProps {
      * If `null`, will interpret as pending content.
      */
     directory: Directory | null;
+    /** Error to show (as well as a retry button) instead of the items */
+    error?: string | null;
+    /** Callback when the user wants to retry the listing */
+    onRetry?: () => void;
     /** The sorting values for the directory */
     sortValues: SortValues;
     /** The view layout to use */
@@ -52,7 +56,15 @@ const DirectoryListRaw: React.FC<ContainerProps> = (props: ContainerProps) => {
 
     // Render
     let MainBody: React.ReactNode;
-    if (props.directory === null) {
+    if (props.error) {
+        MainBody = (
+            <div className="mt-4 flex flex-col items-center gap-2">
+                <IonIcon icon={alertCircleOutline} className="size-16 pb-1"></IonIcon>
+                <IonLabel className="text-lg">Failed to load: {props.error}</IonLabel>
+                {props.onRetry && <IonButton onClick={props.onRetry}>Retry</IonButton>}
+            </div>
+        );
+    } else if (props.directory === null) {
         MainBody = Array.from({ length: NUM_PENDING_ITEMS }).map((_, idx) => (
             <DirectoryItem key={idx} isGridType={isGridType} oddRow={isOddRow(idx)} />
         ));

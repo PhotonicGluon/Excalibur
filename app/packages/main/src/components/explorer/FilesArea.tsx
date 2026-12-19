@@ -30,7 +30,7 @@ const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => 
     const explorerContext = useExplorerContext();
 
     // Hooks
-    const { directoryContents, refreshContents, listenerConnected } = useDirectory();
+    const { directoryContents, refreshContents, listenerConnected, error } = useDirectory();
     const { onDropFileItem } = useUploadFile();
 
     // Effects
@@ -100,6 +100,8 @@ const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => 
             {/* Files list */}
             <DirectoryList
                 directory={directoryContents}
+                error={error}
+                onRetry={() => refreshContents(explorerContext.path)}
                 viewLayout={viewLayout}
                 listenerConnected={listenerConnected}
             />

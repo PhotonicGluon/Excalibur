@@ -97,7 +97,7 @@ describe("<FilesArea />", () => {
         listdirByPath.mockImplementation(async (path) => ({ success: true, directory: makeDirectory(path) }));
     });
 
-    it("shows the error if the first listing fails instead of staying on skeletons", async () => {
+    it("shows the error and a retry button if the first listing fails, instead of staying on skeletons", async () => {
         listdirByPath.mockResolvedValueOnce({ success: false, error: "Request timeout" });
         await render(<Harness path="." refreshTrigger={0} />);
 
@@ -105,5 +105,30 @@ describe("<FilesArea />", () => {
         await expect.element(page.getByRole("button", { name: "Retry" })).toBeInTheDocument();
         await expect.element(skeletons()).not.toBeInTheDocument();
         expect(presentSnackbar).toHaveBeenCalledWith("Failed to refresh contents", "danger");
+
+        // Retrying recovers
+        await page.getByRole("button", { name: "Retry" }).click();
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+        await expect.element(page.getByText("Failed to load", { exact: false })).not.toBeInTheDocument();
+        expect(listdirByPath).toHaveBeenCalledTimes(2);
+    });
+
+    it("ignores the failure of a request that was superseded by a newer one", async () => {
+        let failFirst!: () => void;
+        listdirByPath.mockImplementationOnce(
+            () => new Promise((resolve) => (failFirst = () => resolve({ success: false, error: "Too slow" }))),
+        );
+        const { rerender } = await render(<Harness path="." refreshTrigger={0} />);
+
+        // A newer request finishes first...
+        await rerender(<Harness path="." refreshTrigger={1} />);
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+
+        // ...so the older request failing afterwards must change nothing
+        failFirst();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await expect.element(page.getByText("file in ..txt")).toBeInTheDocument();
+        await expect.element(page.getByText("Failed to load", { exact: false })).not.toBeInTheDocument();
+        expect(presentSnackbar).not.toHaveBeenCalled();
     });
 });
