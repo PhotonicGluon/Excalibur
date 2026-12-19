@@ -11,17 +11,19 @@ import { useVaultIndex } from "@components/files/context";
 /**
  * React hook that provides access to directory listing functionality.
  *
- * @returns Object containing directory contents, a function to refresh them, and a boolean
- *      indicating if the listener is connected
+ * @returns Object containing directory contents, a function to refresh them, a boolean indicating
+ *      if the listener is connected, and the error of the latest failed refresh (if any)
  */
 export function useDirectory(): {
     directoryContents: Directory | null;
     refreshContents: (sourceFolder?: string) => Promise<void>;
     listenerConnected: boolean;
+    error: string | null;
 } {
     // States
     const [directoryContents, setDirectoryContents] = useState<Directory | null>(null);
     const [listenerConnected, setListenerConnected] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
 
     const refreshContentsRef = useRef<() => Promise<void>>(Promise.resolve);
     const onFolderChangedRef = useRef<(folderID: string) => Promise<void>>(Promise.resolve);
@@ -41,8 +43,8 @@ export function useDirectory(): {
      * Fetches the contents of the current directory and updates the component state to reflect
      * the new contents.
      *
-     * If the request fails, it displays a toast with an error message and does not update the
-     * component state.
+     * If the request fails, it displays a toast with an error message and records the error, so
+     * that the failure stays visible (and can be retried) after the toast is gone.
      *
      * @param showToast If true, displays a toast telling the user that the page was refreshed
      * @param sourceFolder The folder that triggered the refresh
@@ -58,22 +60,25 @@ export function useDirectory(): {
             // Mark down what request number this is
             const requestNum = latestRequestRef.current + 1;
             setDirectoryContents(null);
+            setError(null);
             latestRequestRef.current = requestNum;
 
             // Get the directory contents
             const response = await vaultIndex.listdirByPath(path);
-            if (!response.success) {
-                presentSnackbar("Failed to refresh contents", "danger");
-                return;
-            }
-
-            const directory = response.directory!;
 
             // If this request is not the latest, ignore it
             if (requestNum < latestRequestRef.current) {
                 console.debug(`Not setting directory contents (${requestNum} < latest ${latestRequestRef.current})`);
                 return;
             }
+
+            if (!response.success) {
+                presentSnackbar("Failed to refresh contents", "danger");
+                setError(response.error ?? "Unknown error");
+                return;
+            }
+
+            const directory = response.directory!;
 
             // Set the directory contents
             currentFolderIDRef.current = directory.id;
@@ -129,5 +134,5 @@ export function useDirectory(): {
         return cleanup;
     }, [auth]);
 
-    return { directoryContents, refreshContents, listenerConnected };
+    return { directoryContents, refreshContents, listenerConnected, error };
 }

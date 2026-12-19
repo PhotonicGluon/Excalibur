@@ -20,7 +20,6 @@ interface ContainerProps {
 
 const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => {
     // States
-    const [displayedPath, setDisplayedPath] = useState(""); // Empty string because first path will be '.'
     const [showFileUploadOverlay, setShowFileUploadOverlay] = useState(false);
 
     // References
@@ -30,17 +29,10 @@ const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => 
     const explorerContext = useExplorerContext();
 
     // Hooks
-    const { directoryContents, refreshContents, listenerConnected } = useDirectory();
+    const { directoryContents, refreshContents, listenerConnected, error } = useDirectory();
     const { onDropFileItem } = useUploadFile();
 
     // Effects
-    useEffect(() => {
-        if (displayedPath === explorerContext.path) {
-            return;
-        }
-        refreshContents(explorerContext.path).then(() => setDisplayedPath(explorerContext.path));
-    }, [displayedPath, explorerContext.path, refreshContents]);
-
     useEffect(() => {
         refreshContents(explorerContext.path);
     }, [refreshTrigger, explorerContext.path, refreshContents]);
@@ -100,6 +92,8 @@ const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => 
             {/* Files list */}
             <DirectoryList
                 directory={directoryContents}
+                error={error}
+                onRetry={() => refreshContents(explorerContext.path)}
                 viewLayout={viewLayout}
                 listenerConnected={listenerConnected}
             />

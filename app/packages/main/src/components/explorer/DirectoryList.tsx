@@ -26,6 +26,10 @@ interface ContainerProps {
     viewLayout: ViewLayout;
     /** Whether the directory listener is connected */
     listenerConnected: boolean;
+    /** Error from loading the directory (if it failed) */
+    error?: string | null;
+    /** Callback when the user wants to retry the listing */
+    onRetry?: () => void;
 }
 
 const DirectoryList: React.FC<ContainerProps> = (props: ContainerProps) => {
@@ -106,6 +110,8 @@ const DirectoryList: React.FC<ContainerProps> = (props: ContainerProps) => {
                 className="max-h-[calc(80vh-4rem)]"
                 path={explorerContext.path}
                 directory={props.directory}
+                error={props.error}
+                onRetry={props.onRetry}
                 sortValues={{ sortType: sortType, sortAsc: sortAsc }}
                 viewLayout={props.viewLayout}
             />
