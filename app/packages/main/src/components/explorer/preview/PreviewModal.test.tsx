@@ -277,7 +277,7 @@ describe("<PreviewModal />", () => {
 
             await page.getByRole("button", { name: "Load video (50.00 MB)" }).click();
             await expect.poll(() => downloadAndDecrypt).toHaveBeenCalledOnce();
-            await expect.element(page.getByText("This video couldn't be played.")).toBeInTheDocument();
+            await expect.element(page.getByText("Couldn't play video.")).toBeInTheDocument();
 
             await page.getByRole("banner").getByRole("button", { name: "Download", exact: true }).click();
             await expect.poll(() => saveBlob).toHaveBeenCalledWith(blob, "clip.webm");

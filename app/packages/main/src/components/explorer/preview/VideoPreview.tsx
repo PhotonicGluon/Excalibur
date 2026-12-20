@@ -46,13 +46,23 @@ interface ContainerProps {
     onDownload: () => void;
 }
 
+function getVideoMIMEType(filename: string): string | null {
+    const rawMIME = getMIMEType(filename);
+    if (!rawMIME) {
+        return null;
+    }
+
+    const canPlay = document.createElement("video").canPlayType(rawMIME);
+    return canPlay ? rawMIME : null;
+}
+
 const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) => {
     // Contexts
     const auth = useAuth();
     const settings = useSettings();
 
     // States
-    const [mime] = useState(() => getMIMEType(file.name));
+    const [mime] = useState(() => getVideoMIMEType(file.name));
     const [state, setState] = useState<VideoState>(mime ? { status: "opening" } : { status: "unsupported-format" });
     const [mode, setMode] = useState<"stream" | "full">("stream");
     const [attempt, setAttempt] = useState(0);
