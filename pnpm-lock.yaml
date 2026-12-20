@@ -199,7 +199,7 @@ importers:
         version: 9.1.7
       node:
         specifier: runtime:^24.23.0
-        version: runtime:24.23.0
+        version: runtime:24.24.0
       start-server-and-test:
         specifier: ^3.0.13
         version: 3.0.13(supports-color@11.0.0)
@@ -213,8 +213,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))
       '@trivago/prettier-plugin-sort-imports':
-        specifier: ^6.1.2
-        version: 6.1.2(prettier@3.10.2)
+        specifier: ^7.0.0
+        version: 7.0.0(prettier@3.10.3)
       eslint:
         specifier: ^10.11.0
         version: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
@@ -234,17 +234,17 @@ importers:
         specifier: ^17.7.0
         version: 17.7.0
       prettier:
-        specifier: ^3.10.2
-        version: 3.10.2
+        specifier: ^3.10.3
+        version: 3.10.3
       prettier-plugin-tailwindcss:
         specifier: ^0.8.1
-        version: 0.8.1(@trivago/prettier-plugin-sort-imports@6.1.2(prettier@3.10.2))(prettier@3.10.2)
+        version: 0.8.1(@trivago/prettier-plugin-sort-imports@7.0.0(prettier@3.10.3))(prettier@3.10.3)
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
       typescript-eslint:
-        specifier: ^8.75.0
-        version: 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+        specifier: ^8.76.0
+        version: 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
 
   app/packages/electron:
     devDependencies:
@@ -259,10 +259,10 @@ importers:
         version: 4.0.0(electron@44.11.5(supports-color@11.0.0))
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.3.5(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       dmg-builder:
         specifier: ^26.18.0
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@11.0.0)
@@ -280,13 +280,13 @@ importers:
         version: 6.8.11(supports-color@11.0.0)
       electron-vite:
         specifier: ~6.0.0
-        version: 6.0.0(supports-color@11.0.0)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 6.0.0(supports-color@11.0.0)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       vite:
-        specifier: ~8.4.2
-        version: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+        specifier: ~8.4.3
+        version: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       vite-plugin-node-polyfills:
         specifier: ^0.28.0
-        version: 0.28.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.28.0(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
   app/packages/main:
     dependencies:
@@ -322,10 +322,10 @@ importers:
         version: 9.1.0
       '@ionic/react':
         specifier: ^9.1.0
-        version: 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ionic/react-router':
         specifier: ^9.1.0
-        version: 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@noble/ciphers':
         specifier: ^2.5.0
         version: 2.5.0
@@ -334,10 +334,10 @@ importers:
         version: 2.5.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 4.3.5(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       buffer:
         specifier: ^6.0.3
         version: 6.0.3
@@ -391,10 +391,10 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-router:
         specifier: ^7.18.7
-        version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-router-dom:
         specifier: ^7.18.7
-        version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       seedrandom:
         specifier: ^3.0.5
         version: 3.0.5
@@ -414,11 +414,11 @@ importers:
         specifier: ^0.12.5
         version: 0.12.5
       vite:
-        specifier: ~8.4.2
-        version: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+        specifier: ~8.4.3
+        version: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       vite-plugin-node-polyfills:
         specifier: ^0.28.0
-        version: 0.28.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.28.0(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       vm-browserify:
         specifier: ^1.1.2
         version: 1.1.2
@@ -430,8 +430,8 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0(supports-color@11.0.0)
       '@playwright/test':
-        specifier: 1.65.2
-        version: 1.65.2
+        specifier: 1.66.0
+        version: 1.66.0
       '@types/create-hash':
         specifier: ^1.2.6
         version: 1.2.6
@@ -454,20 +454,20 @@ importers:
         specifier: ^2.0.3
         version: 2.0.3
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@types/seedrandom':
         specifier: ^3.0.8
         version: 3.0.8
       '@vitest/browser-playwright':
         specifier: ^5.1.2
-        version: 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(playwright@1.66.0)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       baseline-browser-mapping:
-        specifier: ^2.11.43
-        version: 2.11.43
+        specifier: ^2.11.44
+        version: 2.11.44
       globals:
         specifier: ^17.15.0
         version: 17.15.0
@@ -475,20 +475,20 @@ importers:
         specifier: ^17.7.0
         version: 17.7.0
       playwright:
-        specifier: ^1.65.2
-        version: 1.65.2
+        specifier: ^1.66.0
+        version: 1.66.0
       prettier:
-        specifier: ^3.10.2
-        version: 3.10.2
+        specifier: ^3.10.3
+        version: 3.10.3
       prettier-plugin-tailwindcss:
         specifier: ^0.8.1
-        version: 0.8.1(@trivago/prettier-plugin-sort-imports@6.1.2(prettier@3.10.2))(prettier@3.10.2)
+        version: 0.8.1(@trivago/prettier-plugin-sort-imports@7.0.0(prettier@3.10.3))(prettier@3.10.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       vitest-browser-react:
         specifier: ^2.3.0
-        version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
+        version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
 
 packages:
 
@@ -1102,8 +1102,8 @@ packages:
     resolution: {integrity: sha512-ktTSACRJ5WdpfjHjFT2EWJQQPacGv1cPCDfEbdmpAHOxdFiYqPe4lfnXGA3D8Dg9/0kHPYSvyRlgujIOVlTdvQ==}
     engines: {node: '>=14.18.0'}
 
-  '@playwright/test@1.65.2':
-    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+  '@playwright/test@1.66.0':
+    resolution: {integrity: sha512-P+EWb/ZNUIcVi5ohPAEZaNk1udV7Q+aW+AuQ4P2QKKOrU90AGjBL4TV0zZKNTON7KkEX6i7OQJisgwIqfozbAw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1387,11 +1387,6 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@stencil/core@4.45.4':
-    resolution: {integrity: sha512-MkGop5DULDFAorpI4/zeEqmU9KRuUaqrjprMrEdpqGXhWQ8Lkk4jqQF+lJtOa3BjPrv8j7Ux2hu6vpd4vJJUvw==}
-    engines: {node: '>=16.0.0', npm: '>=7.10.0'}
-    hasBin: true
-
   '@stencil/core@4.45.5':
     resolution: {integrity: sha512-tz6h9MI/s0WwNsfGbSguo9+xnerWam8NI8/U3VUS9MNMviTYyg3Ymz5XniSM9PGFnbd2xhhmyJhHHaFmy9mYog==}
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
@@ -1511,8 +1506,8 @@ packages:
     resolution: {integrity: sha512-RnYuCYxYs/XW+5DCZlUdoJ81PsoC9nQUy2lNaY7VX9a/aMo62PwoodTwb+jokP/jobxLJvQXOu8B1KFWKCrXCQ==}
     engines: {node: '>=18'}
 
-  '@trivago/prettier-plugin-sort-imports@6.1.2':
-    resolution: {integrity: sha512-655qf8TVMu+KqTYMnw0b+2pDZ4oXDYeyOTvLy5XZjqd7drLb9KgYG/Dcy1+lrMvfvjSEQazakMvP8HN0bznUvA==}
+  '@trivago/prettier-plugin-sort-imports@7.0.0':
+    resolution: {integrity: sha512-2VKIMHq4BdSXW8599MhXWDT4C2VL9DAwYOkWywd9sGuEpZJ/ICzZ2giP4jGuS2L9i1ztbw04+LDKkEmVYKc4nA==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@vue/compiler-sfc': 3.x
@@ -1601,8 +1596,8 @@ packages:
     peerDependencies:
       '@types/react': ^19.3.0
 
-  '@types/react@19.3.3':
-    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/responselike@1.0.3':
     resolution: {integrity: sha512-H/+L+UkTV33uf49PH5pCAUBVPNj2nDBXTN+qS1dOwyyg24l3CcicicCA7ca+HMvJBZcFgl5r8e+RR6elsb4Lyw==}
@@ -1613,67 +1608,70 @@ packages:
   '@types/slice-ansi@4.0.0':
     resolution: {integrity: sha512-+OpjSaq85gvlZAYINyzKpLeiFkSC4EsC6IIiT6v6TLSU5k5U83fHGj9Lel8oKEXM0HqgrMVCjXPDPVICtxF7EQ==}
 
-  '@typescript-eslint/eslint-plugin@8.75.0':
-    resolution: {integrity: sha512-v5P+L8ewNJEfnuJ7wxiSeBGsMc+iExY2nqAk5Yc57VPWBtZTh6PpNvnUlZ+KqqeWGPKjOe6S+aHkZVePCzrA/Q==}
+  '@typescript-eslint/eslint-plugin@8.76.0':
+    resolution: {integrity: sha512-zZlTnZBaPtAuFcbFsFjUU5DcAj47rn4YH6I1gmIt9KqWYwsSjVDM6Sw/HlahpynfX/a2tTu3ybRCqUeuLMWS2g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript-eslint/parser': ^8.75.0
+      '@typescript-eslint/parser': ^8.76.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/parser@8.75.0':
-    resolution: {integrity: sha512-mhMAw99nJSrdPR+UWSy7UDvBGpfMGE9hPujCEY1vmYKj4QHos5numYOkRn+5qRmHyKX5LVjBtHVNZZNU+rmHJQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/project-service@8.75.0':
-    resolution: {integrity: sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/scope-manager@8.75.0':
-    resolution: {integrity: sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@typescript-eslint/tsconfig-utils@8.75.0':
-    resolution: {integrity: sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/type-utils@8.75.0':
-    resolution: {integrity: sha512-Btuk2h4MGSPwgwssHV7NNwhZMobMD6X37SMsIazKc83g4jDqocXsAlCaR0HZP/ro/pxsleEqpIUujWu7qZRnyQ==}
+  '@typescript-eslint/parser@8.76.0':
+    resolution: {integrity: sha512-3eGOjslPhz/9Z+UMVI7G/4zPc1PseTX6OufRtD9kdEOyTLNgisAAMFs/3AdMUHzigs+Cdnqz74CsOKJcSouk6g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/types@8.75.0':
-    resolution: {integrity: sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==}
+  '@typescript-eslint/project-service@8.76.0':
+    resolution: {integrity: sha512-2gboj5OdZnSy8fa18oda9Tq1Ci12bkES1zKI1CGS3a2jHWaFQblglQdH6jbupOp7edEcEhrEG4Z03NaX4zEVpg==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/scope-manager@8.76.0':
+    resolution: {integrity: sha512-KVbsme1Zf4klZYq/1gzE3J2jtE/k34FrFv/Fx7il62SkIaL+d+nMOKDK8fe4wuaDpcAFMWsV5lZQeCdpV6AKfA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@typescript-eslint/typescript-estree@8.75.0':
-    resolution: {integrity: sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==}
+  '@typescript-eslint/tsconfig-utils@8.76.0':
+    resolution: {integrity: sha512-YMfqFYyL+K7X+yE2n+NTgDbctdSfZUF4WkAb0KUFskdY59JSxLWfes7H891oRsDnUbG2RJR3IOy/krOlUsvr4A==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/type-utils@8.76.0':
+    resolution: {integrity: sha512-Jg1Ssxg6AwIv9oHJ3KjH2UPM00SwCg457s2cVxRcdsuE6Mh1ufdpRgnjOlpKNaitfUHIcPreu1UVD2ZhVZLiEg==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/types@8.76.0':
+    resolution: {integrity: sha512-24hyaXm6fNuSu0vsfyRuhVRqh0EVlKEu0cSswcC2+j/1TwZgEkiP7ubE+u9D4NRO0HyUpdC/I6K+BrFfG4VU+g==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/typescript-estree@8.76.0':
+    resolution: {integrity: sha512-EMNEt7arO9LBf2STCerEOuEmw8MPdIt3LDBAbvPM3w4vSrJomCto6p2kZ4QGUvPH8dEV86FyHLeZ5hEJ3Yoj7g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
+      tsrs: '>=7.1.0-beta.tsrs2'
       typescript: '>=4.8.4 <6.1.0'
     peerDependenciesMeta:
       '@typescript/native':
         optional: true
+      tsrs:
+        optional: true
 
-  '@typescript-eslint/utils@8.75.0':
-    resolution: {integrity: sha512-VEYPv7w9qaqhXWmrueSMdKvlMUyPKYzXuIaJNQsns/l/fcS/2mZ3RmL1RyW9fnO3Q+odgu7SF/Qv1idQigaAlQ==}
+  '@typescript-eslint/utils@8.76.0':
+    resolution: {integrity: sha512-jFiCteg98LbMXBmGG9/5LKd2o9YrM030MzvxST6mWAIZcVCAIqIqWq9R3OhUiglBWujn4DVwJid5dG3Afckq6g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/visitor-keys@8.75.0':
-    resolution: {integrity: sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==}
+  '@typescript-eslint/visitor-keys@8.76.0':
+    resolution: {integrity: sha512-6UpwGN+GRJHab+ultfBzfKzUMZL4yaRAWvcpZt/l8ZavFItPL25s+c+NmhkodlvngWmvVcrWMG6/g+aRClQmjg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@vitejs/plugin-react@6.3.1':
@@ -1877,8 +1875,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.43:
-    resolution: {integrity: sha512-eIcauK+vxL4+QPckplIkzxBlJtVec3UlcoOQJIDr43rq+SmUTdfw/qzGx7MqjBYoE5VbwyZU4QYP7qlm9wI+9w==}
+  baseline-browser-mapping@2.11.44:
+    resolution: {integrity: sha512-PLpJYAY52EQ4M5wQLvf3P4xUN5YkMKgvSj4blxNwUphH7AqgHzXSscLg1xGVHJp0Q7bWAONvTQ8NjUo3R5ERIw==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -3349,7 +3347,7 @@ packages:
     resolution: {integrity: sha512-X75ZN8DCLftGM5iKwoYLA3rjnrAEs97MkzvSd4q2746Tgpg8b8XWiBGiBG4ZpgcAqBgtgPHTiAc8ZMCvZuikDw==}
     engines: {node: '>=10'}
 
-  node@runtime:24.23.0:
+  node@runtime:24.24.0:
     resolution:
       type: variations
       variants:
@@ -3357,9 +3355,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-VfZnVsG8CrPFFfUckNMVyTS3Z6Qb686IyqqdysuOl2o=
+            integrity: sha256-xs4Z4eNk3XPpqEjH85kmG522+MCECkvb81BQ1uw7v7o=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-aix-ppc64.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-aix-ppc64.tar.gz
           targets:
             - cpu: ppc64
               os: aix
@@ -3367,9 +3365,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-/O7r9XwfTxiqaqkhFOYOOlX6ijEhD/+sUqKIaySpV8Y=
+            integrity: sha256-pynge3oEeA6vZXVEqwptbCWmSgb4NcvEyvUNn+QSbhQ=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz
           targets:
             - cpu: arm64
               os: darwin
@@ -3377,9 +3375,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-/qdoTtiYsgQRmoQKgoPnBi62HFoYXBllmW0uv8Nu9mY=
+            integrity: sha256-WE6Op6KK5hvXTVUMI4gwJrb+v3wN7zVYig/2ISiHUnI=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-x64.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-darwin-x64.tar.gz
           targets:
             - cpu: x64
               os: darwin
@@ -3387,9 +3385,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-v2XaFw5DeZYYMJifKujlbMU3eX/4NlaNqVXqZqJnp/0=
+            integrity: sha256-tvZoHjVg5NYf+81mhuJWQGJCdvS2soAVZHu+7g+5pag=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-arm64.tar.gz
           targets:
             - cpu: arm64
               os: linux
@@ -3397,9 +3395,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-aLmIcT6CZH2xPP0VFVTEdQg5dGpbukjFI3EFHgw1jYs=
+            integrity: sha256-pS83c+U1QqLw8ik03MJiuTu3gAfOYNOBGIko3qT11a0=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-ppc64le.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-ppc64le.tar.gz
           targets:
             - cpu: ppc64le
               os: linux
@@ -3407,9 +3405,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-dszhyX7vNtkMktEIqZ/CmHMfYSMJEvb+EyD5pYW4lLY=
+            integrity: sha256-DNJW+vCTknIdPKIn+J3wo3PzQwXaUdviZhfeyesv2Y8=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-s390x.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-s390x.tar.gz
           targets:
             - cpu: s390x
               os: linux
@@ -3417,9 +3415,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-KNCq7b/HTS/7VD2Y1v4fAS0f++P6QvlnYaVmxw9Wb4A=
+            integrity: sha256-0ZJdbmMaIYK0mCsP1pTk6KWu3uPa4myC1fR7E6zGFrY=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz
           targets:
             - cpu: x64
               os: linux
@@ -3428,9 +3426,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-hyRUgxZOYmvMJnEXQ11WQmCcU983omzFHZVFzJlWtJo=
+            integrity: sha256-3eEKOp3Es6lC7NCu8yLdntOthp7r55iM+6gQHv1uqTc=
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64.tar.gz
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64.tar.gz
           targets:
             - cpu: x64
               os: linux
@@ -3438,10 +3436,10 @@ packages:
             archive: zip
             bin:
               node: node.exe
-            integrity: sha256-quHXc230qbqNKapOFWkLBn80RNGcGYj/3cnt+n6fw0g=
-            prefix: node-v24.23.0-win-arm64
+            integrity: sha256-4YK9ECamgRxe8i2DgNzAu7eABvdS7pEfgw+bQY4Noi8=
+            prefix: node-v24.24.0-win-arm64
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-arm64.zip
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-win-arm64.zip
           targets:
             - cpu: arm64
               os: win32
@@ -3449,10 +3447,10 @@ packages:
             archive: zip
             bin:
               node: node.exe
-            integrity: sha256-f4y1WFs4Dlk5KJSMJflN7eqYf19ajVH7vzsqFRHMh3I=
-            prefix: node-v24.23.0-win-x64
+            integrity: sha256-l83g5vK/xEQizbN+pQfKBvJXuL1whS7lMtRGhORlYfw=
+            prefix: node-v24.24.0-win-x64
             type: binary
-            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-x64.zip
+            url: https://nodejs.org/download/release/v24.24.0/node-v24.24.0-win-x64.zip
           targets:
             - cpu: x64
               os: win32
@@ -3460,9 +3458,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-4umCxWm/NmMsTqFYhRJoNHmCDoXluxWRjuGBfyafUOU=
+            integrity: sha256-lc2tM90rN0clDUb/DgQ8CL5GUJlpCn1c6C0HdmKTEEk=
             type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64-musl.tar.gz
+            url: https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-arm64-musl.tar.gz
           targets:
             - cpu: arm64
               os: linux
@@ -3471,14 +3469,14 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-tmbo8h45GyXmuIYks6kKpzqrmVqeBF9Rx8BlZLErrBg=
+            integrity: sha256-iEk6CfbC5cHZYGuWqJIMCWRc75EckMOgnvN8lhPT0/A=
             type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
+            url: https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz
           targets:
             - cpu: x64
               os: linux
               libc: musl
-    version: 24.23.0
+    version: 24.24.0
     hasBin: true
 
   nopt@9.0.0:
@@ -3630,13 +3628,13 @@ packages:
     resolution: {integrity: sha512-V9kOzaItwDgqlryhXysQsAXUEKi5O7kqWUaP3dXI7MLvkPqWWMb4wVb1QAtmEDCKI+XIAINsZoNKMFF7sZb1eg==}
     engines: {node: '>=16.0.0'}
 
-  playwright-core@1.65.2:
-    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.2:
-    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+  playwright@1.66.0:
+    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3652,8 +3650,8 @@ packages:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
 
-  postcss@8.5.34:
-    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+  postcss@8.5.35:
+    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
   postject@1.0.0-alpha.6:
@@ -3720,8 +3718,8 @@ packages:
       prettier-plugin-svelte:
         optional: true
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -4054,8 +4052,8 @@ packages:
     resolution: {integrity: sha512-qMCMfhY040cVHT43K9BFygqYbUPFZKHOg7K73mtTWJRb8pyP3fzf4Ixd5SzdEJQ6MRUg/WBnOLxghZtKKurENQ==}
     engines: {node: '>=10'}
 
-  source-map-js@1.2.4:
-    resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   source-map-support@0.5.21:
@@ -4193,10 +4191,6 @@ packages:
     resolution: {integrity: sha512-SQ52jEncXxbMCzJuY2A/jGIbbAu6NYsBWW7grz2pNE+EnzQdoGaoBfpk4qC/opE7qiUcGmGgaGIz5EoHdS1O9w==}
     engines: {node: '>=20.0.0'}
 
-  tinyexec@1.3.1:
-    resolution: {integrity: sha512-GCvB3aoys96IuDFBMcTB46JOR6mdMtAToqwiW8JlWhsoh1mhHi/xn9ss/Dg7N555GiJyEt2qzoG/NHCwM6h1EA==}
-    engines: {node: '>=18'}
-
   tinyexec@1.4.0:
     resolution: {integrity: sha512-PV6lIcJQh57aFeJDwx16JNHmgFRh5xguzallrDW1qe8nAghYgr5MKz2K5k7wEyV/ygZhdnIAP8+HZSarHPBCsg==}
     engines: {node: '>=18'}
@@ -4276,8 +4270,8 @@ packages:
     resolution: {integrity: sha512-phPGCwqr2+Qo0fwniCE8e4pKnGu/yFb5nD5Y8bf0EEeiI5GklnACYA9GFy/DrAeRrKHXvHn+1SUsOWgJp6RO+g==}
     engines: {node: '>= 0.4'}
 
-  typescript-eslint@8.75.0:
-    resolution: {integrity: sha512-78XFXqlBBqxVTIeaGGx4bRah1MR7c+QOofHwMYbb7stqu81k1ZN05e9/jF6LocJO79iYbh8omJieVyybXbYmzQ==}
+  typescript-eslint@8.76.0:
+    resolution: {integrity: sha512-PWauS8t9tmFysH7JwtWPnRc7Pw2B+b8v6YvqCJJFu4q6Sl5j42yIU3eCopRdEuH+H6O19G9esYBn0A1Xlcbq0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
@@ -4351,8 +4345,8 @@ packages:
     peerDependencies:
       vite: ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  vite@8.4.2:
-    resolution: {integrity: sha512-d4dCHvfwICKgIMhjM/z7jeDck0b8i/Wx+gXXKNPeJ/kWiwssd8b0euHVSV1AXPJfnT/WcTIaxsueWBemexUpzw==}
+  vite@8.4.3:
+    resolution: {integrity: sha512-mnTcDbQ162pSk9n/6RODI/jK0pz5CbqL23sIqwq6QUB3yseRLQZQX0lzrKP73vccwiE0aKCcI/WDQVX2dlp2Yg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -5118,24 +5112,24 @@ snapshots:
       ionicons: 8.1.1
       tslib: 2.9.1
 
-  '@ionic/react-router@9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@ionic/react-router@9.1.0(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ionic/core': 9.1.0
-      '@ionic/react': 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ionic/react': 9.1.0(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-router-dom: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router-dom: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tslib: 2.9.1
     optionalDependencies:
-      react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@stencil/core'
       - '@types/react'
 
-  '@ionic/react@9.1.0(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ionic/react@9.1.0(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ionic/core': 9.1.0
-      '@stencil/react-output-target': 1.8.2(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@stencil/react-output-target': 1.8.2(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       ionicons: 8.1.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -5286,9 +5280,9 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lit/react@1.0.8(@types/react@19.3.3)':
+  '@lit/react@1.0.8(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   '@malept/cross-spawn-promise@2.0.0':
     dependencies:
@@ -5342,16 +5336,16 @@ snapshots:
       tslib: 2.9.1
       webcrypto-core: 1.9.2
 
-  '@playwright/test@1.65.2':
+  '@playwright/test@1.66.0':
     dependencies:
-      playwright: 1.65.2
+      playwright: 1.66.0
 
   '@polka/url@1.0.0-next.29': {}
 
   '@prettier/plugin-xml@2.2.0':
     dependencies:
       '@xml-tools/parser': 1.0.12
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
@@ -5497,17 +5491,6 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@stencil/core@4.45.4':
-    optionalDependencies:
-      '@rollup/rollup-darwin-arm64': 4.44.0
-      '@rollup/rollup-darwin-x64': 4.44.0
-      '@rollup/rollup-linux-arm64-gnu': 4.44.0
-      '@rollup/rollup-linux-arm64-musl': 4.44.0
-      '@rollup/rollup-linux-x64-gnu': 4.44.0
-      '@rollup/rollup-linux-x64-musl': 4.44.0
-      '@rollup/rollup-win32-arm64-msvc': 4.44.0
-      '@rollup/rollup-win32-x64-msvc': 4.44.0
-
   '@stencil/core@4.45.5':
     optionalDependencies:
       '@rollup/rollup-darwin-arm64': 4.44.0
@@ -5519,10 +5502,10 @@ snapshots:
       '@rollup/rollup-win32-arm64-msvc': 4.44.0
       '@rollup/rollup-win32-x64-msvc': 4.44.0
 
-  '@stencil/react-output-target@1.8.2(@stencil/core@4.45.5)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@stencil/react-output-target@1.8.2(@stencil/core@4.45.5)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@lit/react': 1.0.8(@types/react@19.3.3)
-      html-react-parser: 5.2.17(@types/react@19.3.3)(react@19.3.1)
+      '@lit/react': 1.0.8(@types/react@19.3.4)
+      html-react-parser: 5.2.17(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-style-stringify: 1.2.0
@@ -5543,7 +5526,7 @@ snapshots:
       jiti: 2.7.0
       lightningcss: 1.33.0
       magic-string: 1.4.5
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
   '@tailwindcss/oxide-android-arm64@4.3.5':
@@ -5597,12 +5580,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   '@trapezedev/gradle-parse@7.1.13': {}
 
@@ -5619,14 +5602,14 @@ snapshots:
       kleur: 4.1.5
       lodash: 4.18.1
       plist: 3.1.1
-      prettier: 3.10.2
+      prettier: 3.10.3
       xcode: 4.0.0
       xml-js: 1.6.11
       xpath: 0.0.32
     transitivePeerDependencies:
       - supports-color
 
-  '@trivago/prettier-plugin-sort-imports@6.1.2(prettier@3.10.2)':
+  '@trivago/prettier-plugin-sort-imports@7.0.0(prettier@3.10.3)':
     dependencies:
       '@babel/generator': 7.29.14
       '@babel/parser': 7.29.14
@@ -5634,7 +5617,7 @@ snapshots:
       javascript-natural-sort: 0.7.1
       minimatch: 11.0.10
       parse-imports-exports: 0.2.4
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   '@ts-morph/common@0.29.1':
     dependencies:
@@ -5718,11 +5701,11 @@ snapshots:
     dependencies:
       '@types/node': 26.6.12
 
-  '@types/react-dom@19.3.0(@types/react@19.3.3)':
+  '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react@19.3.3':
+  '@types/react@19.3.4':
     dependencies:
       csstype: 3.2.4
 
@@ -5734,14 +5717,14 @@ snapshots:
 
   '@types/slice-ansi@4.0.0': {}
 
-  '@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
+  '@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.3
-      '@typescript-eslint/parser': 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/scope-manager': 8.75.0
-      '@typescript-eslint/type-utils': 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/visitor-keys': 8.75.0
+      '@typescript-eslint/parser': 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/scope-manager': 8.76.0
+      '@typescript-eslint/type-utils': 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/utils': 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/visitor-keys': 8.76.0
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
       ignore: 7.0.16
       natural-compare: 1.4.0
@@ -5750,43 +5733,45 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+      - tsrs
 
-  '@typescript-eslint/parser@8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
+  '@typescript-eslint/parser@8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
     dependencies:
-      '@typescript-eslint/scope-manager': 8.75.0
-      '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/visitor-keys': 8.75.0
+      '@typescript-eslint/scope-manager': 8.76.0
+      '@typescript-eslint/types': 8.76.0
+      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/visitor-keys': 8.76.0
       debug: 4.4.3(supports-color@11.0.0)
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
       typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+      - tsrs
 
-  '@typescript-eslint/project-service@8.75.0(supports-color@11.0.0)(typescript@5.9.3)':
+  '@typescript-eslint/project-service@8.76.0(supports-color@11.0.0)(typescript@5.9.3)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@5.9.3)
-      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@5.9.3)
+      '@typescript-eslint/types': 8.76.0
       debug: 4.4.3(supports-color@11.0.0)
       typescript: 5.9.3
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/scope-manager@8.75.0':
+  '@typescript-eslint/scope-manager@8.76.0':
     dependencies:
-      '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/visitor-keys': 8.75.0
+      '@typescript-eslint/types': 8.76.0
+      '@typescript-eslint/visitor-keys': 8.76.0
 
-  '@typescript-eslint/tsconfig-utils@8.75.0(typescript@5.9.3)':
+  '@typescript-eslint/tsconfig-utils@8.76.0(typescript@5.9.3)':
     dependencies:
       typescript: 5.9.3
 
-  '@typescript-eslint/type-utils@8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
+  '@typescript-eslint/type-utils@8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
     dependencies:
-      '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/types': 8.76.0
+      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/utils': 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
       debug: 4.4.3(supports-color@11.0.0)
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
       ts-api-utils: 2.5.0(typescript@5.9.3)
@@ -5794,15 +5779,16 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+      - tsrs
 
-  '@typescript-eslint/types@8.75.0': {}
+  '@typescript-eslint/types@8.76.0': {}
 
-  '@typescript-eslint/typescript-estree@8.75.0(supports-color@11.0.0)(typescript@5.9.3)':
+  '@typescript-eslint/typescript-estree@8.76.0(supports-color@11.0.0)(typescript@5.9.3)':
     dependencies:
-      '@typescript-eslint/project-service': 8.75.0(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@5.9.3)
-      '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/visitor-keys': 8.75.0
+      '@typescript-eslint/project-service': 8.76.0(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@5.9.3)
+      '@typescript-eslint/types': 8.76.0
+      '@typescript-eslint/visitor-keys': 8.76.0
       debug: 4.4.3(supports-color@11.0.0)
       minimatch: 11.0.10
       semver: 7.8.6
@@ -5812,52 +5798,53 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
+  '@typescript-eslint/utils@8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))
-      '@typescript-eslint/scope-manager': 8.75.0
-      '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/scope-manager': 8.76.0
+      '@typescript-eslint/types': 8.76.0
+      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@11.0.0)(typescript@5.9.3)
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
       typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+      - tsrs
 
-  '@typescript-eslint/visitor-keys@8.75.0':
+  '@typescript-eslint/visitor-keys@8.76.0':
     dependencies:
-      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/types': 8.76.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@vitest/browser-playwright@5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(playwright@1.66.0)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
-      '@vitest/browser': 5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
-      playwright: 1.65.2
+      '@vitest/browser': 5.1.2(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      playwright: 1.66.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
@@ -5865,14 +5852,14 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -5888,7 +5875,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -6109,7 +6096,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.43: {}
+  baseline-browser-mapping@2.11.44: {}
 
   big-integer@1.6.52: {}
 
@@ -6201,7 +6188,7 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.43
+      baseline-browser-mapping: 2.11.44
       caniuse-lite: 1.0.30001826
       electron-to-chromium: 1.5.491
       node-releases: 2.0.65
@@ -6641,7 +6628,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron-vite@6.0.0(supports-color@11.0.0)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
+  electron-vite@6.0.0(supports-color@11.0.0)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.13(supports-color@11.0.0)
       '@babel/plugin-transform-arrow-functions': 7.29.7(@babel/core@7.29.13(supports-color@11.0.0))
@@ -6649,7 +6636,7 @@ snapshots:
       magic-string: 1.4.5
       picocolors: 1.1.1
       rolldown: 1.2.19
-      vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -7232,7 +7219,7 @@ snapshots:
       domhandler: 5.0.3
       htmlparser2: 10.1.0
 
-  html-react-parser@5.2.17(@types/react@19.3.3)(react@19.3.1):
+  html-react-parser@5.2.17(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       domhandler: 5.0.3
       html-dom-parser: 5.1.8
@@ -7240,7 +7227,7 @@ snapshots:
       react-property: 2.0.2
       style-to-js: 1.1.21
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   htmlparser2@10.1.0:
     dependencies:
@@ -7307,7 +7294,7 @@ snapshots:
 
   ionicons@8.1.1:
     dependencies:
-      '@stencil/core': 4.45.4
+      '@stencil/core': 4.45.5
 
   is-arguments@1.2.0:
     dependencies:
@@ -7833,7 +7820,7 @@ snapshots:
       util: 0.12.5
       vm-browserify: 1.1.2
 
-  node@runtime:24.23.0: {}
+  node@runtime:24.24.0: {}
 
   nopt@9.0.0:
     dependencies:
@@ -7997,11 +7984,11 @@ snapshots:
       pvutils: 1.2.0
       tslib: 2.9.1
 
-  playwright-core@1.65.2: {}
+  playwright-core@1.66.0: {}
 
-  playwright@1.65.2:
+  playwright@1.66.0:
     dependencies:
-      playwright-core: 1.65.2
+      playwright-core: 1.66.0
 
   plist@3.1.1:
     dependencies:
@@ -8013,11 +8000,11 @@ snapshots:
 
   possible-typed-array-names@1.1.0: {}
 
-  postcss@8.5.34:
+  postcss@8.5.35:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   postject@1.0.0-alpha.6:
     dependencies:
@@ -8026,13 +8013,13 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier-plugin-tailwindcss@0.8.1(@trivago/prettier-plugin-sort-imports@6.1.2(prettier@3.10.2))(prettier@3.10.2):
+  prettier-plugin-tailwindcss@0.8.1(@trivago/prettier-plugin-sort-imports@7.0.0(prettier@3.10.3))(prettier@3.10.3):
     dependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
     optionalDependencies:
-      '@trivago/prettier-plugin-sort-imports': 6.1.2(prettier@3.10.2)
+      '@trivago/prettier-plugin-sort-imports': 7.0.0(prettier@3.10.3)
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   proc-log@6.1.0: {}
 
@@ -8123,21 +8110,21 @@ snapshots:
 
   react-property@2.0.2: {}
 
-  react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-router: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       cookie: 1.1.1
       react: 19.3.1
       set-cookie-parser: 2.7.3
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       react-dom: 19.3.1(react@19.3.1)
 
   react-style-stringify@1.2.0:
@@ -8460,7 +8447,7 @@ snapshots:
       astral-regex: 2.0.0
       is-fullwidth-code-point: 3.0.0
 
-  source-map-js@1.2.4: {}
+  source-map-js@1.3.0: {}
 
   source-map-support@0.5.21:
     dependencies:
@@ -8626,8 +8613,6 @@ snapshots:
 
   tinybench@6.2.4: {}
 
-  tinyexec@1.3.1: {}
-
   tinyexec@1.4.0: {}
 
   tinyglobby@0.2.17:
@@ -8713,17 +8698,18 @@ snapshots:
       possible-typed-array-names: 1.1.0
       reflect.getprototypeof: 1.0.10
 
-  typescript-eslint@8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3):
+  typescript-eslint@8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/parser': 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@5.9.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/parser': 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/utils': 8.76.0(eslint@10.15.0(jiti@2.7.0)(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
       eslint: 10.15.0(jiti@2.7.0)(supports-color@11.0.0)
       typescript: 5.9.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
+      - tsrs
 
   typescript@5.9.3: {}
 
@@ -8787,19 +8773,19 @@ snapshots:
       is-typed-array: 1.1.15
       which-typed-array: 1.1.24
 
-  vite-plugin-node-polyfills@0.28.0(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
+  vite-plugin-node-polyfills@0.28.0(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@rollup/plugin-inject': 5.0.5
       node-stdlib-browser: 1.3.1
-      vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - rollup
 
-  vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
-      postcss: 8.5.34
+      postcss: 8.5.35
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
@@ -8809,19 +8795,19 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitest-browser-react@2.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2):
+  vitest-browser-react@2.3.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
     optionalDependencies:
-      '@types/react': 19.3.3
-      '@types/react-dom': 19.3.0(@types/react@19.3.3)
+      '@types/react': 19.3.4
+      '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  vitest@5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -8830,13 +8816,13 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.4
-      tinyexec: 1.3.1
+      tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
-      '@vitest/browser-playwright': 5.1.2(playwright@1.65.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(playwright@1.66.0)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:
       - msw

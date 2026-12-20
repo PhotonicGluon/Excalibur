@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import sys
@@ -5,6 +6,7 @@ import sys
 dep_names = os.environ.get("DEP_NAMES", "")
 prev_version = os.environ.get("PREV_VERSION", "")
 new_version = os.environ.get("NEW_VERSION", "")
+updated_deps_json = os.environ.get("UPDATED_DEPS_JSON", "")
 directory = os.environ.get("DIRECTORY", "")
 
 if "/server" in directory:
@@ -18,11 +20,37 @@ if not folder:
     print(f"Could not determine folder from directory: {directory}")
     sys.exit(1)
 
-dep_names_list = dep_names.split(",")
-for i in range(len(dep_names_list)):
-    dep_names_list[i] = dep_names_list[i].strip()
-    dep_names_list[i] = dep_names_list[i].replace("/", "_")
-    dep_names_list[i] = re.sub(r"[^\w\s\-]", "", dep_names_list[i])
+updates = []
+if updated_deps_json.strip():
+    try:
+        for dep in json.loads(updated_deps_json):
+            updates.append(
+                (
+                    dep["dependencyName"],
+                    dep.get("prevVersion", ""),
+                    dep.get("newVersion", ""),
+                )
+            )
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        print(f"Could not parse UPDATED_DEPS_JSON ({e}); falling back to DEP_NAMES")
+        updates = []
+
+if not updates:
+    # Fallback: only correct when a single dependency was updated
+    updates = [
+        (name.strip(), prev_version, new_version)
+        for name in dep_names.split(",")
+        if name.strip()
+    ]
+
+if not updates:
+    print("No dependency updates found")
+    sys.exit(1)
+
+dep_names_list = []
+for name, _, _ in updates:
+    name = name.replace("/", "_")
+    dep_names_list.append(re.sub(r"[^\w\s\-]", "", name))
 
 fragment_name = "_and_".join(dep_names_list)
 
@@ -37,10 +65,12 @@ with open(log_file_path, file_mode, encoding="utf-8", newline="\n") as f:
     if file_mode == "a":
         f.write("\n==========\n")
 
-    for dep_name in dep_names.split(","):
-        prev_version = prev_version.lstrip("v")
-        new_version = new_version.lstrip("v")
+    for dep_name, prev, new in updates:
+        prev = prev.lstrip("v")
+        new = new.lstrip("v")
 
-        f.write(f"⬆️ Updated `{dep_name}` from `{prev_version}` to `{new_version}`\n")
+        f.write(f"⬆️ Updated `{dep_name}` from `{prev}` to `{new}`\n")
 
-print(f"Successfully processed updates for: {dep_names}")
+print(
+    f"Successfully processed updates for: {', '.join(name for name, _, _ in updates)}"
+)
