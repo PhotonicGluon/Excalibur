@@ -29,11 +29,8 @@ jobs:
                   DEP_NAMES: ${{ steps.dependabot-metadata.outputs.dependency-names }}
                   PREV_VERSION: ${{ steps.dependabot-metadata.outputs.previous-version }}
                   NEW_VERSION: ${{ steps.dependabot-metadata.outputs.new-version }}
+                  UPDATED_DEPS_JSON: ${{ steps.dependabot-metadata.outputs.updated-dependencies-json }}
                   DIRECTORY: ${{ steps.dependabot-metadata.outputs.directory }}
-
-            - name: Stage New Files
-              run: |
-                  git add
 
             - name: Sign and Commit
               uses: planetscale/ghcommit-action@v0.2.22
