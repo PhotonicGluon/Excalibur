@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { expect, test } from "../fixtures";
-import { login } from "../support/commands";
+import { login, waitForPageTransition } from "../support/commands";
 import { item, previewModal, uploadFileWithContent } from "./helpers";
 
 /** A 1x1 PNG image */
@@ -47,6 +47,45 @@ test.describe("File previews", () => {
         const image = previewModal(page).getByTestId("preview-image");
         await expect(image).toBeVisible();
         await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+    });
+
+    test("should follow the preview settings", async ({ page, account }) => {
+        const imageName = `preview-${Date.now()}.png`;
+        const textName = `preview-${Date.now()}.txt`;
+        await uploadFileWithContent(page, imageName, PNG);
+        await uploadFileWithContent(page, textName, Buffer.from("x".repeat(100 * 1024)));
+
+        // Turn image auto-loading off, and shorten text previews
+        await page.goto("/settings/operations");
+        await waitForPageTransition(page);
+        for (const [id, option] of [
+            ["#preview-image-auto-load-limit", "Off (always ask)"],
+            ["#preview-text-snippet-size", "16 KiB"],
+        ]) {
+            await page.locator(id).click();
+            await page.locator("ion-select-popover ion-item").filter({ hasText: option }).click();
+            await expect(page.locator("ion-select-popover")).toHaveCount(0);
+        }
+
+        // Settings kept across reloads
+        await login(page, account.username, account.password);
+        await expect(item(page, imageName)).toBeVisible();
+
+        // Images wait for the user to ask
+        await item(page, imageName).click();
+        const modal = previewModal(page);
+        const loadButton = modal.getByRole("button", { name: /^Load preview/ });
+        await expect(loadButton).toBeVisible();
+        await expect(modal.getByTestId("preview-image")).toHaveCount(0);
+        await loadButton.click();
+        await expect(modal.getByTestId("preview-image")).toBeVisible();
+        await modal.getByRole("button", { name: "Close preview" }).click();
+        await expect(modal).toHaveCount(0);
+
+        // Text previews are shorter
+        await item(page, textName).click();
+        await expect(modal.getByTestId("preview-truncated")).toBeVisible();
+        expect((await modal.getByTestId("preview-text").textContent())!.length).toBe(16 * 1024);
     });
 
     test("should stream a video and seek in it", async ({ page }) => {

@@ -7,6 +7,9 @@ export type RowAlternatingColours = "off" | "normal" | "inverted";
 export type FileSizeUnits = "si" | "iec";
 export type FileReadChunkSize = 65536 | 131072 | 262144 | 524288 | 1_048_576 | 2_097_152 | 4_194_304;
 export type CryptoChunkSizeExponent = 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22; // 16 KiB - 4 MiB
+export type PreviewImageAutoLoadLimit = 0 | 5_242_880 | 10_485_760 | 20_971_520 | 52_428_800 | 104_857_600;
+export type PreviewVideoFullLoadLimit = 0 | 20_971_520 | 52_428_800 | 104_857_600 | 262_144_000;
+export type PreviewTextSnippetSize = 16384 | 65536 | 262144;
 
 /**
  * Preferences for the settings page.
@@ -35,6 +38,21 @@ export interface SettingsPreferenceValues {
     cryptoKeyStrength: KeyStrength;
     /** Chunk exponent to use when encrypting/decrypting files */
     cryptoChunkSizeExponent: CryptoChunkSizeExponent;
+    /**
+     * Images up to this size, in bytes, load automatically in previews.
+     *
+     * Images larger than this size wait for the user to ask.
+     */
+    previewImageAutoLoadLimit: PreviewImageAutoLoadLimit;
+    /**
+     * Videos that cannot be streamed will automatically load in full up to this size, in
+     * bytes.
+     *
+     * Videos larger than this size wait for the user to ask.
+     */
+    previewVideoFullLoadLimit: PreviewVideoFullLoadLimit;
+    /** Number of bytes of a text file shown in its preview */
+    previewTextSnippetSize: PreviewTextSnippetSize;
 
     // Check for updates
     /** Whether to automatically check for updates */
@@ -55,6 +73,9 @@ export const DEFAULT_SETTINGS_VALUES: SettingsPreferenceValues = {
     concurrentUploadsLimit: 8,
     cryptoKeyStrength: 128,
     cryptoChunkSizeExponent: 16, // 64 KiB
+    previewImageAutoLoadLimit: 20_971_520, // 20 MiB
+    previewVideoFullLoadLimit: 0, // 0 = Ask
+    previewTextSnippetSize: 65536, // 64 KiB
     // Check for updates
     checkUpdate: true,
     checkUpdateInterval: 24,

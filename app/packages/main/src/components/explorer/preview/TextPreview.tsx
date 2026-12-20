@@ -4,7 +4,7 @@ import { IonLabel, IonNote, IonToggle } from "@ionic/react";
 
 import { DownloadCancelledError, downloadAndDecryptHead } from "@lib/files/download";
 import { File } from "@lib/files/structures";
-import { PREVIEW_LIMITS, decodeTextPreview } from "@lib/preview/load";
+import { decodeTextPreview } from "@lib/preview/load";
 import { bytesToHumanReadable } from "@lib/util";
 
 import { useAuth } from "@components/auth/context";
@@ -35,12 +35,14 @@ const TextPreview: React.FC<ContainerProps> = ({ file, onDownload }) => {
     const [state, setState] = useState<TextState>({ status: "loading" });
     const [wrap, setWrap] = useState(true);
     const [attempt, setAttempt] = useState(0);
+    // Read once, so that changing the setting does not reload an open preview
+    const [snippetSize] = useState(settings.previewTextSnippetSize);
 
     // Effects
     useEffect(() => {
         const controller = new AbortController();
 
-        downloadAndDecryptHead(auth, file.id, PREVIEW_LIMITS.textSnippet, controller.signal)
+        downloadAndDecryptHead(auth, file.id, snippetSize, controller.signal)
             .then((head) => {
                 if (head.legacyTooLarge) {
                     // ExEF v3 and too large
@@ -59,7 +61,7 @@ const TextPreview: React.FC<ContainerProps> = ({ file, onDownload }) => {
             });
 
         return () => controller.abort();
-    }, [auth, file.id, attempt]);
+    }, [auth, file.id, snippetSize, attempt]);
 
     // Render
     switch (state.status) {
@@ -109,7 +111,7 @@ const TextPreview: React.FC<ContainerProps> = ({ file, onDownload }) => {
             </pre>
             {!state.complete && (
                 <IonNote className="block p-2 text-center text-sm" data-testid="preview-truncated">
-                    Showing the first {bytesToHumanReadable(PREVIEW_LIMITS.textSnippet, settings.fileSizeUnits)} of{" "}
+                    Showing the first {bytesToHumanReadable(snippetSize, settings.fileSizeUnits)} of{" "}
                     {bytesToHumanReadable(file.size, settings.fileSizeUnits)}. Download the file to see all of it.
                 </IonNote>
             )}

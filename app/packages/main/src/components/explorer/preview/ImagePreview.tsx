@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 
 import { DownloadCancelledError, downloadAndDecrypt } from "@lib/files/download";
 import { File } from "@lib/files/structures";
-import { PREVIEW_LIMITS } from "@lib/preview/load";
 import { bytesToHumanReadable } from "@lib/util";
 import { getMIMEType } from "@lib/util/mime";
 
@@ -33,7 +32,9 @@ const ImagePreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
     const settings = useSettings();
 
     // States
-    const autoLoad = file.size <= PREVIEW_LIMITS.imageAutoLoad;
+    const [autoLoad] = useState(
+        () => settings.previewImageAutoLoadLimit > 0 && file.size <= settings.previewImageAutoLoadLimit,
+    );
     const [state, setState] = useState<ImageState>(
         autoLoad ? { status: "loading", progress: null } : { status: "waiting" },
     );

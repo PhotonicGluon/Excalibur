@@ -25,6 +25,9 @@ import {
     CryptoChunkSizeExponent,
     DEFAULT_SETTINGS_VALUES,
     FileReadChunkSize,
+    PreviewImageAutoLoadLimit,
+    PreviewTextSnippetSize,
+    PreviewVideoFullLoadLimit,
     SettingsPreferenceValues,
 } from "@lib/preferences/settings";
 
@@ -44,6 +47,16 @@ const OperationsSettings: React.FC = () => {
         settings.cryptoChunkSizeExponent,
     );
 
+    const [previewImageAutoLoadLimit, setPreviewImageAutoLoadLimit] = useState<PreviewImageAutoLoadLimit>(
+        settings.previewImageAutoLoadLimit,
+    );
+    const [previewVideoFullLoadLimit, setPreviewVideoFullLoadLimit] = useState<PreviewVideoFullLoadLimit>(
+        settings.previewVideoFullLoadLimit,
+    );
+    const [previewTextSnippetSize, setPreviewTextSnippetSize] = useState<PreviewTextSnippetSize>(
+        settings.previewTextSnippetSize,
+    );
+
     // Functions
     /**
      * Handles any updates to the settings' values.
@@ -56,6 +69,9 @@ const OperationsSettings: React.FC = () => {
             concurrentUploadsLimit: newSettings.concurrentUploadsLimit,
             cryptoKeyStrength: newSettings.cryptoKeyStrength,
             cryptoChunkSizeExponent: newSettings.cryptoChunkSizeExponent,
+            previewImageAutoLoadLimit: newSettings.previewImageAutoLoadLimit,
+            previewVideoFullLoadLimit: newSettings.previewVideoFullLoadLimit,
+            previewTextSnippetSize: newSettings.previewTextSnippetSize,
         };
 
         console.log(`Got new settings' values: ${JSON.stringify(settingsToSave)}`);
@@ -199,6 +215,83 @@ const OperationsSettings: React.FC = () => {
                                 <IonSelectOption value="20">1 MiB</IonSelectOption>
                                 <IonSelectOption value="21">2 MiB</IonSelectOption>
                                 <IonSelectOption value="22">4 MiB</IonSelectOption>
+                            </IonSelect>
+                        }
+                    />
+                    {/* Previews */}
+                    <IonRow>
+                        <IonCol>
+                            <IonLabel>
+                                <h2 className="text-lg font-bold">Previews</h2>
+                                <p>Affects file previews' behaviour.</p>
+                            </IonLabel>
+                        </IonCol>
+                    </IonRow>
+                    <SettingsItem
+                        label={<IonLabel>Auto-Load Images Up To</IonLabel>}
+                        input={
+                            <IonSelect
+                                id="preview-image-auto-load-limit"
+                                interface="popover"
+                                fill="outline"
+                                placeholder="Select size"
+                                value={previewImageAutoLoadLimit.toString()}
+                                onIonChange={(e) => {
+                                    const newLimit = parseInt(e.detail.value) as PreviewImageAutoLoadLimit;
+                                    setPreviewImageAutoLoadLimit(newLimit);
+                                    updateSettings({ ...settings, previewImageAutoLoadLimit: newLimit });
+                                }}
+                            >
+                                <IonSelectOption value="0">Off (Always Ask)</IonSelectOption>
+                                <IonSelectOption value="5242880">5 MiB</IonSelectOption>
+                                <IonSelectOption value="10485760">10 MiB</IonSelectOption>
+                                <IonSelectOption value="20971520">20 MiB</IonSelectOption>
+                                <IonSelectOption value="52428800">50 MiB</IonSelectOption>
+                                <IonSelectOption value="104857600">100 MiB</IonSelectOption>
+                            </IonSelect>
+                        }
+                    />
+                    <SettingsItem
+                        label={<IonLabel>Fully Load Un-streamable Videos Up To</IonLabel>}
+                        input={
+                            <IonSelect
+                                id="preview-video-full-load-limit"
+                                interface="popover"
+                                fill="outline"
+                                placeholder="Select size"
+                                value={previewVideoFullLoadLimit.toString()}
+                                onIonChange={(e) => {
+                                    const newLimit = parseInt(e.detail.value) as PreviewVideoFullLoadLimit;
+                                    setPreviewVideoFullLoadLimit(newLimit);
+                                    updateSettings({ ...settings, previewVideoFullLoadLimit: newLimit });
+                                }}
+                            >
+                                <IonSelectOption value="0">Off (Always Ask)</IonSelectOption>
+                                <IonSelectOption value="20971520">20 MiB</IonSelectOption>
+                                <IonSelectOption value="52428800">50 MiB</IonSelectOption>
+                                <IonSelectOption value="104857600">100 MiB</IonSelectOption>
+                                <IonSelectOption value="262144000">250 MiB</IonSelectOption>
+                            </IonSelect>
+                        }
+                    />
+                    <SettingsItem
+                        label={<IonLabel>Text Preview Length</IonLabel>}
+                        input={
+                            <IonSelect
+                                id="preview-text-snippet-size"
+                                interface="popover"
+                                fill="outline"
+                                placeholder="Select size"
+                                value={previewTextSnippetSize.toString()}
+                                onIonChange={(e) => {
+                                    const newSize = parseInt(e.detail.value) as PreviewTextSnippetSize;
+                                    setPreviewTextSnippetSize(newSize);
+                                    updateSettings({ ...settings, previewTextSnippetSize: newSize });
+                                }}
+                            >
+                                <IonSelectOption value="16384">16 KiB</IonSelectOption>
+                                <IonSelectOption value="65536">64 KiB</IonSelectOption>
+                                <IonSelectOption value="262144">256 KiB</IonSelectOption>
                             </IonSelect>
                         }
                     />

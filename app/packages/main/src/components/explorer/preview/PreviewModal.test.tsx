@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { IonApp } from "@ionic/react";
 
 import { File } from "@lib/files/structures";
+import { DEFAULT_SETTINGS_VALUES, SettingsPreferenceValues } from "@lib/preferences/settings";
 import { StreamingUnsupported } from "@lib/preview/stream/range-reader";
 
 import { AuthProvider, authContext } from "@components/auth/context";
@@ -64,6 +65,7 @@ function makeFile(name: string, size: number = 1234): File {
 interface RenderOptions {
     onClose?: () => void;
     onRename?: () => Promise<void>;
+    settings?: Partial<SettingsPreferenceValues>;
 }
 
 function renderModal(file: File, options: RenderOptions = {}) {
@@ -72,18 +74,14 @@ function renderModal(file: File, options: RenderOptions = {}) {
             <authContext.Provider value={{ authInfo: null, vaultInfo: null } as unknown as AuthProvider}>
                 <settingsContext.Provider
                     value={{
+                        ...DEFAULT_SETTINGS_VALUES,
                         theme: "dark",
-                        iconStyle: "default",
                         rowAlternatingColours: "normal",
-                        fileSizeUnits: "si",
-                        fileReadChunkSize: 262144,
-                        concurrentUploadsLimit: 8,
-                        cryptoKeyStrength: 128,
-                        cryptoChunkSizeExponent: 16,
-                        change: () => {},
-                        save: () => Promise.resolve(),
                         checkUpdate: false,
                         checkUpdateInterval: 0,
+                        ...options.settings,
+                        change: () => {},
+                        save: () => Promise.resolve(),
                     }}
                 >
                     <jobsContext.Provider
@@ -170,6 +168,25 @@ describe("<PreviewModal />", () => {
             await expect.element(page.getByTestId("preview-truncated")).toMatchTextContent("of 5.00 MB");
         });
 
+        it("shows as much text as the settings ask for", async () => {
+            downloadAndDecryptHead.mockResolvedValue({
+                data: encode("a".repeat(16384)),
+                complete: false,
+                legacyTooLarge: false,
+            });
+            await renderModal(makeFile("notes.txt", 5_000_000), { settings: { previewTextSnippetSize: 16384 } });
+
+            await expect
+                .element(page.getByTestId("preview-truncated"))
+                .toMatchTextContent("Showing the first 16.38 kB");
+            expect(downloadAndDecryptHead).toHaveBeenCalledWith(
+                expect.anything(),
+                "file-uuid",
+                16384,
+                expect.any(AbortSignal),
+            );
+        });
+
         it("treats binary content as unavailable", async () => {
             downloadAndDecryptHead.mockResolvedValue({
                 data: new Uint8Array([1, 0, 2]),
@@ -229,6 +246,29 @@ describe("<PreviewModal />", () => {
 
             await loadButton.click();
             await expect.element(page.getByTestId("preview-image")).toBeVisible();
+        });
+
+        it.each([
+            ["a lower limit", 5_000_000, 6_000_000],
+            ["auto-loading turned off", 0, PNG_BYTES.length],
+        ])("asks before loading images over the limit in the settings (%s)", async (_, limit, size) => {
+            downloadAndDecrypt.mockResolvedValue(new Blob([PNG_BYTES]));
+            await renderModal(makeFile("pic.png", size), {
+                settings: { previewImageAutoLoadLimit: limit as SettingsPreferenceValues["previewImageAutoLoadLimit"] },
+            });
+
+            await expect.element(page.getByRole("button", { name: /^Load preview/ })).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+        });
+
+        it("loads larger images automatically if the settings allow it", async () => {
+            downloadAndDecrypt.mockResolvedValue(new Blob([PNG_BYTES]));
+            await renderModal(makeFile("huge.png", 50_000_000), {
+                settings: { previewImageAutoLoadLimit: 104_857_600 },
+            });
+
+            await expect.element(page.getByTestId("preview-image")).toBeVisible();
+            expect(downloadAndDecrypt).toHaveBeenCalledOnce();
         });
 
         it("says when an image cannot be displayed", async () => {
@@ -302,6 +342,27 @@ describe("<PreviewModal />", () => {
             await page.getByRole("banner").getByRole("button", { name: "Download", exact: true }).click();
             await expect.poll(() => saveBlob).toHaveBeenCalledWith(blob, "clip.webm");
             expect(downloadAndDecrypt).toHaveBeenCalledOnce();
+        });
+
+        it("loads unstreamable videos in full automatically under the limit in the settings", async () => {
+            openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
+            downloadAndDecrypt.mockResolvedValue(new Blob(["not really a video"]));
+            await renderModal(makeFile("clip.webm", 10_000_000), {
+                settings: { previewVideoFullLoadLimit: 20_971_520 },
+            });
+
+            await expect.poll(() => downloadAndDecrypt).toHaveBeenCalledOnce();
+            expect(page.getByRole("button", { name: /^Load video/ }).query()).toBeNull();
+        });
+
+        it("still asks for unstreamable videos over the limit in the settings", async () => {
+            openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
+            await renderModal(makeFile("clip.webm", 30_000_000), {
+                settings: { previewVideoFullLoadLimit: 20_971_520 },
+            });
+
+            await expect.element(page.getByRole("button", { name: "Load video (30.00 MB)" })).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
         });
 
         it("shows errors when opening the stream fails, and retries", async () => {

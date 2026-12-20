@@ -4,7 +4,6 @@ import { IonSpinner } from "@ionic/react";
 
 import { DownloadCancelledError, downloadAndDecrypt } from "@lib/files/download";
 import { File } from "@lib/files/structures";
-import { PREVIEW_LIMITS } from "@lib/preview/load";
 import {
     EncryptedRangeReader,
     StreamingUnsupported,
@@ -86,11 +85,17 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
     const settings = useSettings();
 
     // States
+    const [fullLoadLimit] = useState(settings.previewVideoFullLoadLimit);
+
     const [mime] = useState(() => getVideoMIMEType(file.name));
+
     const [state, setState] = useState<VideoState>(mime ? { status: "opening" } : { status: "unsupported-format" });
     const [mode, setMode] = useState<"stream" | "full">("stream");
+
     const [attempt, setAttempt] = useState(0);
     const [playerReady, setPlayerReady] = useState(false);
+
+    // References
     const iframeRef = useRef<HTMLIFrameElement>(null);
 
     // Effects
@@ -120,7 +125,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
 
                 if (e instanceof StreamingUnsupported) {
                     console.debug(`Cannot stream '${file.name}': ${e.reason} (${e.message})`);
-                    if (file.size <= PREVIEW_LIMITS.videoFullLoad) {
+                    if (fullLoadLimit > 0 && file.size <= fullLoadLimit) {
                         setState({ status: "loading", progress: null });
                         setMode("full");
                     } else {
@@ -138,7 +143,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
             controller.abort();
             handle?.close();
         };
-    }, [auth, file.id, file.name, file.size, mime, mode, attempt]);
+    }, [auth, file.id, file.name, file.size, fullLoadLimit, mime, mode, attempt]);
 
     useEffect(() => {
         // Loading the whole file
