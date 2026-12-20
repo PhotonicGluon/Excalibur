@@ -78,8 +78,8 @@ test.describe("First file listing", () => {
         await page.goto("/login");
         await hang(page, "**/api/files/all"); // The first listing needs this to build the vault index
 
-        await page.locator("[label='Username'] input").fill(account.username);
-        await page.locator("[label='Password'] input").fill(account.password);
+        await page.getByLabel("Username", { exact: true }).fill(account.username);
+        await page.getByLabel("Password", { exact: true }).fill(account.password);
         await page.locator("#login-button").click();
         await expectURLToInclude(page, "/files");
 
