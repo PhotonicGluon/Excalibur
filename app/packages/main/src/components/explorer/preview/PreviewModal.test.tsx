@@ -243,7 +243,7 @@ describe("<PreviewModal />", () => {
             const reader = { size: 1234 };
             const close = vi.fn();
             openReader.mockResolvedValue(reader);
-            startStream.mockResolvedValue({ playerURL: "about:blank#player", close });
+            startStream.mockResolvedValue({ kind: "player", url: "about:blank#player", close });
 
             const screen = await renderModal(makeFile("clip.webm", 1234));
             await expect.element(page.getByTestId("preview-video-player")).toHaveAttribute("src", "about:blank#player");
@@ -253,6 +253,26 @@ describe("<PreviewModal />", () => {
 
             await screen.unmount();
             expect(close).toHaveBeenCalled();
+        });
+
+        it("plays media-URL streams in a video element", async () => {
+            const video = await (await fetch("/e2e/assets/sample-video.webm")).blob();
+            const url = URL.createObjectURL(video);
+            const close = vi.fn();
+            openReader.mockResolvedValue({ size: video.size });
+            startStream.mockResolvedValue({ kind: "media", url, close });
+
+            try {
+                const screen = await renderModal(makeFile("clip.webm", video.size));
+                await expect.element(page.getByTestId("preview-video")).toHaveAttribute("src", url);
+                expect(page.getByTestId("preview-video-player").query()).toBeNull();
+                await expect.poll(() => document.querySelector("ion-modal ion-spinner")).toBeNull();
+
+                await screen.unmount();
+                expect(close).toHaveBeenCalled();
+            } finally {
+                URL.revokeObjectURL(url);
+            }
         });
 
         it.each([
@@ -287,7 +307,7 @@ describe("<PreviewModal />", () => {
         it("shows errors when opening the stream fails, and retries", async () => {
             openReader.mockRejectedValueOnce(new Error("Failed to get file: Unknown error"));
             openReader.mockResolvedValueOnce({ size: 10 });
-            startStream.mockResolvedValue({ playerURL: "about:blank#retry", close: vi.fn() });
+            startStream.mockResolvedValue({ kind: "player", url: "about:blank#retry", close: vi.fn() });
             await renderModal(makeFile("clip.webm", 10));
 
             await expect

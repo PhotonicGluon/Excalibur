@@ -30,7 +30,7 @@ const STREAMING_UNAVAILABLE_MESSAGES: Record<StreamingUnsupportedReason, string>
 type VideoState =
     | { status: "unsupported-format" } // The device cannot play this format
     | { status: "opening" }
-    | { status: "streaming"; playerURL: string }
+    | { status: "streaming"; kind: StreamHandle["kind"]; url: string }
     | { status: "fallback"; reason: StreamingUnsupportedReason } // Waiting for the user to load the whole file
     | { status: "loading"; progress: number | null }
     | { status: "full"; url: string } // Playing the whole, loaded file
@@ -56,6 +56,30 @@ function getVideoMIMEType(filename: string): string | null {
     return canPlay ? rawMIME : null;
 }
 
+const PlayerSpinner: React.FC = () => (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <IonSpinner name="crescent" color="light" />
+    </div>
+);
+
+const VideoElement: React.FC<{ src: string; onReady?: () => void; onError: () => void }> = ({
+    src,
+    onReady,
+    onError,
+}) => (
+    <video
+        data-testid="preview-video"
+        className="h-full w-full bg-black object-contain"
+        src={src}
+        controls
+        playsInline
+        preload="metadata"
+        controlsList="nodownload"
+        onLoadedMetadata={onReady}
+        onError={onError}
+    />
+);
+
 const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) => {
     // Contexts
     const auth = useAuth();
@@ -79,7 +103,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
         const controller = new AbortController();
         let handle: StreamHandle | null = null;
 
-        // Start an asyncronous function that begins the stream
+        // Start an asynchronous function that begins the stream
         /* async */ (async () => {
             try {
                 const reader = await EncryptedRangeReader.open(auth, file.id, file.size, controller.signal);
@@ -88,7 +112,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
                     handle.close();
                     return;
                 }
-                setState({ status: "streaming", playerURL: handle.playerURL });
+                setState({ status: "streaming", kind: handle.kind, url: handle.url });
             } catch (e) {
                 if (controller.signal.aborted || e instanceof DownloadCancelledError) {
                     return;
@@ -211,17 +235,21 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
         case "unplayable":
             return <PreviewUnavailable reason="Couldn't play video." onDownload={onDownload} />;
         case "full":
-            return (
-                <video
-                    data-testid="preview-video"
-                    className="h-full w-full bg-black object-contain"
+            return <VideoElement src={state.url} onError={() => setState({ status: "unplayable" })} />;
+    }
+
+    if (state.kind === "media") {
+        // Streamed straight to the <video> element (Electron's custom stream protocol)
+        return (
+            <div className="relative h-full w-full bg-black">
+                <VideoElement
                     src={state.url}
-                    controls
-                    playsInline
-                    controlsList="nodownload"
+                    onReady={() => setPlayerReady(true)}
                     onError={() => setState({ status: "unplayable" })}
                 />
-            );
+                {!playerReady && <PlayerSpinner />}
+            </div>
+        );
     }
 
     return (
@@ -231,15 +259,11 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
                 data-testid="preview-video-player"
                 title={`Video player for ${file.name}`}
                 className="h-full w-full border-0"
-                src={state.playerURL}
+                src={state.url}
                 allow="fullscreen; autoplay; picture-in-picture"
                 allowFullScreen
             />
-            {!playerReady && (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <IonSpinner name="crescent" color="light" />
-                </div>
-            )}
+            {!playerReady && <PlayerSpinner />}
         </div>
     );
 };

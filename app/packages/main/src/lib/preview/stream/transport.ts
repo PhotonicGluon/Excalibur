@@ -1,3 +1,4 @@
+import { getStreamBridge, startElectronStream } from "./electron-transport";
 import { EncryptedRangeReader, StreamingUnsupported } from "./range-reader";
 import { closeSession, handleRangeRequest, hasSession, openSession } from "./sessions";
 
@@ -13,14 +14,20 @@ const SW_SCOPE = "/__stream/";
 const REGISTER_TIMEOUT = 5;
 
 /** How streams reach the player on this platform, or `null` if they cannot */
-export type StreamTransport = "service-worker" | null;
+export type StreamTransport = "electron" | "service-worker" | null;
 
 /**
  * A stream being served to a player.
  */
 export interface StreamHandle {
-    /** URL of the player page, to show in an iframe */
-    playerURL: string;
+    /**
+     * What `url` points to. Either:
+     * - a player page to show in an iframe (`player`); or
+     * - the media itself to play in a `<video>` element (`media`)
+     */
+    kind: "player" | "media";
+    /** Where to play the stream from */
+    url: string;
     /** Stops serving the stream */
     close: () => void;
 }
@@ -31,6 +38,11 @@ export interface StreamHandle {
  * @returns the transport, or `null` if streaming is not possible
  */
 export function detectTransport(): StreamTransport {
+    if (getStreamBridge()) {
+        // Use the custom stream protocol
+        return "electron";
+    }
+
     if (
         typeof navigator !== "undefined" &&
         "serviceWorker" in navigator &&
@@ -155,11 +167,24 @@ async function onWorkerMessage(event: MessageEvent) {
  * @throws {StreamingUnsupported} if streaming is not possible on this platform
  */
 export async function startStream(reader: EncryptedRangeReader, mime: string): Promise<StreamHandle> {
-    if (detectTransport() === null) {
+    const transport = detectTransport();
+    if (transport === null) {
         throw new StreamingUnsupported("no-transport");
     }
 
     const token = openSession(reader, mime);
+    if (transport === "electron") {
+        const { url, close } = startElectronStream(getStreamBridge()!, token);
+        return {
+            kind: "media",
+            url,
+            close: () => {
+                closeSession(token);
+                close();
+            },
+        };
+    }
+
     let worker: ServiceWorker;
     try {
         worker = await getWorker();
@@ -171,7 +196,8 @@ export async function startStream(reader: EncryptedRangeReader, mime: string): P
     }
 
     return {
-        playerURL: `${SW_SCOPE}player?token=${token}`,
+        kind: "player",
+        url: `${SW_SCOPE}player?token=${token}`,
         close: () => {
             closeSession(token);
             worker.postMessage({ type: "unregister", token });
