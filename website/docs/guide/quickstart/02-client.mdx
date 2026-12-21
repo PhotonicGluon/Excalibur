@@ -41,26 +41,59 @@ This quickstart assumes that a [server](01-server.mdx) is already set up.
 
     Double-click the Excalibur application to launch it.
 
-    :::note["Excalibur Not Opened"]
+    It is, however, very likely that you would see one of two alerts.
 
-    Due to Apple's security policy, you might see a notification that "Apple could not verify "Excalibur" is free of malware".
-    
-    <div className="w-full">
-    <div className="mx-auto max-w-64">
-    <Image img={require("./img/macos/not-opened.png")} alt="Excalibur Not Opened Alert" />
-    </div>
-    </div>
+    <details>
+        <summary>Apple could not verify "Excalibur" is free of malware</summary>
 
-    You will need to manually allow the app to open. On recent macOS versions, this can be done by following these steps:
+        Up till macOS 26, this is the most likely alert that will pop up when you try to first open Excalibur.
 
-    1. Open System Preferences > Privacy & Security.
-    2. Scroll down until you see a message like "Excalibur was blocked to protect your Mac." <Image img={require("./img/macos/blocked-to-protect.png")} alt="Blocked to Protect" />
-    3. Click "Open Anyway". You might need to enter an administrator's password.
-    4. Excalibur should open.
+        <div className="w-full">
+            <div className="mx-auto max-w-64">
+                <Image img={require("./img/macos/not-opened.png")} alt="Excalibur Not Opened Alert" />
+            </div>
+        </div>
 
-    Subsequent launches should not need to repeat this process.
+        You will need to manually allow the app to open. On recent macOS versions, this can be done by following these steps:
 
-    :::
+        1. Open System Preferences > Privacy & Security.
+        2. Scroll down until you see a message like "Excalibur was blocked to protect your Mac." <Image img={require("./img/macos/blocked-to-protect.png")} alt="Blocked to Protect" />
+        3. Click "Open Anyway". You might need to enter an administrator's password.
+        4. Excalibur should open.
+
+        Subsequent launches should not need to repeat this process.
+    </details>
+
+    <details>
+        <summary>"Excalibur" is damaged and can't be opened</summary>
+
+        Since macOS 26, this is the most likely alert that will pop up when you try to first open Excalibur.
+
+        <div className="w-full">
+            <div className="mx-auto max-w-64">
+                <Image img={require("./img/macos/damaged-and-cant-open.png")} alt="Excalibur Damaged Alert" />
+            </div>
+        </div>
+
+        Before proceeding, *check that the app is, indeed, un-damaged*. Re-download the app and try again.
+
+        If it still appears, it is likely that macOS Gatekeeper is not able to verify the integrity of the file, and thus produces this error. In particular, Apple attaches a download "quarantine" attribute `com.apple.quarantine` to the downloaded `.dmg`/`.app`, and thus prohibits it from being opened.
+
+        You will need to manually remove the `com.apple.quarantine` tag from the app. **This requires an administrator's account** (i.e., one with `sudo` capabilities). On recent macOS versions, this can be done by following these steps:
+        
+        1. Open the folder where `Excalibur.app` is currently at.
+        2. Open Terminal, which can be found under Applications > Utilities, or Spotlight search the keyword "Terminal".
+        3. Type the following command into the terminal and press Enter:
+        ```bash
+        sudo xattr -d com.apple.quarantine /path/to/Excalibur.app
+        ```
+        Replace `/path/to/Excalibur.app` with the actual path to the Excalibur app.
+        - You can quickly get the path to `Excalibur.app` by dragging-and-dropping the app onto the terminal.
+        - You might need to enter an administrator's password.
+        4. Double-click on the Excalibur app. It should open.
+
+        Subsequent launches should not need to repeat this process.
+    </details>
 
     </TabItem>
 
