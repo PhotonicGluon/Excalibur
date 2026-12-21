@@ -1,3 +1,4 @@
+import os
 from io import SEEK_END, BytesIO
 from typing import IO
 
@@ -37,16 +38,30 @@ def get_content_mac_input(exef_data: bytes | IO[bytes]) -> bytes:
     header = HeaderV4.from_serialized(exef_data.read(ExEFv4.header_size))
     chunk_count = header.chunk_count
 
-    in_content = bytearray()
-    for i in range(chunk_count):
-        if i == chunk_count - 1:
-            # Last chunk has the tag right at the end of the data
-            exef_data.seek(-16, SEEK_END)
-            in_content.extend(exef_data.read(16))
-        else:
-            # Other chunks have the tag at the end of the chunk
-            offset = ExEFv4.header_size + i * (header.chunk_size + 16) + header.chunk_size
-            exef_data.seek(offset)
-            in_content.extend(exef_data.read(16))
+    # Generate offsets of the tags
+    stride = header.chunk_size + ExEFv4.tag_size
+    first_tag_offset = ExEFv4.header_size + header.chunk_size
+    offsets = range(first_tag_offset, first_tag_offset + (chunk_count - 1) * stride, stride)
 
-    return bytes(in_content)
+    # If a file descriptor is available, use positional reads for efficiency
+    try:
+        file_descriptor = exef_data.fileno()
+    except (AttributeError, OSError):
+        file_descriptor = None
+
+    if file_descriptor is not None:
+        last_offset = os.fstat(file_descriptor).st_size - ExEFv4.tag_size
+
+        tags = [os.pread(file_descriptor, ExEFv4.tag_size, offset) for offset in offsets]
+        tags.append(os.pread(file_descriptor, ExEFv4.tag_size, last_offset))
+    else:
+        # Fallback to sequential reads
+        tags = []
+        for offset in offsets:
+            exef_data.seek(offset)
+            tags.append(exef_data.read(ExEFv4.tag_size))
+
+        exef_data.seek(-ExEFv4.tag_size, SEEK_END)  # Last tag is at end of file
+        tags.append(exef_data.read(ExEFv4.tag_size))
+
+    return b"".join(tags)

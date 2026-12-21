@@ -1,4 +1,5 @@
-import { gcm } from "@noble/ciphers/webcrypto.js";
+import { gcm as gcmSoftware } from "@noble/ciphers/aes.js";
+import { gcm as gcmWebCrypto } from "@noble/ciphers/webcrypto.js";
 import randomBytes from "randombytes";
 
 import HKDF from "@lib/crypto/hkdf";
@@ -17,6 +18,24 @@ import {
 import PADME from "./padme";
 
 export const EXEF_VERSION = 4;
+
+/**
+ * Creates an AES-GCM cipher for the given key.
+ *
+ * @param key the key
+ * @param nonce the nonce
+ * @param aad additional authenticated data
+ * @note WebCrypto is used where possible. Unfortunately, Chromium doesn't support 192-bit AES keys
+ *      in WebCrypto, so we need to fallback to the pure-JS implementation of AES-GCM, which is
+ *      slower
+ * @returns the cipher
+ */
+function gcm(key: Uint8Array, nonce: Uint8Array, aad?: Uint8Array) {
+    // Chromium doesn't support 192-bit keys
+    // (see https://chromium.googlesource.com/playground/chromium-org-site/+/master/blink/webcrypto.md#aes-support)
+    // TODO: Deprecate 192-bit keys
+    return key.length === 24 ? gcmSoftware(key, nonce, aad) : gcmWebCrypto(key, nonce, aad);
+}
 
 // Framing constants
 export const HEADER_SIZE = 56;
