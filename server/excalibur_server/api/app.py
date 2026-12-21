@@ -1,11 +1,12 @@
 import logging
 
+import typer
 from fastapi import APIRouter, FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError
 
 from excalibur_server.api.middlewares import add_middleware
-from excalibur_server.env import has_cors_validation, has_encryption, has_pop_checking, is_debug
+from excalibur_server.env import has_cors_validation, has_encryption, has_log_to_console, has_pop_checking, is_debug
 from excalibur_server.meta import SUMMARY, TITLE, VERSION
 
 from .logging import logger
@@ -77,3 +78,8 @@ master_router.include_router(well_known_router, prefix="/well-known")
 
 # Finally, include the master router
 app.include_router(master_router)
+
+# Still need to inform that server is ready, even though logging is disabled
+if not has_log_to_console():
+    typer.secho("")
+    typer.secho("Server ready.", fg="blue")
