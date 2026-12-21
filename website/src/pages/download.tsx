@@ -61,14 +61,15 @@ const DownloadAsset: React.FC = () => {
 
         // Get asset download ID
         const assetID = params.get("id");
-        if (!ASSET_ID_TO_FILE[assetID]) {
+        if (!assetID || !ASSET_ID_TO_FILE[assetID]) {
             window.location.href = "/";
+            return;
         }
 
         // Generate download URL components
         const organizationName = siteConfig.organizationName;
         const projectName = siteConfig.projectName;
-        const version = requestedVersion || (siteConfig.customFields.latestVersion as string);
+        const version = requestedVersion || (siteConfig.customFields!.latestVersion as string);
 
         let downloadURLBase = `https://github.com/${organizationName}/${projectName}/releases/download/v${version}/`;
         let downloadFile = ASSET_ID_TO_FILE[assetID].replace("[VERSION]", version);
