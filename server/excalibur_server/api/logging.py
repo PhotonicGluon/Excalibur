@@ -1,7 +1,7 @@
 import logging
 import time
 
-from excalibur_server.env import has_log_to_console, has_log_to_file
+from excalibur_server.env import has_log_to_file
 from excalibur_server.src.config import CONFIG
 
 
@@ -58,15 +58,6 @@ class WebSocketLogFilter(logging.Filter):
 # Add endpoint filter to access logger
 uvicorn_access_logger = logging.getLogger("uvicorn.access")
 uvicorn_access_logger.addFilter(EndpointFilter(excluded_endpoints=CONFIG.logging.no_log_endpoints))
-
-# Configure logging to console
-if not has_log_to_console():
-    handlers = uvicorn_access_logger.handlers
-    for handler in handlers:
-        if not isinstance(handler, logging.StreamHandler):
-            continue
-
-        uvicorn_access_logger.removeHandler(handler)
 
 # Configure main logger
 uvicorn_main_logger = logging.getLogger("uvicorn.error")

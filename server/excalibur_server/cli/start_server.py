@@ -118,6 +118,11 @@ def start_server(
     formatters["default"]["fmt"] = CONFIG.logging.format.default
     formatters["access"]["fmt"] = CONFIG.logging.format.access
 
+    # Configure logging to console
+    if not log_to_console:
+        log_config["handlers"]["default"] = {"class": "logging.NullHandler"}
+        log_config["handlers"]["access"] = {"class": "logging.NullHandler"}
+
     # Start server
     uvicorn.run(
         "excalibur_server.api.app:app",
