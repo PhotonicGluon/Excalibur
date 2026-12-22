@@ -7,6 +7,7 @@ import { SortType } from "@lib/files/sorting";
 import { Directory } from "@lib/files/structures";
 import { useMount } from "@lib/hooks";
 import Preferences from "@lib/preferences";
+import { pluralise } from "@lib/util";
 
 import { useSelection } from "@components/explorer/selection/context";
 
@@ -95,8 +96,7 @@ const DirectoryList: React.FC<ContainerProps> = (props: ContainerProps) => {
                             className="flex items-center justify-end gap-1 pr-2"
                         >
                             <IonLabel color="medium" className="text-sm">
-                                {props.directory.items.length} Item
-                                {props.directory.items.length !== 1 ? "s" : ""}
+                                {pluralise(props.directory.items.length, "Item")}
                             </IonLabel>
                             <IonIcon
                                 color="medium"
