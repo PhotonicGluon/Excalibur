@@ -4,6 +4,7 @@ import React from "react";
 import {
     IonButton,
     IonButtons,
+    IonCheckbox,
     IonCol,
     IonContent,
     IonGrid,
@@ -19,7 +20,14 @@ import {
     useIonPopover,
     useIonRouter,
 } from "@ionic/react";
-import { ellipsisVertical, moveOutline, pencilOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
+import {
+    checkboxOutline,
+    ellipsisVertical,
+    moveOutline,
+    pencilOutline,
+    shieldCheckmarkOutline,
+    trashOutline,
+} from "ionicons/icons";
 
 import { randID } from "@lib/auth/util";
 import {
@@ -64,12 +72,25 @@ export interface ContainerProps extends FileLikePartial {
     ellipsisMenuEnabled?: boolean;
     /** Optional override for the click handler */
     onClickItemOverride?: (fullpath: string) => void;
+    /** Whether items are being selected, so that clicking this one selects it */
+    isSelecting?: boolean;
+    /** Whether this specific item is selected */
+    selected?: boolean;
+    /** Callback for when the item is clicked while items are being selected */
+    onToggle?: () => void;
+    /**
+     * Callback for starting a selection with this item.
+     *
+     * If not given, the option is not offered.
+     */
+    onSelect?: () => void;
 }
 
 const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     const isLoading = props.type === undefined;
     const isFile = props.type === "file";
-    const ellipsisMenuEnabled = props.ellipsisMenuEnabled ?? props.type !== "parent";
+    const selectable = !!props.isSelecting && !isLoading && props.type !== "parent";
+    const ellipsisMenuEnabled = !props.isSelecting && (props.ellipsisMenuEnabled ?? props.type !== "parent");
     const mimetype = props.name ? getMIMEType(props.name) : null;
 
     // Contexts
@@ -84,6 +105,11 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
      * Handles the user clicking on an item.
      */
     async function onClickItem() {
+        if (selectable) {
+            props.onToggle?.();
+            return;
+        }
+
         if (props.onClickItemOverride) {
             props.onClickItemOverride(props.fullpath!);
             return;
@@ -213,6 +239,14 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     }
 
     /**
+     * Handles the user clicking the select button on an item.
+     */
+    function onClickSelect() {
+        props.onSelect!();
+        dismissPopover();
+    }
+
+    /**
      * Handles the user clicking the verify integrity button on an item.
      */
     async function onClickVerify() {
@@ -278,6 +312,14 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     const Popover = () => (
         <IonContent>
             <IonList lines="none" className="h-full [&_ion-label]:flex [&_ion-label]:items-center">
+                {props.onSelect && (
+                    <IonItem button={true} onClick={() => onClickSelect()}>
+                        <IonLabel>
+                            <IonIcon icon={checkboxOutline} size="large" />
+                            <IonText className="pl-2">Select</IonText>
+                        </IonLabel>
+                    </IonItem>
+                )}
                 <IonItem button={true} onClick={() => onClickRename()}>
                     <IonLabel>
                         <IonIcon icon={pencilOutline} size="large" />
@@ -309,6 +351,11 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     );
     const [showPopover, dismissPopover] = useIonPopover(Popover);
 
+    const selectedAttr = selectable ? !!props.selected : undefined;
+    const checkbox = selectable && (
+        <IonCheckbox className="pointer-events-none mr-3 shrink-0" aria-label={props.name} checked={props.selected} />
+    );
+
     const ListElement = (
         <IonItem
             id={props.id}
@@ -316,7 +363,7 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             button={!props.disabled && !isLoading}
         >
             {/* Main item content */}
-            <div className="flex h-16 w-full items-center" data-name={props.name}>
+            <div className="flex h-16 w-full items-center" data-name={props.name} data-selected={selectedAttr}>
                 <IonGrid
                     className="w-full"
                     onClick={!props.disabled && !isLoading ? onClickItem : undefined}
@@ -328,6 +375,7 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
                 >
                     <IonRow className="ion-align-items-center">
                         <IonCol className="flex items-center">
+                            {checkbox}
                             <IonThumbnail className="size-6 *:size-full">
                                 {!isLoading && <IonIcon icon={icon} color={props.disabled ? "light" : undefined} />}
                                 {isLoading && <IonSkeletonText animated={true} />}
@@ -366,7 +414,8 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     );
     const GridElement = (
         <IonItem id={props.id} className={"rounded-2xl " + rowColourClass} button={!props.disabled && !isLoading}>
-            <div className="flex h-20 w-full items-center" data-name={props.name}>
+            <div className="flex h-20 w-full items-center" data-name={props.name} data-selected={selectedAttr}>
+                {checkbox}
                 {/* Main item content */}
                 <IonGrid
                     onClick={!props.disabled && !isLoading ? onClickItem : undefined}

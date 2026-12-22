@@ -8,6 +8,8 @@ import { Directory } from "@lib/files/structures";
 import { useMount } from "@lib/hooks";
 import Preferences from "@lib/preferences";
 
+import { useSelection } from "@components/explorer/selection/context";
+
 import DirectoryListRaw, { ViewLayout } from "./DirectoryListRaw";
 import { useExplorerContext } from "./context";
 
@@ -39,6 +41,7 @@ const DirectoryList: React.FC<ContainerProps> = (props: ContainerProps) => {
 
     // Contexts
     const explorerContext = useExplorerContext();
+    const selection = useSelection();
 
     // Effects
     useMount(() => {
@@ -114,6 +117,12 @@ const DirectoryList: React.FC<ContainerProps> = (props: ContainerProps) => {
                 onRetry={props.onRetry}
                 sortValues={{ sortType: sortType, sortAsc: sortAsc }}
                 viewLayout={props.viewLayout}
+                directoryItemPropsOverride={(item) => ({
+                    isSelecting: selection.enabled,
+                    selected: selection.ids.has(item.id),
+                    onToggle: () => selection.toggle(item.id),
+                    onSelect: () => selection.enter(item.id),
+                })}
             />
         </div>
     );

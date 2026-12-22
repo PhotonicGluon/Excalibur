@@ -38,7 +38,17 @@ export interface Selection {
     setListing: (directory: Directory | null) => void;
 }
 
-export const selectionContext = createContext<Selection>(null!);
+export const selectionContext = createContext<Selection>({
+    enabled: false,
+    ids: new Set(),
+    items: [],
+    toggle: () => {},
+    selectAll: () => {},
+    clear: () => {},
+    enter: () => {},
+    exit: () => {},
+    setListing: () => {},
+});
 
 /**
  * Hook to get the current selection.

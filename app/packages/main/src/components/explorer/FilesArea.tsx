@@ -8,6 +8,7 @@ import { useDirectory, useUploadFile } from "@lib/hooks";
 
 import DirectoryList, { ViewLayout } from "@components/explorer/DirectoryList";
 import { useExplorerContext } from "@components/explorer/context";
+import { useSelection } from "@components/explorer/selection/context";
 
 export type UploadFile = PickedFile & { directory?: string };
 
@@ -27,6 +28,7 @@ const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => 
 
     // Contexts
     const explorerContext = useExplorerContext();
+    const { setListing } = useSelection();
 
     // Hooks
     const { directoryContents, refreshContents, listenerConnected, error } = useDirectory();
@@ -36,6 +38,10 @@ const FilesArea: React.FC<ContainerProps> = ({ refreshTrigger, viewLayout }) => 
     useEffect(() => {
         refreshContents(explorerContext.path);
     }, [refreshTrigger, explorerContext.path, refreshContents]);
+
+    useEffect(() => {
+        setListing(directoryContents);
+    }, [directoryContents, setListing]);
 
     useEffect(() => {
         const isFileDrag = (e: globalThis.DragEvent) => e.dataTransfer?.types.includes("Files");
