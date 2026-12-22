@@ -186,7 +186,9 @@ describe("<DirectoryItem />", () => {
             await expect
                 .element(page.getByCss("#directory-item [data-selected]"))
                 .toHaveAttribute("data-selected", "true");
-            await expect.element(page.getByCss("#directory-item ion-checkbox")).toHaveClass("checkbox-checked");
+            await expect
+                .element(page.getByCss("#directory-item ion-grid ion-checkbox"))
+                .toHaveClass("checkbox-checked");
         });
 
         it("cannot select the parent item", async () => {

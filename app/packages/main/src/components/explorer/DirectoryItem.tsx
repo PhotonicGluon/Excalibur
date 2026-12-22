@@ -353,7 +353,11 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
 
     const selectedAttr = selectable ? !!props.selected : undefined;
     const checkbox = selectable && (
-        <IonCheckbox className="pointer-events-none mr-3 shrink-0" aria-label={props.name} checked={props.selected} />
+        <IonCheckbox
+            className="pointer-events-none mr-3 w-auto! flex-none!"
+            aria-label={props.name}
+            checked={props.selected}
+        />
     );
 
     const ListElement = (
@@ -415,9 +419,10 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     const GridElement = (
         <IonItem id={props.id} className={"rounded-2xl " + rowColourClass} button={!props.disabled && !isLoading}>
             <div className="flex h-20 w-full items-center" data-name={props.name} data-selected={selectedAttr}>
-                {checkbox}
                 {/* Main item content */}
                 <IonGrid
+                    // While selecting, the whole card can be clicked
+                    className={selectable ? "w-full" : undefined}
                     onClick={!props.disabled && !isLoading ? onClickItem : undefined}
                     onContextMenu={(e) => {
                         if (props.disabled || isLoading || !ellipsisMenuEnabled) return;
@@ -426,6 +431,7 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
                     }}
                 >
                     <IonRow className="ion-align-items-center">
+                        {checkbox}
                         <IonCol className="flex w-72 flex-col space-y-1">
                             <div className="flex flex-row items-center space-x-2">
                                 {!isLoading && (
