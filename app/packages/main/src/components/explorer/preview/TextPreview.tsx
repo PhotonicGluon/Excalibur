@@ -35,7 +35,7 @@ const TextPreview: React.FC<ContainerProps> = ({ file, onDownload }) => {
     const [state, setState] = useState<TextState>({ status: "loading" });
     const [wrap, setWrap] = useState(true);
     const [attempt, setAttempt] = useState(0);
-    // Read once, so that changing the setting does not reload an open preview
+
     const [snippetSize] = useState(settings.previewTextSnippetSize);
 
     // Effects
@@ -100,15 +100,21 @@ const TextPreview: React.FC<ContainerProps> = ({ file, onDownload }) => {
                     }}
                 ></IonToggle>
             </div>
-            <pre
-                data-testid="preview-text"
-                className={
-                    "m-0 grow overflow-auto p-4 font-mono text-sm select-text " +
-                    (wrap ? "wrap-break-word whitespace-pre-wrap" : "whitespace-pre")
-                }
-            >
-                {state.text}
-            </pre>
+            {state.text.length !== 0 ? (
+                <pre
+                    data-testid="preview-text"
+                    className={
+                        "m-0 grow overflow-auto p-4 font-mono text-sm select-text " +
+                        (wrap ? "wrap-break-word whitespace-pre-wrap" : "whitespace-pre")
+                    }
+                >
+                    {state.text}
+                </pre>
+            ) : (
+                <IonNote className="block p-2 text-center text-sm" data-testid="preview-empty">
+                    This file is empty.
+                </IonNote>
+            )}
             {!state.complete && (
                 <IonNote className="block p-2 text-center text-sm" data-testid="preview-truncated">
                     Showing the first {bytesToHumanReadable(snippetSize, settings.fileSizeUnits)} of{" "}

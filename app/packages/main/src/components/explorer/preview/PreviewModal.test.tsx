@@ -187,6 +187,16 @@ describe("<PreviewModal />", () => {
             );
         });
 
+        it("shows a special message if the file is empty", async () => {
+            downloadAndDecryptHead.mockResolvedValue({
+                data: encode(""),
+                complete: true,
+                legacyTooLarge: false,
+            });
+            await renderModal(makeFile("empty.txt"));
+            await expect.element(page.getByTestId("preview-empty")).toBeInTheDocument();
+        });
+
         it("treats binary content as unavailable", async () => {
             downloadAndDecryptHead.mockResolvedValue({
                 data: new Uint8Array([1, 0, 2]),
