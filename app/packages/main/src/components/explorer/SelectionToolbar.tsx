@@ -1,6 +1,7 @@
 import { IonButton, IonButtons, IonFooter, IonIcon, IonLabel, IonToolbar } from "@ionic/react";
-import { close } from "ionicons/icons";
+import { close, trashOutline } from "ionicons/icons";
 
+import { useExplorerContext } from "@components/explorer/context";
 import { useSelection } from "@components/explorer/selection/context";
 
 interface ContainerProps {
@@ -10,6 +11,7 @@ interface ContainerProps {
 const SelectionToolbar: React.FC<ContainerProps> = (props) => {
     // Contexts
     const selection = useSelection();
+    const explorerContext = useExplorerContext();
 
     // Render
     if (!selection.enabled) {
@@ -22,6 +24,17 @@ const SelectionToolbar: React.FC<ContainerProps> = (props) => {
     return (
         <IonFooter id="selection-toolbar" className={props.isJobsDialogOpen ? "mb-16" : ""}>
             <IonToolbar>
+                <IonButtons slot="end">
+                    <IonButton
+                        id="selection-delete"
+                        aria-label="Delete selected"
+                        title="Delete"
+                        disabled={count === 0}
+                        onClick={() => explorerContext.onDeleteMany([...selection.ids])}
+                    >
+                        <IonIcon slot="icon-only" icon={trashOutline} />
+                    </IonButton>
+                </IonButtons>
                 <IonButtons slot="start">
                     <IonButton id="selection-cancel" aria-label="Cancel selection" onClick={() => selection.exit()}>
                         <IonIcon slot="icon-only" icon={close} />

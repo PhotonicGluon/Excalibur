@@ -6,6 +6,7 @@ import { IonApp } from "@ionic/react";
 import { Directory, File } from "@lib/files/structures";
 
 import SelectionToolbar from "./SelectionToolbar";
+import { ExplorerContext, explorerContext } from "./context";
 import { selectionContext, useProvideSelection } from "./selection/context";
 
 const makeFile = (id: string): File => ({
@@ -28,6 +29,8 @@ const makeListing = (ids: string[], fullpath: string = "folder"): Directory => (
     items: ids.map(makeFile),
 });
 
+const onDeleteMany = vi.fn().mockResolvedValue(undefined);
+
 const Harness: React.FC<{ path: string }> = ({ path }) => {
     const selection = useProvideSelection(path, () => {});
     return (
@@ -37,9 +40,11 @@ const Harness: React.FC<{ path: string }> = ({ path }) => {
             <button id="list-without-a" onClick={() => selection.setListing(makeListing(["b"]))} />
             <button id="list-elsewhere" onClick={() => selection.setListing(makeListing(["c"], "other"))} />
             <button id="toggle-a" onClick={() => selection.toggle("a")} />
-            <selectionContext.Provider value={selection}>
-                <SelectionToolbar isJobsDialogOpen={false} />
-            </selectionContext.Provider>
+            <explorerContext.Provider value={{ onDeleteMany } as unknown as ExplorerContext}>
+                <selectionContext.Provider value={selection}>
+                    <SelectionToolbar isJobsDialogOpen={false} />
+                </selectionContext.Provider>
+            </explorerContext.Provider>
         </IonApp>
     );
 };
@@ -88,5 +93,14 @@ describe("<SelectionToolbar />", () => {
         await expect.element(page.getByCss("#selection-toolbar")).not.toBeInTheDocument();
         await rerender(<Harness path="folder" />);
         await expect.element(page.getByCss("#selection-toolbar")).not.toBeInTheDocument();
+    });
+
+    it("only enables the actions when something is selected", async () => {
+        await renderSelecting();
+        await expect.element(page.getByCss("#selection-delete")).toHaveAttribute("aria-disabled", "true");
+        await click("toggle-a");
+        await expect.element(page.getByCss("#selection-delete")).not.toHaveAttribute("aria-disabled", "true");
+        await click("selection-delete");
+        expect(onDeleteMany).toHaveBeenCalledWith(["a"]);
     });
 });

@@ -44,6 +44,7 @@ import {
 import { MAX_SELECTION_COUNT, TOAST_DURATION } from "@lib/consts";
 import { validateName } from "@lib/files/names";
 import { useTokenManager, useUploadFile } from "@lib/hooks";
+import { pluralise } from "@lib/util";
 
 import { checkDirs, checkNames, deleteItems, mkdir, renameItems } from "@api/files";
 
@@ -374,6 +375,55 @@ const FileExplorer: React.FC = () => {
         presentSnackbar(`Deleted ${isDir ? "directory" : "file"}`, "success");
     }
 
+    /**
+     * Handles the user deleting several items at once, after asking for confirmation once.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    async function onDeleteMany(itemIDs: string[]) {
+        const ids = new Set(itemIDs);
+        const numFolders = selection.items.filter((item) => ids.has(item.id) && item.type === "directory").length;
+        const description = pluralise(itemIDs.length, "item");
+        const folderNote =
+            numFolders > 0 ? ` (${pluralise(numFolders, "folder")}, including all contents of folders)` : "";
+
+        async function _delete() {
+            updateBlocking(true, "Deleting...");
+            // The confirmation already covers the contents of folders, so `force` is set
+            const response = await deleteItems(auth, itemIDs, numFolders > 0, true);
+            updateBlocking(false);
+
+            if (!response.success) {
+                presentSnackbar(`Failed to delete items: ${response.error}`, "danger");
+                if (response.error === "Item not found") {
+                    // The listing is out of date
+                    vaultIndex.invalidate();
+                    setRefreshTrigger((prev) => prev + 1);
+                }
+                return;
+            }
+
+            vaultIndex.invalidate(); // Paths may have changed
+            selection.clear();
+            presentSnackbar(`Deleted ${description}`, "success");
+        }
+
+        await presentAlert({
+            header: "Delete items",
+            message: `Delete ${description}${folderNote}?`,
+            buttons: [
+                { text: "Cancel", role: "cancel" },
+                {
+                    text: "Delete",
+                    role: "destructive",
+                    handler: () => {
+                        /* async */ _delete();
+                    },
+                },
+            ],
+        });
+    }
+
     // Effects
     useLayoutEffect(() => {
         if (previousPathRef.current === requestedPath) {
@@ -462,6 +512,7 @@ const FileExplorer: React.FC = () => {
                             onRename: onRenameItem,
                             onMove: onMoveItem,
                             onDelete: onDeleteItem,
+                            onDeleteMany: onDeleteMany,
                             presentAlert: presentAlert,
                             dismissAlert: dismissAlert,
                             presentSnackbar: presentSnackbar,

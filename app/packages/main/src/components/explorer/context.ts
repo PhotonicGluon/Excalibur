@@ -30,6 +30,12 @@ export interface ExplorerContext {
      */
     onDelete: (itemID: string, isDir: boolean) => Promise<void>;
     /**
+     * Function to call when deletion of several items is requested.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    onDeleteMany: (itemIDs: string[]) => Promise<void>;
+    /**
      * Present an alert.
      *
      * @param options the alert options
