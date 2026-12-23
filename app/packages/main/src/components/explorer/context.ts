@@ -36,6 +36,12 @@ export interface ExplorerContext {
      */
     onDeleteMany: (itemIDs: string[]) => Promise<void>;
     /**
+     * Function to call when moving of several items is requested.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    onMoveMany: (itemIDs: string[]) => Promise<void>;
+    /**
      * Present an alert.
      *
      * @param options the alert options

@@ -325,6 +325,16 @@ const FileExplorer: React.FC = () => {
     }
 
     /**
+     * Handles the user moving several items at once.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    async function onMoveMany(itemIDs: string[]) {
+        setMoveItemIDs(itemIDs);
+        setShowMoveDialog(true);
+    }
+
+    /**
      * Handles the user clicking the delete button on a directory item.
      *
      * @param itemID the ID of the item to delete
@@ -513,6 +523,7 @@ const FileExplorer: React.FC = () => {
                             onMove: onMoveItem,
                             onDelete: onDeleteItem,
                             onDeleteMany: onDeleteMany,
+                            onMoveMany: onMoveMany,
                             presentAlert: presentAlert,
                             dismissAlert: dismissAlert,
                             presentSnackbar: presentSnackbar,
@@ -556,6 +567,7 @@ const FileExplorer: React.FC = () => {
                                 <MoveDialog
                                     isOpen={showMoveDialog}
                                     onDidDismiss={() => setShowMoveDialog(false)}
+                                    onMoved={selection.clear}
                                     itemIDs={moveItemIDs}
                                 />
                                 <SearchDialog

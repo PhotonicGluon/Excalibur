@@ -1,5 +1,5 @@
 import { IonButton, IonButtons, IonFooter, IonIcon, IonLabel, IonToolbar } from "@ionic/react";
-import { close, trashOutline } from "ionicons/icons";
+import { close, moveOutline, trashOutline } from "ionicons/icons";
 
 import { useExplorerContext } from "@components/explorer/context";
 import { useSelection } from "@components/explorer/selection/context";
@@ -26,8 +26,17 @@ const SelectionToolbar: React.FC<ContainerProps> = (props) => {
             <IonToolbar>
                 <IonButtons slot="end">
                     <IonButton
+                        id="selection-move"
+                        aria-label="Move Selected"
+                        title="Move"
+                        disabled={count === 0}
+                        onClick={() => explorerContext.onMoveMany([...selection.ids])}
+                    >
+                        <IonIcon slot="icon-only" icon={moveOutline} />
+                    </IonButton>
+                    <IonButton
                         id="selection-delete"
-                        aria-label="Delete selected"
+                        aria-label="Delete Selected"
                         title="Delete"
                         disabled={count === 0}
                         onClick={() => explorerContext.onDeleteMany([...selection.ids])}

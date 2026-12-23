@@ -30,6 +30,12 @@ const makeListing = (ids: string[], fullpath: string = "folder"): Directory => (
 });
 
 const onDeleteMany = vi.fn().mockResolvedValue(undefined);
+const onMoveMany = vi.fn().mockResolvedValue(undefined);
+
+const ACTION_MAP: Record<string, () => void> = {
+    delete: onDeleteMany,
+    move: onMoveMany,
+};
 
 const Harness: React.FC<{ path: string }> = ({ path }) => {
     const selection = useProvideSelection(path, () => {});
@@ -40,7 +46,7 @@ const Harness: React.FC<{ path: string }> = ({ path }) => {
             <button id="list-without-a" onClick={() => selection.setListing(makeListing(["b"]))} />
             <button id="list-elsewhere" onClick={() => selection.setListing(makeListing(["c"], "other"))} />
             <button id="toggle-a" onClick={() => selection.toggle("a")} />
-            <explorerContext.Provider value={{ onDeleteMany } as unknown as ExplorerContext}>
+            <explorerContext.Provider value={{ onDeleteMany, onMoveMany } as unknown as ExplorerContext}>
                 <selectionContext.Provider value={selection}>
                     <SelectionToolbar isJobsDialogOpen={false} />
                 </selectionContext.Provider>
@@ -95,12 +101,12 @@ describe("<SelectionToolbar />", () => {
         await expect.element(page.getByCss("#selection-toolbar")).not.toBeInTheDocument();
     });
 
-    it("only enables the actions when something is selected", async () => {
+    it.each(["delete", "move"])("%s enabled only when something is selected", async (action) => {
         await renderSelecting();
-        await expect.element(page.getByCss("#selection-delete")).toHaveAttribute("aria-disabled", "true");
+        await expect.element(page.getByCss(`#selection-${action}`)).toHaveAttribute("aria-disabled", "true");
         await click("toggle-a");
-        await expect.element(page.getByCss("#selection-delete")).not.toHaveAttribute("aria-disabled", "true");
-        await click("selection-delete");
-        expect(onDeleteMany).toHaveBeenCalledWith(["a"]);
+        await expect.element(page.getByCss(`#selection-${action}`)).not.toHaveAttribute("aria-disabled", "true");
+        await click(`selection-${action}`);
+        expect(ACTION_MAP[action]).toHaveBeenCalledWith(["a"]);
     });
 });

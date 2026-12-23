@@ -5,7 +5,7 @@ import { IonApp } from "@ionic/react";
 
 import { Directory } from "@lib/files/structures";
 
-import { moveItems } from "@api/files";
+import { checkNames, moveItems } from "@api/files";
 
 import { authContext } from "@components/auth/context";
 import { ExplorerContext, explorerContext } from "@components/explorer/context";
@@ -38,6 +38,7 @@ const names: Record<string, string> = { a: "a.txt", b: "b.txt", selected: "Selec
 describe("<MoveDialog />", () => {
     const presentAlert = vi.fn().mockResolvedValue(undefined);
     const presentSnackbar = vi.fn().mockResolvedValue(undefined);
+    const onMoved = vi.fn();
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -63,7 +64,7 @@ describe("<MoveDialog />", () => {
                             <explorerContext.Provider
                                 value={{ path: "source", presentAlert, presentSnackbar } as unknown as ExplorerContext}
                             >
-                                <MoveDialog isOpen={true} onDidDismiss={() => {}} itemIDs={itemIDs} />
+                                <MoveDialog isOpen={true} onDidDismiss={() => {}} onMoved={onMoved} itemIDs={itemIDs} />
                             </explorerContext.Provider>
                         </vaultIndexContext.Provider>
                     </settingsContext.Provider>
@@ -75,6 +76,48 @@ describe("<MoveDialog />", () => {
     }
 
     const confirm = () => page.getByCss("#move-modal-confirm").click();
+
+    it("disables selected folders as destinations", async () => {
+        await renderAtRoot(["selected", "a"]);
+        await expect.element(page.getByCss('[data-name="Selected"] ion-label')).toHaveAttribute("color", "light");
+    });
+
+    it("moves everything when there are no conflicts", async () => {
+        vi.mocked(checkNames).mockResolvedValue({ success: true, result: [false, false] });
+        await renderAtRoot(["a", "b"]);
+        await confirm();
+
+        await expect.poll(() => onMoved.mock.calls.length).toBe(1);
+        expect(vi.mocked(moveItems).mock.calls[0][1]).toEqual([
+            { id: "a", name: "a.txt" },
+            { id: "b", name: "b.txt" },
+        ]);
+    });
+
+    it("can skip conflicts", async () => {
+        vi.mocked(checkNames).mockResolvedValue({ success: true, result: [true, false] });
+        await renderAtRoot(["a", "b"]);
+        await confirm();
+
+        await expect.poll(() => presentAlert.mock.calls.length).toBe(1);
+        const alert = presentAlert.mock.calls[0][0];
+        expect(alert.message).toContain("a.txt");
+        expect(moveItems).not.toHaveBeenCalled();
+
+        alert.buttons[1].handler();
+        await expect.poll(() => onMoved.mock.calls.length).toBe(1);
+        expect(vi.mocked(moveItems).mock.calls[0][1]).toEqual([{ id: "b", name: "b.txt" }]);
+    });
+
+    it("only offers to cancel when everything conflicts", async () => {
+        vi.mocked(checkNames).mockResolvedValue({ success: true, result: [true] });
+        await renderAtRoot(["a"]);
+        await confirm();
+
+        await expect.poll(() => presentAlert.mock.calls.length).toBe(1);
+        expect(presentAlert.mock.calls[0][0].buttons).toEqual([{ text: "Cancel", role: "cancel" }]);
+        expect(moveItems).not.toHaveBeenCalled();
+    });
 
     it("refuses to move items whose names cannot be read", async () => {
         await renderAtRoot(["a"], true);
