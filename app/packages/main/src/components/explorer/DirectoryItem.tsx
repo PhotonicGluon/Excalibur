@@ -1,4 +1,3 @@
-import { Capacitor } from "@capacitor/core";
 import React from "react";
 
 import {
@@ -29,14 +28,6 @@ import {
     trashOutline,
 } from "ionicons/icons";
 
-import { randID } from "@lib/auth/util";
-import {
-    DownloadCancelledError,
-    DownloadError,
-    downloadAndDecrypt,
-    saveBlob,
-    savedFileExists,
-} from "@lib/files/download";
 import { File, FileLike } from "@lib/files/structures";
 import { getIcon, mimetypeToIcon } from "@lib/icons";
 import { verifyItemIntegrity } from "@lib/merkle";
@@ -46,9 +37,8 @@ import { getMIMEType } from "@lib/util/mime";
 
 import { useAuth } from "@components/auth/context";
 import { useExplorerContext } from "@components/explorer/context";
+import { useFileDownload } from "@components/explorer/download";
 import { useSettings } from "@components/settings/context";
-
-import { useJobsManager } from "./jobs/context";
 
 /**
  * Delay, in milliseconds, to allow the UI to update and show the "tap" animations when navigating
@@ -97,8 +87,10 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     const auth = useAuth();
     const settings = useSettings();
     const router = useIonRouter();
-    const jobsManager = useJobsManager();
     const explorerContext = useExplorerContext();
+
+    // Hooks
+    const downloadFile = useFileDownload();
 
     // Functions
     /**
@@ -123,95 +115,7 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             return;
         }
 
-        const fileName = props.name!;
-
-        /**
-         * Handles the file download process.
-         */
-        async function _handleDownload() {
-            // Create new job
-            const jobID = randID();
-            const controller = new AbortController();
-            const signal = controller.signal;
-
-            jobsManager.addJob(jobID, {
-                direction: "download",
-                name: fileName,
-                description: "Downloading...",
-                progress: null,
-                controller: controller,
-            });
-
-            if (Capacitor.getPlatform() === "web") {
-                await explorerContext.presentSnackbar("Downloading...");
-            }
-            console.debug(`Created new job for '${fileName}' with id '${jobID}'`);
-
-            try {
-                // Download and decrypt the file, updating the progress as it goes
-                const fileDataBlob = await downloadAndDecrypt(auth, props.itemUUID!, signal, {
-                    onDecryptStart: (worker) => jobsManager.updateJob(jobID, "Decrypting...", 0, worker),
-                    onProgress: (progress) => jobsManager.updateProgress(jobID, progress),
-                });
-
-                if (signal.aborted) throw new DownloadCancelledError();
-
-                // Save file
-                jobsManager.updateJob(jobID, "Saving...", null); // Must specify null to reset progress
-                console.debug(`Saving file ${fileName}...`);
-                try {
-                    const savedTo = await saveBlob(fileDataBlob, fileName);
-                    await explorerContext.presentSnackbar(
-                        savedTo === "browser" ? "File downloaded" : "File saved to the documents folder",
-                        "success",
-                    );
-                } catch (e) {
-                    await explorerContext.presentSnackbar(`Failed to save file: ${(e as Error).message}`, "danger");
-                }
-            } catch (e) {
-                const err = e as Error;
-                if (err instanceof DownloadCancelledError || err.name === "AbortError") {
-                    console.debug(`Job '${jobID}' (download) cancelled`);
-                    return;
-                }
-                if (err instanceof DownloadError) {
-                    await explorerContext.presentSnackbar(err.message, "danger");
-                }
-                console.error(err);
-                jobsManager.updateJob(jobID, "Failed", false);
-                return;
-            }
-
-            jobsManager.updateJob(jobID, "Complete", true);
-        }
-
-        // If on mobile, check if the file already exists
-        if (await savedFileExists(fileName)) {
-            await explorerContext.presentAlert({
-                header: "File already exists",
-                message: "Do you want to override the existing file?",
-                buttons: [
-                    {
-                        text: "No",
-                        role: "cancel",
-                        handler: () => {
-                            /* async */ explorerContext.presentSnackbar("Download cancelled", "warning");
-                        },
-                    },
-                    {
-                        text: "Yes",
-                        role: "confirm",
-                        handler: () => {
-                            /* async */ _handleDownload();
-                            /* async */ explorerContext.dismissAlert();
-                        },
-                    },
-                ],
-            });
-            return;
-        }
-
-        /* async */ _handleDownload();
+        await downloadFile(props.itemUUID!, props.name!);
     }
 
     /**
