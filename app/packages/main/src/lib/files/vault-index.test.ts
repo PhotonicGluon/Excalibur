@@ -49,6 +49,42 @@ describe("VaultIndex", () => {
         expect(index.childrenOf("report")).toEqual([]);
     });
 
+    describe("walking", () => {
+        const paths = (index: VaultIndex, ids: string[]) =>
+            index.walk(ids).entries.map((entry) => entry.path.map((part) => part.name).join("/"));
+
+        it("should find the files and empty folders inside the given items", () => {
+            const index = makeIndex();
+            index.set(item("empty", "docs", "empty", "directory"));
+            expect(paths(index, ["docs", "readme"])).toEqual(["docs/work/report.txt", "docs/empty", "readme.md"]);
+            expect(paths(index, ["empty"])).toEqual(["empty"]);
+        });
+
+        it("should find every item that shares a name", () => {
+            const index = makeIndex();
+            index.set(item("twin", "work", "report.txt", "file"));
+            expect(index.walk(["work"]).entries.map((entry) => entry.id)).toEqual(["report", "twin"]);
+        });
+
+        it("should leave out items with unreadable names", () => {
+            const index = makeIndex();
+            index.set({ ...item("work", "docs", "(Unknown)", "directory"), name_unreadable: true });
+            const result = index.walk(["docs"]);
+            expect(result.unreadable).toBe(1);
+            expect(result.entries.map((entry) => entry.id)).toEqual(["docs"]);
+        });
+
+        it("should end when parent IDs form a cycle", () => {
+            const index = makeIndex();
+            index.set(item("docs", "work", "docs", "directory"));
+            expect(index.walk(["docs"]).entries.map((entry) => entry.id)).toEqual(["report"]);
+        });
+
+        it("should report missing items", () => {
+            expect(makeIndex().walk(["unknown"]).missing).toBe(true);
+        });
+    });
+
     it("should follow a rename", () => {
         const index = makeIndex();
         index.set(item("docs", ROOT, "papers", "directory"));

@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 import { Directory, File } from "@lib/files/structures";
-import { IndexedItem } from "@lib/files/vault-index";
+import { IndexedItem, TreeWalk } from "@lib/files/vault-index";
 
 export interface VaultIndexProvider {
     /**
@@ -42,6 +42,16 @@ export interface VaultIndexProvider {
         limit: number,
         threshold: number,
     ) => Promise<{ success: boolean; error?: string; results?: { file: File; similarity: number }[] }>;
+    /**
+     * Finds every file and empty folder that is, or is inside, one of the given items.
+     *
+     * The index is reloaded first, so that the result is up to date.
+     *
+     * @param itemIDs the IDs of the starting items
+     * @returns a promise which resolves to an object with a success boolean and optionally an error
+     *      message or the result of the walk
+     */
+    getDescendants: (itemIDs: string[]) => Promise<{ success: boolean; error?: string; tree?: TreeWalk }>;
     /**
      * Invalidates the current vault index so that the index is reloaded the next time it is needed.
      */

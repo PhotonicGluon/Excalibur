@@ -17,6 +17,26 @@ export interface IndexedItem extends Omit<FileLike, "fullpath"> {
     size?: number;
 }
 
+/** A file, or an empty folder, found by walking the tree from some items */
+export interface TreeEntry {
+    /** ID of the item */
+    id: string;
+    /** The items on the way from one of the starting items down to this one, including both */
+    path: { id: string; name: string }[];
+    type: "file" | "directory";
+    /** Size of the file in bytes (0 for folders) */
+    size: number;
+}
+
+/** What was found by walking the tree from some items */
+export interface TreeWalk {
+    entries: TreeEntry[];
+    /** Number of items left out because their names cannot be read */
+    unreadable: number;
+    /** Whether some of the starting items are not in the index */
+    missing: boolean;
+}
+
 /**
  * Cache of decrypted names, keyed by item ID.
  *
@@ -131,6 +151,70 @@ export class VaultIndex {
      */
     childrenOf(folderID: string): IndexedItem[] {
         return [...(this._children.get(folderID)?.values() ?? [])].map((id) => this._items.get(id)!);
+    }
+
+    /**
+     * Finds every file and empty folder that is, or is inside, one of the given items.
+     *
+     * @param itemIDs the IDs of the starting items
+     * @returns a {@link TreeWalk} structure
+     */
+    walk(itemIDs: string[]): TreeWalk {
+        const children = new Map<string, IndexedItem[]>();
+        for (const item of this._items.values()) {
+            if (item.parent_id === null) {
+                continue;
+            }
+            if (!children.has(item.parent_id)) {
+                children.set(item.parent_id, []);
+            }
+            children.get(item.parent_id)!.push(item);
+        }
+
+        const result: TreeWalk = { entries: [], unreadable: 0, missing: false };
+        const visited = new Set<string>();
+
+        // Fill in the stack of items to walk through
+        const stack: { item: IndexedItem; parents: TreeEntry["path"] }[] = [];
+        for (const id of itemIDs) {
+            const item = this._items.get(id);
+            if (item) {
+                stack.push({ item, parents: [] });
+            } else {
+                result.missing = true;
+            }
+        }
+        stack.reverse();
+
+        // Begin walk
+        while (stack.length > 0) {
+            const { item, parents } = stack.pop()!;
+            if (visited.has(item.id)) {
+                continue;
+            }
+            visited.add(item.id);
+
+            if (item.name_unreadable) {
+                result.unreadable++;
+                continue;
+            }
+
+            const path = [...parents, { id: item.id, name: item.name }];
+            if (item.type === "file") {
+                result.entries.push({ id: item.id, path, type: "file", size: item.size ?? 0 });
+                continue;
+            }
+
+            const inside = children.get(item.id) ?? [];
+            if (inside.every((child) => child.name_unreadable)) {
+                result.entries.push({ id: item.id, path, type: "directory", size: 0 });
+            }
+            for (let i = inside.length - 1; i >= 0; i--) {
+                stack.push({ item: inside[i], parents: path });
+            }
+        }
+
+        return result;
     }
 
     /**
