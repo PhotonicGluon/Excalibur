@@ -43,6 +43,8 @@ interface ContainerProps {
     onLoaded: (blob: Blob) => void;
     /** Called when the user asks to download the video */
     onDownload: () => void;
+    /** Whether to loop the video */
+    loop: boolean;
 }
 
 function getVideoMIMEType(filename: string): string | null {
@@ -55,32 +57,39 @@ function getVideoMIMEType(filename: string): string | null {
     return canPlay ? rawMIME : null;
 }
 
+/**
+ * Tells a streaming player page whether to loop.
+ *
+ * @param iframe the iframe showing the player page, if any
+ * @param loop whether to loop
+ */
+function sendLoopToPlayer(iframe: HTMLIFrameElement | null, loop: boolean) {
+    iframe?.contentWindow?.postMessage({ type: "stream-player-control", loop }, window.location.origin);
+}
+
 const PlayerSpinner: React.FC = () => (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <IonSpinner name="crescent" color="light" />
     </div>
 );
 
-const VideoElement: React.FC<{ src: string; onReady?: () => void; onError: () => void }> = ({
-    src,
-    onReady,
-    onError,
-}) => (
+const VideoElement: React.FC<{ src: string; loop: boolean; onReady?: () => void; onError: () => void }> = (props) => (
     <video
         data-testid="preview-video"
         className="h-full w-full bg-black object-contain"
-        src={src}
+        src={props.src}
         controls
         playsInline
         autoPlay
+        loop={props.loop}
         preload="metadata"
         controlsList="nodownload"
-        onLoadedMetadata={onReady}
-        onError={onError}
+        onLoadedMetadata={props.onReady}
+        onError={props.onError}
     />
 );
 
-const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) => {
+const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, loop }) => {
     // Contexts
     const auth = useAuth();
     const settings = useSettings();
@@ -98,6 +107,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
 
     // References
     const iframeRef = useRef<HTMLIFrameElement>(null);
+    const loopRef = useRef(loop); // To obtain the latest value of the `loop` prop
 
     // Effects
     useEffect(() => {
@@ -118,7 +128,15 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
                     handle.close();
                     return;
                 }
-                setState({ status: "streaming", kind: handle.kind, url: handle.url });
+
+                let url = handle.url;
+                if (handle.kind === "player" && loopRef.current) {
+                    // Include the loop parameter in the URL
+                    const playerURL = new URL(url, window.location.href);
+                    playerURL.searchParams.set("loop", "1");
+                    url = playerURL.pathname + playerURL.search;
+                }
+                setState({ status: "streaming", kind: handle.kind, url });
             } catch (e) {
                 if (controller.signal.aborted || e instanceof DownloadCancelledError) {
                     return;
@@ -181,6 +199,12 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
     }, [auth, file.id, mime, mode, attempt]);
 
     useEffect(() => {
+        // Keep the streaming player's looping in sync (without reloading it)
+        loopRef.current = loop;
+        sendLoopToPlayer(iframeRef.current, loop);
+    }, [loop]);
+
+    useEffect(() => {
         // Events from the streaming player
         function onMessage(event: MessageEvent) {
             if (event.origin !== window.location.origin) {
@@ -198,6 +222,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
                 setState({ status: "unplayable" });
             } else if (event.data.event === "loadedmetadata" || event.data.event === "canplay") {
                 setPlayerReady(true);
+                sendLoopToPlayer(iframeRef.current, loopRef.current);
             }
         }
 
@@ -241,7 +266,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
         case "unplayable":
             return <PreviewUnavailable reason="Couldn't play video." onDownload={onDownload} />;
         case "full":
-            return <VideoElement src={state.url} onError={() => setState({ status: "unplayable" })} />;
+            return <VideoElement src={state.url} loop={loop} onError={() => setState({ status: "unplayable" })} />;
     }
 
     if (state.kind === "media") {
@@ -250,6 +275,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
             <div className="relative h-full w-full bg-black">
                 <VideoElement
                     src={state.url}
+                    loop={loop}
                     onReady={() => setPlayerReady(true)}
                     onError={() => setState({ status: "unplayable" })}
                 />

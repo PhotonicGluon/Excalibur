@@ -325,6 +325,80 @@ describe("<PreviewModal />", () => {
             }
         });
 
+        describe("looping", () => {
+            const loopButton = () => page.getByRole("banner").getByRole("button", { name: "Loop video", exact: true });
+            const stopLoopButton = () =>
+                page.getByRole("banner").getByRole("button", { name: "Stop looping video", exact: true });
+
+            it("is offered only for videos", async () => {
+                downloadAndDecryptHead.mockResolvedValue({ data: encode("hi"), complete: true, legacyTooLarge: false });
+                await renderModal(makeFile("notes.txt"));
+                await expect.element(page.getByTestId("preview-text")).toBeVisible();
+                expect(loopButton().query()).toBeNull();
+            });
+
+            it("is off when a preview opens, and toggles a media-URL player", async () => {
+                const video = await (await fetch("/e2e/assets/sample-video.webm")).blob();
+                const url = URL.createObjectURL(video);
+                openReader.mockResolvedValue({ size: video.size });
+                startStream.mockResolvedValue({ kind: "media", url, close: vi.fn() });
+
+                try {
+                    await renderModal(makeFile("clip.webm", video.size));
+                    await expect.element(page.getByTestId("preview-video")).toHaveAttribute("src", url);
+                    const element = () => page.getByTestId("preview-video").element() as HTMLVideoElement;
+                    await expect.element(loopButton()).toBeInTheDocument();
+                    expect(element().loop).toBe(false);
+
+                    await loopButton().click();
+                    await expect.element(stopLoopButton()).toBeInTheDocument();
+                    expect(element().loop).toBe(true);
+
+                    await stopLoopButton().click();
+                    await expect.element(loopButton()).toBeInTheDocument();
+                    expect(element().loop).toBe(false);
+                } finally {
+                    URL.revokeObjectURL(url);
+                }
+            });
+
+            it("sends changes to the player page without reloading it", async () => {
+                openReader.mockResolvedValue({ size: 1234 });
+                startStream.mockResolvedValue({ kind: "player", url: "about:blank#player", close: vi.fn() });
+                await renderModal(makeFile("clip.webm", 1234));
+
+                const iframe = page.getByTestId("preview-video-player");
+                await expect.element(iframe).toHaveAttribute("src", "about:blank#player");
+                const postMessage = vi.spyOn((iframe.element() as HTMLIFrameElement).contentWindow!, "postMessage");
+
+                await loopButton().click();
+                await expect
+                    .poll(() => postMessage)
+                    .toHaveBeenCalledWith({ type: "stream-player-control", loop: true }, window.location.origin);
+                await stopLoopButton().click();
+                await expect
+                    .poll(() => postMessage)
+                    .toHaveBeenCalledWith({ type: "stream-player-control", loop: false }, window.location.origin);
+                await expect.element(iframe).toHaveAttribute("src", "about:blank#player");
+            });
+
+            it("starts the player page looping if turned on before the stream is ready", async () => {
+                let resolveStream!: (handle: unknown) => void;
+                openReader.mockResolvedValue({ size: 1234 });
+                startStream.mockReturnValue(new Promise((resolve) => (resolveStream = resolve)));
+                await renderModal(makeFile("clip.webm", 1234));
+
+                await loopButton().click();
+                await expect.element(stopLoopButton()).toBeInTheDocument();
+                await expect.poll(() => startStream).toHaveBeenCalled();
+                resolveStream({ kind: "player", url: "/__stream/player?token=abc", close: vi.fn() });
+
+                await expect
+                    .element(page.getByTestId("preview-video-player"))
+                    .toHaveAttribute("src", "/__stream/player?token=abc&loop=1");
+            });
+        });
+
         it.each([
             ["exef-v3", "legacy ExEF v3 format, which doesn't support streaming"],
             ["no-range", "the server didn't accept partial (Range) requests"],

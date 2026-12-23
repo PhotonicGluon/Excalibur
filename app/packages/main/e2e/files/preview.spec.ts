@@ -137,6 +137,52 @@ test.describe("File previews", () => {
         expect(downloads.every((range) => range !== null && /^bytes=\d+-\d+$/.test(range))).toBe(true);
     });
 
+    test("should loop a streamed video when asked to", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.webm`;
+        await uploadFileWithContent(page, fileName, VIDEO);
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByTestId("preview-video-player")).toBeVisible();
+        const video = page.frameLocator('[data-testid="preview-video-player"]').locator("video");
+        await expect
+            .poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState), { timeout: 20_000 })
+            .toBeGreaterThanOrEqual(1);
+        expect(await video.evaluate((v: HTMLVideoElement) => v.loop)).toBe(false); // Off when a preview opens
+
+        // Turn looping on
+        const playerSrc = await modal.getByTestId("preview-video-player").getAttribute("src");
+        await modal.getByRole("button", { name: "Loop video", exact: true }).click();
+        await expect(modal.getByRole("button", { name: "Stop looping video", exact: true })).toBeVisible();
+        await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.loop)).toBe(true);
+        expect(await modal.getByTestId("preview-video-player").getAttribute("src")).toBe(playerSrc);
+
+        // Playing past the end goes back to the start, without ending
+        const duration = await video.evaluate((v: HTMLVideoElement) => v.duration);
+        await video.evaluate(
+            (v: HTMLVideoElement, t) =>
+                new Promise<void>((resolve) => {
+                    (window as unknown as { ended: boolean }).ended = false;
+                    v.addEventListener("ended", () => ((window as unknown as { ended: boolean }).ended = true));
+                    v.addEventListener("seeked", () => resolve(), { once: true });
+                    v.currentTime = t;
+                }),
+            duration - 0.5,
+        );
+        await video.evaluate((v: HTMLVideoElement) => {
+            v.muted = true;
+            return v.play();
+        });
+        await expect
+            .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10_000 })
+            .toBeLessThan(1);
+        expect(await video.evaluate(() => (window as unknown as { ended: boolean }).ended)).toBe(false);
+
+        // Turning it off again stops looping
+        await modal.getByRole("button", { name: "Stop looping video", exact: true }).click();
+        await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.loop)).toBe(false);
+    });
+
     test("should say that other files cannot be previewed", async ({ page }) => {
         const fileName = `preview-${Date.now()}.zip`;
         await uploadFileWithContent(page, fileName, Buffer.from("not really a zip"));

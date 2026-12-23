@@ -107,6 +107,45 @@ describe("streaming Service Worker", () => {
         expect(html).not.toContain("<script>alert(1)</script>");
     });
 
+    test("loops the video only when asked to", async () => {
+        const plain = await (await fetchFromWorker("/__stream/player?token=abc123"))!.text();
+        const looping = await (await fetchFromWorker("/__stream/player?token=abc123&loop=1"))!.text();
+        expect(plain).not.toMatch(/<video[^>]*\sloop[\s>]/);
+        expect(looping).toMatch(/<video[^>]*\sloop[\s>]/);
+    });
+
+    test("only allows its parent window to change whether the video loops", async () => {
+        const html = await (await fetchFromWorker("/__stream/player?token=abc123"))!.text();
+        const script = /<script>([\s\S]*)<\/script>/.exec(html)![1];
+
+        // Run the page's script against a fake window
+        const video = { loop: false, addEventListener: vi.fn(), currentTime: 0, duration: 1, error: null };
+        const parent = { postMessage: vi.fn() };
+        const listeners: ((event: unknown) => void)[] = [];
+        const fakeWindow = {
+            addEventListener: (_: string, listener: (event: unknown) => void) => listeners.push(listener),
+        };
+        new Function("document", "window", "parent", "location", script)(
+            { querySelector: () => video },
+            fakeWindow,
+            parent,
+            { origin: ORIGIN },
+        );
+        const post = (data: unknown, origin = ORIGIN, source: unknown = parent) =>
+            listeners.forEach((listener) => listener({ data, origin, source }));
+
+        post({ type: "stream-player-control", loop: true });
+        expect(video.loop).toBe(true);
+        post({ type: "stream-player-control", loop: false });
+        expect(video.loop).toBe(false);
+
+        post({ type: "stream-player-control", loop: true }, "https://evil.example");
+        post({ type: "stream-player-control", loop: true }, ORIGIN, { postMessage: vi.fn() });
+        post({ type: "stream-player-control", loop: "yes" });
+        post({ type: "something-else", loop: true });
+        expect(video.loop).toBe(false);
+    });
+
     test("serves a requested range from the owning window", async () => {
         const client = new FakeClient("client-a", CONTENT);
         clients.set(client.id, client);

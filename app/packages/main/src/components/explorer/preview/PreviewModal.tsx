@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { ScreenOrientation } from "@capacitor/screen-orientation";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 
 import {
     IonButton,
@@ -13,7 +13,7 @@ import {
     IonNote,
     IonToolbar,
 } from "@ionic/react";
-import { close, downloadOutline, ellipsisVertical } from "ionicons/icons";
+import { close, downloadOutline, ellipsisVertical, repeat } from "ionicons/icons";
 
 import { File } from "@lib/files/structures";
 import { useEffectOnce } from "@lib/hooks";
@@ -51,6 +51,9 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
         { itemUUID: file.id, fullpath: file.fullpath, name: file.name, isDir: false },
         { onBeforeAction: onClose, includeDownload: false },
     );
+
+    // States
+    const [loop, setLoop] = useState(false);
 
     // References
     /** Complete, decrypted file data, if a preview loaded it; reused when downloading */
@@ -95,7 +98,12 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
             break;
         case "video":
             body = (
-                <VideoPreview file={file} onLoaded={(blob) => (loadedBlob.current = blob)} onDownload={onDownload} />
+                <VideoPreview
+                    file={file}
+                    onLoaded={(blob) => (loadedBlob.current = blob)}
+                    onDownload={onDownload}
+                    loop={loop}
+                />
             );
             break;
         default:
@@ -128,6 +136,16 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                         </div>
                     </div>
                     <IonButtons slot="end">
+                        {kind === "video" && (
+                            <IonButton
+                                onClick={() => setLoop((value) => !value)}
+                                aria-label={loop ? "Stop looping video" : "Loop video"}
+                                color={loop ? "primary" : undefined}
+                                data-testid="preview-loop"
+                            >
+                                <IonIcon slot="icon-only" icon={repeat} />
+                            </IonButton>
+                        )}
                         <IonButton onClick={onDownload} aria-label="Download">
                             <IonIcon icon={downloadOutline} />
                             <span className="ml-1 hidden md:inline">Download</span>

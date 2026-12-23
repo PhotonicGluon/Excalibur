@@ -7,14 +7,15 @@
  * path, i.e. the player pages it generates itself; the rest of the app is untouched (no caching,
  * no offline behaviour). It serves:
  *
- * - `/__stream/player?token=<token>`: a small HTML page with a <video> element. Being in scope, the
- *   page is controlled by this worker, so its media requests come here. It is shown in an iframe.
- * - `/__stream/media/<token>`: byte ranges of the decrypted file, as 206 responses. The bytes are
- *   requested from the window that registered the token, over a MessageChannel; keys and auth never
- *   reach this worker.
+ * - `/__stream/player?token=<token>[&loop=1]`: a small HTML page with a <video> element.
+ *      - Being in scope, the HTML page is controlled by this worker, so any media requests it
+ *        receives come here.
+ *      - It is shown in an `<iframe>` element.
+ * - `/__stream/media/<token>`: byte ranges of the decrypted file, as 206 responses.
+ *      - The bytes are requested from the window that registered the token`.
  *
  * Kept as plain, dependency-free JavaScript so that it can be served as-is at `/stream-sw.js` in
- * development and in every build. Type-checked through JSDoc.
+ * development and in every build.
  */
 
 // Constants
@@ -101,24 +102,29 @@ function _escapeAttribute(value) {
 /**
  * Builds the player page for a stream.
  *
+ * The page loops the video if `loop` is set; the parent window can change that later by posting
+ * `{ type: "stream-player-control", loop }` to it.
+ *
  * @param {string} token the stream's token
+ * @param {boolean} loop whether to loop the video from the start
  * @returns {string} the HTML
  */
-function playerHTML(token) {
+function playerHTML(token, loop) {
     const src = _escapeAttribute(`/__stream/media/${encodeURIComponent(token)}`);
     return `<!DOCTYPE html>
 <html>
     <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>
-            html, body {
+            html,
+            body {
                 margin: 0;
                 height: 100%;
                 background: #000;
                 overflow: hidden;
             }
-                
+
             video {
                 display: block;
                 width: 100%;
@@ -128,25 +134,33 @@ function playerHTML(token) {
         </style>
     </head>
     <body>
-        <video controls playsinline autoplay preload="metadata" controlslist="nodownload" src="${src}"></video>
+        <video controls playsinline autoplay ${loop ? " loop" : ""} preload="metadata" controlslist="nodownload" src="${src}"></video>
         <script>
             const video = document.querySelector("video");
-            const send = (event, detail) => parent.postMessage(
-                { type: "stream-player", event, detail }, 
-                location.origin
-            );
+            const send = (event, detail) =>
+                parent.postMessage({ type: "stream-player", event, detail }, location.origin);
 
             for (const name of ["loadedmetadata", "canplay", "playing", "waiting", "seeking", "seeked", "ended"]) {
-                video.addEventListener(name, () => send(
-                    name, 
-                    { currentTime: video.currentTime, duration: video.duration }
-                ));
+                video.addEventListener(name, () =>
+                    send(name, { currentTime: video.currentTime, duration: video.duration }),
+                );
             }
-            
-            video.addEventListener("error", () => send(
-                "error", 
-                { code: video.error && video.error.code, message: video.error && video.error.message }
-            ));
+
+            // Controls from the parent window
+            window.addEventListener("message", (event) => {
+                if (event.origin !== location.origin || event.source !== parent) {
+                    return;
+                }
+
+                const data = event.data || {};
+                if (data.type === "stream-player-control" && typeof data.loop === "boolean") {
+                    video.loop = data.loop;
+                }
+            });
+
+            video.addEventListener("error", () =>
+                send("error", { code: video.error && video.error.code, message: video.error && video.error.message }),
+            );
         </script>
     </body>
 </html>`;
@@ -257,7 +271,7 @@ sw.addEventListener("fetch", (event) => {
     if (url.pathname === "/__stream/player") {
         const token = url.searchParams.get("token") ?? "";
         event.respondWith(
-            new Response(playerHTML(token), {
+            new Response(playerHTML(token, url.searchParams.get("loop") === "1"), {
                 headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
             }),
         );
