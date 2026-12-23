@@ -45,14 +45,14 @@ function claimName(name: string, isFile: boolean, taken: Set<string>): string {
  *      left out because their names cannot be made safe
  */
 export function assignZipPaths(entries: TreeEntry[]): {
-    files: { entry: TreeEntry; zipPath: string }[];
+    files: { entry: TreeEntry; arcpath: string }[];
     rejected: number;
 } {
     const segments = new Map<string, string>();
     const takenByFolder = new Map<string, Set<string>>();
     const rejectedIDs = new Set<string>();
 
-    const files: { entry: TreeEntry; zipPath: string }[] = [];
+    const files: { entry: TreeEntry; arcpath: string }[] = [];
     for (const entry of entries) {
         const parts: string[] = [];
         let parentID = "";
@@ -77,7 +77,7 @@ export function assignZipPaths(entries: TreeEntry[]): {
         }
 
         if (parts.length === entry.path.length) {
-            files.push({ entry, zipPath: parts.join("/") + (entry.type === "directory" ? "/" : "") });
+            files.push({ entry, arcpath: parts.join("/") + (entry.type === "directory" ? "/" : "") });
         }
     }
     return { files, rejected: rejectedIDs.size };

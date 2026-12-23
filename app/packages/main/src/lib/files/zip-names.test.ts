@@ -10,7 +10,7 @@ function entry(path: string[], type: "file" | "directory" = "file"): TreeEntry {
     return { id: parts.at(-1)!.id, path: parts, type, size: 0 };
 }
 
-const zipPaths = (entries: TreeEntry[]) => assignZipPaths(entries).files.map((file) => file.zipPath);
+const zipPaths = (entries: TreeEntry[]) => assignZipPaths(entries).files.map((file) => file.arcpath);
 
 describe("sanitizeSegment", () => {
     it.each([
@@ -61,7 +61,7 @@ describe("assignZipPaths", () => {
 
     it("should leave out entries under names that cannot be made safe", () => {
         const result = assignZipPaths([entry(["d=..", "a.txt"]), entry(["d=..", "b.txt"]), entry(["ok.txt"])]);
-        expect(result.files.map((file) => file.zipPath)).toEqual(["ok.txt"]);
+        expect(result.files.map((file) => file.arcpath)).toEqual(["ok.txt"]);
         expect(result.rejected).toBe(1);
     });
 });
