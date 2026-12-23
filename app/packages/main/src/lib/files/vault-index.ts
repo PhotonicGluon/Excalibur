@@ -41,6 +41,7 @@ export async function decryptItems(auth: AuthProvider, items: ItemWire[], cache?
 
     async function decryptOneItem(item: ItemWire): Promise<IndexedItem> {
         let name: string;
+        let nameUnreadable = undefined;
         if (item.parent_id === null) {
             name = ""; // The root folder is unnamed
         } else if (item.name_enc !== null && cache?.get(item.id)?.nameEnc === item.name_enc) {
@@ -56,6 +57,7 @@ export async function decryptItems(auth: AuthProvider, items: ItemWire[], cache?
             } catch (error: unknown) {
                 console.error(`Could not read the name of item '${item.id}': ${(error as Error).message}`);
                 name = UNREADABLE_NAME_PREFIX + " " + item.id.slice(0, 8);
+                nameUnreadable = true;
             }
         }
 
@@ -66,6 +68,7 @@ export async function decryptItems(auth: AuthProvider, items: ItemWire[], cache?
             type: item.type,
             creation_time: item.creation_time,
             size: item.size,
+            name_unreadable: nameUnreadable as true | undefined,
         };
     }
 
@@ -257,6 +260,7 @@ export class VaultIndex {
             creation_time: item.creation_time,
             fullpath,
             type: item.type as ItemType,
+            name_unreadable: item.name_unreadable,
         };
         if (item.type === "file") {
             return { ...base, type: "file", size: item.size ?? 0 };

@@ -15,6 +15,7 @@ import { close } from "ionicons/icons";
 
 import { SortType } from "@lib/files/sorting";
 import { Directory } from "@lib/files/structures";
+import { pluralise } from "@lib/util";
 
 import { moveItems } from "@api/files";
 
@@ -105,6 +106,10 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
                 await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
                 return;
             }
+            if (itemResponse.item.name_unreadable) {
+                await explorerContext.presentSnackbar("Cannot move items whose names cannot be read", "danger");
+                return;
+            }
             items.push({ id: itemID, name: itemResponse.item.name });
         }
 
@@ -117,7 +122,7 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
 
         // Invalidate the vault index to refresh the UI
         vaultIndex.invalidate();
-        await explorerContext.presentSnackbar(props.itemIDs.length === 1 ? "Item moved" : "Items moved", "success");
+        await explorerContext.presentSnackbar(pluralise(props.itemIDs.length, "Item") + " moved", "success");
         props.onDidDismiss();
     }
 

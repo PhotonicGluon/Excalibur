@@ -1,6 +1,8 @@
 import { expect } from "vitest";
 
-import { IndexedItem, VaultIndex } from "./vault-index";
+import { fakeAuth } from "@test/fakes";
+
+import { IndexedItem, VaultIndex, decryptItems } from "./vault-index";
 
 const ROOT = "root";
 
@@ -117,5 +119,22 @@ describe("VaultIndex", () => {
             size: 1,
         });
         expect(VaultIndex.toFileLike(index.get("docs")!, "docs")).toMatchObject({ type: "directory", items: null });
+    });
+});
+
+describe("decryptItems", () => {
+    it("should flag an item whose name cannot be read", async () => {
+        const auth = fakeAuth();
+        auth.vaultInfo = { ...auth.vaultInfo!, info: { obfuscatedNames: false } as never };
+        const wire = { id: "0123456789", parent_id: ROOT, type: "file" as const, creation_time: 0, size: 1 };
+        const [unreadable, readable] = await decryptItems(auth, [
+            { ...wire, name_enc: "bm90IGVuY3J5cHRlZA==", name: null },
+            { ...wire, id: "legacy", name_enc: null, name: "legacy.txt.exef" },
+        ]);
+
+        expect(unreadable.name_unreadable).toBe(true);
+        expect(VaultIndex.toFileLike(unreadable, "path").name_unreadable).toBe(true);
+        expect(readable.name).toBe("legacy.txt");
+        expect(readable.name_unreadable).toBeUndefined();
     });
 });

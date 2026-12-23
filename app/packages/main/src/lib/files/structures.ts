@@ -7,6 +7,8 @@ export interface FileLike {
     parent_id: string | null;
     /** Name of item (decrypted) */
     name: string;
+    /** If present, indicates that the name could not be read, so that `name` is only a placeholder */
+    name_unreadable?: true;
     /** Creation time of the item */
     creation_time: number;
     /**
