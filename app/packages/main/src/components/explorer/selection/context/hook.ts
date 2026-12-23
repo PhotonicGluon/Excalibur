@@ -70,6 +70,13 @@ export function useProvideSelection(path: string, onLimitReached: () => void): S
         }));
     }, [items, onLimitReached]);
 
+    const deselect = useCallback((ids: string[]) => {
+        setState((previous) => ({
+            ...previous,
+            ids: new Set([...previous.ids].filter((id) => !ids.includes(id))),
+        }));
+    }, []);
+
     const clear = useCallback(() => {
         setState((previous) => ({ ...previous, ids: new Set() }));
     }, []);
@@ -100,5 +107,5 @@ export function useProvideSelection(path: string, onLimitReached: () => void): S
         [path],
     );
 
-    return { enabled, ids, items, toggle, selectAll, clear, enter, exit, setListing };
+    return { enabled, ids, items, toggle, selectAll, deselect, clear, enter, exit, setListing };
 }

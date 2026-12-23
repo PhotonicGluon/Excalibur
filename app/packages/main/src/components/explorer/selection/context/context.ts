@@ -18,6 +18,12 @@ export interface Selection {
     toggle: (id: string) => void;
     /** Selects all items in the folder (up to the selection limit) */
     selectAll: () => void;
+    /**
+     * Deselects the given items, leaving any others selected.
+     *
+     * @param ids the IDs of the items
+     */
+    deselect: (ids: string[]) => void;
     /** Deselects all selected items */
     clear: () => void;
     /**
@@ -44,6 +50,7 @@ export const selectionContext = createContext<Selection>({
     items: [],
     toggle: () => {},
     selectAll: () => {},
+    deselect: () => {},
     clear: () => {},
     enter: () => {},
     exit: () => {},

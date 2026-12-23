@@ -32,6 +32,12 @@ const makeListing = (ids: string[], fullpath: string = "folder"): Directory => (
 const onDeleteMany = vi.fn().mockResolvedValue(undefined);
 const onMoveMany = vi.fn().mockResolvedValue(undefined);
 
+// Mock download selection to always succeed, so that we can test (de)selection after download
+const { downloadSelection } = vi.hoisted(() => ({
+    downloadSelection: vi.fn(async (_items: unknown[], onComplete: () => void) => onComplete()),
+}));
+vi.mock("@components/explorer/download", () => ({ useSelectionDownload: () => downloadSelection }));
+
 const ACTION_MAP: Record<string, () => void> = {
     delete: onDeleteMany,
     move: onMoveMany,
@@ -101,12 +107,18 @@ describe("<SelectionToolbar />", () => {
         await expect.element(page.getByCss("#selection-toolbar")).not.toBeInTheDocument();
     });
 
-    it.each(["delete", "move"])("%s enabled only when something is selected", async (action) => {
+    it.each(["delete", "move", "download"])("%s enabled only when something is selected", async (action) => {
         await renderSelecting();
         await expect.element(page.getByCss(`#selection-${action}`)).toHaveAttribute("aria-disabled", "true");
         await click("toggle-a");
         await expect.element(page.getByCss(`#selection-${action}`)).not.toHaveAttribute("aria-disabled", "true");
         await click(`selection-${action}`);
+        if (action === "download") {
+            // Should deselect all selected items
+            expect(downloadSelection).toHaveBeenCalledWith([makeFile("a")], expect.any(Function));
+            await expect.element(count()).toHaveTextContent("0 selected");
+            return;
+        }
         expect(ACTION_MAP[action]).toHaveBeenCalledWith(["a"]);
     });
 });

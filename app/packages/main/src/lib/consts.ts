@@ -10,5 +10,8 @@ export const IS_TEST = import.meta.env.MODE === "test";
  */
 export const MAX_SELECTION_COUNT = 10_000;
 
+/** Downloads bigger than this (in bytes) are confirmed first, since downloads are prepared in memory */
+export const LARGE_DOWNLOAD_SIZE = 1024 ** 3;
+
 /** How long a toast lasts on screen, in milliseconds */
 export const TOAST_DURATION: number = !IS_TEST ? 2000 : 100;

@@ -1,7 +1,8 @@
 import { IonButton, IonButtons, IonFooter, IonIcon, IonLabel, IonToolbar } from "@ionic/react";
-import { close, moveOutline, trashOutline } from "ionicons/icons";
+import { close, downloadOutline, moveOutline, trashOutline } from "ionicons/icons";
 
 import { useExplorerContext } from "@components/explorer/context";
+import { useSelectionDownload } from "@components/explorer/download";
 import { useSelection } from "@components/explorer/selection/context";
 
 interface ContainerProps {
@@ -13,6 +14,9 @@ const SelectionToolbar: React.FC<ContainerProps> = (props) => {
     const selection = useSelection();
     const explorerContext = useExplorerContext();
 
+    // Hooks
+    const downloadSelection = useSelectionDownload();
+
     // Render
     if (!selection.enabled) {
         return null;
@@ -21,10 +25,27 @@ const SelectionToolbar: React.FC<ContainerProps> = (props) => {
     const count = selection.ids.size;
     const allSelected = count > 0 && count === selection.items.length;
 
+    // Functions
+    function onDownload() {
+        const items = selection.items.filter((item) => selection.ids.has(item.id));
+        const ids = items.map((item) => item.id);
+        /* async */ downloadSelection(items, () => selection.deselect(ids));
+    }
+
+    // Rendering
     return (
         <IonFooter id="selection-toolbar" className={props.isJobsDialogOpen ? "mb-16" : ""}>
             <IonToolbar>
                 <IonButtons slot="end">
+                    <IonButton
+                        id="selection-download"
+                        aria-label="Download Selected"
+                        title="Download"
+                        disabled={count === 0}
+                        onClick={onDownload}
+                    >
+                        <IonIcon slot="icon-only" icon={downloadOutline} />
+                    </IonButton>
                     <IonButton
                         id="selection-move"
                         aria-label="Move Selected"
