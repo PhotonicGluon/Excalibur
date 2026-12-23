@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+import { ScreenOrientation } from "@capacitor/screen-orientation";
 import React, { useRef } from "react";
 
 import {
@@ -14,6 +16,7 @@ import {
 import { close, downloadOutline, ellipsisVertical } from "ionicons/icons";
 
 import { File } from "@lib/files/structures";
+import { useEffectOnce } from "@lib/hooks";
 import { useFileDownload } from "@lib/hooks/file-download";
 import { mimetypeToIcon } from "@lib/icons";
 import { getPreviewKind } from "@lib/preview/kind";
@@ -49,9 +52,28 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
         { onBeforeAction: onClose, includeDownload: false },
     );
 
-    // Refs
+    // References
     /** Complete, decrypted file data, if a preview loaded it; reused when downloading */
     const loadedBlob = useRef<Blob | null>(null);
+
+    // Effects
+    useEffectOnce(() => {
+        // Allow landscape orientation for better preview experience
+        // TODO: Perhaps the better way is just to design a landscape UI
+        if (Capacitor.isNativePlatform()) {
+            // Unlock screen orientation
+            ScreenOrientation.unlock().catch((error: Error) => {
+                console.warn(error);
+            });
+
+            return () => {
+                // Lock screen orientation to portrait
+                ScreenOrientation.lock({ orientation: "portrait" }).catch((error: Error) => {
+                    console.warn(error);
+                });
+            };
+        }
+    });
 
     // Render
     const mimetype = getMIMEType(file.name);
