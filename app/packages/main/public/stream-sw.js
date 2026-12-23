@@ -128,7 +128,7 @@ function playerHTML(token) {
         </style>
     </head>
     <body>
-        <video controls playsinline preload="metadata" controlslist="nodownload" src="${src}"></video>
+        <video controls playsinline autoplay preload="metadata" controlslist="nodownload" src="${src}"></video>
         <script>
             const video = document.querySelector("video");
             const send = (event, detail) => parent.postMessage(

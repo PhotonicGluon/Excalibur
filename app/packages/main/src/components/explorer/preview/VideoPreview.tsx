@@ -72,6 +72,7 @@ const VideoElement: React.FC<{ src: string; onReady?: () => void; onError: () =>
         src={src}
         controls
         playsInline
+        autoPlay
         preload="metadata"
         controlsList="nodownload"
         onLoadedMetadata={onReady}
