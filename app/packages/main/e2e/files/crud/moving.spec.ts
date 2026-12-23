@@ -7,7 +7,6 @@ import {
     createFolder,
     expectItemToExist,
     expectItemToNotExist,
-    expectToast,
     goBack,
     item,
     openFolder,
@@ -100,18 +99,11 @@ test.describe("Moving Operations", () => {
         const nestedFolderName = await createFolder(page);
         await goBack(page);
 
-        // Try to move the folder into the nested folder
+        // The folder cannot be opened in the move dialog, so its descendants cannot be chosen
         await selectItemOption(page, folderName, "Move");
         await item(page, folderName, "#move-modal").click();
-        await item(page, nestedFolderName, "#move-modal").click();
-        await confirmMove(page);
-
-        // Should be rejected
-        await expectToast(
-            page,
-            "Failed to move item: Cannot move root directory, or move a directory into itself or one of its subdirectories",
-            "danger",
-        );
+        await page.waitForTimeout(500); // Give a wrongly-started navigation some time
+        await expect(item(page, nestedFolderName, "#move-modal")).toHaveCount(0);
         await page.locator("#move-modal-close").click();
 
         // Folder should still be where it was

@@ -85,7 +85,10 @@ test.describe("Folder Name Collisions", () => {
         await expect(item(page, name)).toHaveCount(1);
 
         await _moveItemInto(page, name, destName);
-        await expectToast(page, "Failed to move item: Item with name already exists at destination", "danger");
+        await expect(page.locator(".alert-head")).toHaveText("Name conflicts");
+        await expect(page.locator(".alert-message")).toContainText(name);
+        await expect(page.locator(".alert-button-group button", { hasText: "Skip conflicts" })).toHaveCount(0);
+        await page.locator(".alert-button-group button", { hasText: "Cancel" }).click();
         await page.locator("#move-modal-close").click();
 
         // The item should still be where it was
