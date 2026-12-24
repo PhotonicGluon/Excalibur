@@ -114,6 +114,22 @@ describe("streaming Service Worker", () => {
         expect(looping).toMatch(/<video[^>]*\sloop[\s>]/);
     });
 
+    test("shows audio in an <audio> element, with looping capabilities", async () => {
+        const html = await (await fetchFromWorker("/__stream/player?token=abc123&kind=audio"))!.text();
+        expect(html).toMatch(/<audio[^>]*src="\/__stream\/media\/abc123"/);
+        expect(html).not.toContain("<video");
+        expect(html).not.toMatch(/<audio[^>]*\sautoplay[\s>]/);
+        expect(html).not.toMatch(/<audio[^>]*\sloop[\s>]/);
+
+        const looping = await (await fetchFromWorker("/__stream/player?token=abc123&kind=audio&loop=1"))!.text();
+        expect(looping).toMatch(/<audio[^>]*\sloop[\s>]/);
+    });
+
+    test("plays video as soon as it can", async () => {
+        const html = await (await fetchFromWorker("/__stream/player?token=abc123&kind=other"))!.text();
+        expect(html).toMatch(/<video[^>]*\sautoplay[\s>]/);
+    });
+
     test("only allows its parent window to change whether the video loops", async () => {
         const html = await (await fetchFromWorker("/__stream/player?token=abc123"))!.text();
         const script = /<script>([\s\S]*)<\/script>/.exec(html)![1];

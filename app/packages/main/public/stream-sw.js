@@ -7,7 +7,8 @@
  * path, i.e. the player pages it generates itself; the rest of the app is untouched (no caching,
  * no offline behaviour). It serves:
  *
- * - `/__stream/player?token=<token>[&loop=1]`: a small HTML page with a <video> element.
+ * - `/__stream/player?token=<token>[&kind=audio][&loop=1]`: a small HTML page with a <video> or
+ *   <audio> element.
  *      - Being in scope, the HTML page is controlled by this worker, so any media requests it
  *        receives come here.
  *      - It is shown in an `<iframe>` element.
@@ -102,15 +103,20 @@ function _escapeAttribute(value) {
 /**
  * Builds the player page for a stream.
  *
- * The page loops the video if `loop` is set; the parent window can change that later by posting
+ * Video autoplays as soon as it can; audio waits for the user.
+ *
+ * The page loops playback if `loop` is set; the parent window can change that later by posting
  * `{ type: "stream-player-control", loop }` to it.
  *
  * @param {string} token the stream's token
- * @param {boolean} loop whether to loop the video from the start
+ * @param {boolean} loop whether to loop from the start
+ * @param {boolean} audio whether the stream is audio, rather than video
  * @returns {string} the HTML
  */
-function playerHTML(token, loop) {
+function playerHTML(token, loop, audio) {
     const src = _escapeAttribute(`/__stream/media/${encodeURIComponent(token)}`);
+    const tag = audio ? "audio" : "video";
+    const attributes = audio ? "controls" : "controls playsinline autoplay";
     return `<!DOCTYPE html>
 <html>
     <head>
@@ -131,18 +137,29 @@ function playerHTML(token, loop) {
                 height: 100%;
                 object-fit: contain;
             }
+
+            body.audio {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            audio {
+                width: calc(100% - 2rem);
+                max-width: 36rem;
+            }
         </style>
     </head>
-    <body>
-        <video controls playsinline autoplay ${loop ? " loop" : ""} preload="metadata" controlslist="nodownload" src="${src}"></video>
+    <body class="${tag}">
+        <${tag} ${attributes}${loop ? " loop" : ""} preload="metadata" controlslist="nodownload" src="${src}"></${tag}>
         <script>
-            const video = document.querySelector("video");
+            const media = document.querySelector("video, audio");
             const send = (event, detail) =>
                 parent.postMessage({ type: "stream-player", event, detail }, location.origin);
 
             for (const name of ["loadedmetadata", "canplay", "playing", "waiting", "seeking", "seeked", "ended"]) {
-                video.addEventListener(name, () =>
-                    send(name, { currentTime: video.currentTime, duration: video.duration }),
+                media.addEventListener(name, () =>
+                    send(name, { currentTime: media.currentTime, duration: media.duration }),
                 );
             }
 
@@ -154,12 +171,12 @@ function playerHTML(token, loop) {
 
                 const data = event.data || {};
                 if (data.type === "stream-player-control" && typeof data.loop === "boolean") {
-                    video.loop = data.loop;
+                    media.loop = data.loop;
                 }
             });
 
-            video.addEventListener("error", () =>
-                send("error", { code: video.error && video.error.code, message: video.error && video.error.message }),
+            media.addEventListener("error", () =>
+                send("error", { code: media.error && media.error.code, message: media.error && media.error.message }),
             );
         </script>
     </body>
@@ -271,9 +288,12 @@ sw.addEventListener("fetch", (event) => {
     if (url.pathname === "/__stream/player") {
         const token = url.searchParams.get("token") ?? "";
         event.respondWith(
-            new Response(playerHTML(token, url.searchParams.get("loop") === "1"), {
-                headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
-            }),
+            new Response(
+                playerHTML(token, url.searchParams.get("loop") === "1", url.searchParams.get("kind") === "audio"),
+                {
+                    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+                },
+            ),
         );
         return;
     }
