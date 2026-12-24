@@ -5,22 +5,13 @@ import { useExplorerContext } from "@components/explorer/context";
 import { useSelectionDownload } from "@components/explorer/download";
 import { useSelection } from "@components/explorer/selection/context";
 
-interface ContainerProps {
-    isJobsDialogOpen: boolean;
-}
-
-const SelectionToolbar: React.FC<ContainerProps> = (props) => {
+const SelectionToolbar: React.FC = () => {
     // Contexts
     const selection = useSelection();
     const explorerContext = useExplorerContext();
 
     // Hooks
     const downloadSelection = useSelectionDownload();
-
-    // Render
-    if (!selection.enabled) {
-        return null;
-    }
 
     const count = selection.ids.size;
     const allSelected = count > 0 && count === selection.items.length;
@@ -33,8 +24,12 @@ const SelectionToolbar: React.FC<ContainerProps> = (props) => {
     }
 
     // Rendering
+    if (!selection.enabled) {
+        return null;
+    }
+
     return (
-        <IonFooter id="selection-toolbar" className={props.isJobsDialogOpen ? "mb-16" : ""}>
+        <IonFooter id="selection-toolbar">
             <IonToolbar>
                 <IonButtons slot="end">
                     <IonButton

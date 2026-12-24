@@ -611,7 +611,7 @@ const FileExplorer: React.FC = () => {
                             </IonContent>
 
                             {/* Selection toolbar */}
-                            <SelectionToolbar isJobsDialogOpen={showJobsModal} />
+                            <SelectionToolbar />
                         </selectionContext.Provider>
                     </explorerContext.Provider>
                 </ProvideJobs>

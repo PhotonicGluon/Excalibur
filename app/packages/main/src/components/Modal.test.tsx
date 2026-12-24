@@ -22,9 +22,18 @@ describe("<Modal />", () => {
         );
     }
 
-    const TestModal = (props: { isShown: boolean; setIsShown: React.Dispatch<React.SetStateAction<boolean>> }) => {
+    const TestModal = (props: {
+        className?: string;
+        isShown: boolean;
+        setIsShown: React.Dispatch<React.SetStateAction<boolean>>;
+    }) => {
         return (
-            <Modal isShown={props.isShown} setIsShown={props.setIsShown} header={<h1 id="header-test">Test Header</h1>}>
+            <Modal
+                className={props.className}
+                isShown={props.isShown}
+                setIsShown={props.setIsShown}
+                header={<h1 id="header-test">Test Header</h1>}
+            >
                 <span id="child-test" style={{ display: "block" }}>
                     Test Child
                 </span>
@@ -32,10 +41,11 @@ describe("<Modal />", () => {
         );
     };
 
-    it("should render with header and children", async () => {
-        await renderComponent(<TestModal isShown={true} setIsShown={() => {}} />);
+    it("should render with className, header and children", async () => {
+        await renderComponent(<TestModal className="test-class" isShown={true} setIsShown={() => {}} />);
 
         await expect.element(page.getByCss("ion-modal")).toBeVisible();
+        await expect.element(page.getByCss("ion-modal")).toHaveClass("test-class");
         await expect.element(page.getByCss("#header-test")).toBeVisible();
         await expect.element(page.getByCss("#child-test")).not.toBeInTheDocument();
     });
@@ -75,7 +85,8 @@ describe("<Modal />", () => {
                     page
                         .getByCss("ion-modal")
                         .elements()
-                        .some((el) => el.checkVisibility()),
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        .some((el: any) => el.checkVisibility()),
                 )
                 .toBe(false);
         });
@@ -88,7 +99,8 @@ describe("<Modal />", () => {
                     page
                         .getByCss("ion-modal")
                         .elements()
-                        .some((el) => el.checkVisibility()),
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        .some((el: any) => el.checkVisibility()),
                 )
                 .toBe(false);
         });

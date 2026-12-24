@@ -54,7 +54,7 @@ const Harness: React.FC<{ path: string }> = ({ path }) => {
             <button id="toggle-a" onClick={() => selection.toggle("a")} />
             <explorerContext.Provider value={{ onDeleteMany, onMoveMany } as unknown as ExplorerContext}>
                 <selectionContext.Provider value={selection}>
-                    <SelectionToolbar isJobsDialogOpen={false} />
+                    <SelectionToolbar />
                 </selectionContext.Provider>
             </explorerContext.Provider>
         </IonApp>
