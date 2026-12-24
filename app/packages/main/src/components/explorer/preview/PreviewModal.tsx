@@ -28,8 +28,8 @@ import { useItemActionsMenu } from "@components/explorer/ItemActionsMenu";
 import { useSettings } from "@components/settings/context";
 
 import ImagePreview from "./ImagePreview";
+import MediaPreview from "./MediaPreview";
 import TextPreview from "./TextPreview";
-import VideoPreview from "./VideoPreview";
 import { PreviewUnavailable } from "./states-components";
 
 interface ContainerProps {
@@ -96,10 +96,12 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                 <ImagePreview file={file} onLoaded={(blob) => (loadedBlob.current = blob)} onDownload={onDownload} />
             );
             break;
+        case "audio":
         case "video":
             body = (
-                <VideoPreview
+                <MediaPreview
                     file={file}
+                    kind={kind}
                     onLoaded={(blob) => (loadedBlob.current = blob)}
                     onDownload={onDownload}
                     loop={loop}
@@ -136,10 +138,10 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                         </div>
                     </div>
                     <IonButtons slot="end">
-                        {kind === "video" && (
+                        {(kind === "audio" || kind === "video") && (
                             <IonButton
                                 onClick={() => setLoop((value) => !value)}
-                                aria-label={loop ? "Stop looping video" : "Loop video"}
+                                aria-label={loop ? `Stop looping ${kind}` : `Loop ${kind}`}
                                 color={loop ? "primary" : undefined}
                                 data-testid="preview-loop"
                             >

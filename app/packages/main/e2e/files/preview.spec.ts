@@ -13,6 +13,9 @@ const PNG = Buffer.from(
 /** A 10-second test video */
 const VIDEO = readFileSync(new URL("../assets/sample-video.webm", import.meta.url));
 
+/** A 10-second test audio */
+const AUDIO = readFileSync(new URL("../assets/sample-audio.ogg", import.meta.url));
+
 test.beforeEach(async ({ page, account }) => {
     await login(page, account.username, account.password);
 });
@@ -55,11 +58,13 @@ test.describe("File previews", () => {
         await uploadFileWithContent(page, imageName, PNG);
         await uploadFileWithContent(page, textName, Buffer.from("x".repeat(100 * 1024)));
 
-        // Turn image auto-loading off, and shorten text previews
+        // Update settings
         await page.goto("/settings/operations");
         await waitForPageTransition(page);
         for (const [id, option] of [
             ["#preview-image-auto-load-limit", "Off (always ask)"],
+            ["#preview-audio-full-load-limit", "5 MiB"],
+            ["#preview-video-full-load-limit", "20 MiB"],
             ["#preview-text-snippet-size", "16 KiB"],
         ]) {
             await page.locator(id).click();
@@ -67,9 +72,16 @@ test.describe("File previews", () => {
             await expect(page.locator("ion-select-popover")).toHaveCount(0);
         }
 
-        // Settings kept across reloads
+        // Full-load limits kept across reloads
         await login(page, account.username, account.password);
         await expect(item(page, imageName)).toBeVisible();
+
+        expect(await page.evaluate(() => localStorage.getItem("CapacitorStorage.previewAudioFullLoadLimit"))).toBe(
+            "5242880",
+        );
+        expect(await page.evaluate(() => localStorage.getItem("CapacitorStorage.previewVideoFullLoadLimit"))).toBe(
+            "20971520",
+        );
 
         // Images wait for the user to ask
         await item(page, imageName).click();
@@ -181,6 +193,55 @@ test.describe("File previews", () => {
         // Turning it off again stops looping
         await modal.getByRole("button", { name: "Stop looping video", exact: true }).click();
         await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.loop)).toBe(false);
+    });
+
+    test("should stream audio", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.ogg`;
+        await uploadFileWithContent(page, fileName, AUDIO);
+
+        const downloads: (string | null)[] = [];
+        page.on("request", (request) => {
+            if (request.url().includes("/files/download/")) downloads.push(request.headers()["range"] ?? null);
+        });
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByTestId("preview-audio-player")).toBeVisible();
+        const audio = page.frameLocator('[data-testid="preview-audio-player"]').locator("audio");
+        await expect
+            .poll(() => audio.evaluate((a: HTMLAudioElement) => a.readyState), { timeout: 20_000 })
+            .toBeGreaterThanOrEqual(1);
+        const duration = await audio.evaluate((a: HTMLAudioElement) => a.duration);
+        expect(duration).toBeGreaterThan(9);
+        expect(duration).toBeLessThan(11);
+        expect(await audio.evaluate((a: HTMLAudioElement) => [a.paused, a.currentTime])).toEqual([true, 0]);
+
+        // Seeking works
+        await audio.evaluate(
+            (a: HTMLAudioElement, t) =>
+                new Promise<void>((resolve) => {
+                    a.addEventListener("seeked", () => resolve(), { once: true });
+                    a.currentTime = t;
+                }),
+            duration * 0.8,
+        );
+
+        // Looping
+        await modal.getByRole("button", { name: "Loop audio", exact: true }).click();
+        await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.loop)).toBe(true);
+        await audio.evaluate((a: HTMLAudioElement, t) => {
+            a.currentTime = t;
+            a.muted = true;
+            return a.play();
+        }, duration - 0.5);
+        await expect
+            .poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime), { timeout: 10_000 })
+            .toBeLessThan(1);
+        expect(await audio.evaluate((a: HTMLAudioElement) => a.paused)).toBe(false);
+
+        // Only ranges of the file were fetched
+        expect(downloads.length).toBeGreaterThan(0);
+        expect(downloads.every((range) => range !== null && /^bytes=\d+-\d+$/.test(range))).toBe(true);
     });
 
     test("should say that other files cannot be previewed", async ({ page }) => {

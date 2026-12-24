@@ -26,7 +26,10 @@ const STREAMING_UNAVAILABLE_MESSAGES: Record<StreamingUnsupportedReason, string>
     "size-mismatch": "Streaming unavailable: the file's encrypted header doesn't match its listed size.",
 };
 
-type VideoState =
+/** The kinds of media that can be previewed */
+export type MediaKind = "video" | "audio";
+
+type MediaState =
     | { status: "unsupported-format" } // The device cannot play this format
     | { status: "opening" }
     | { status: "streaming"; kind: StreamHandle["kind"]; url: string }
@@ -37,23 +40,25 @@ type VideoState =
     | { status: "unplayable" }; // Loaded, but the player could not play it
 
 interface ContainerProps {
-    /** The video to preview */
+    /** The file to preview */
     file: File;
-    /** Called with the complete video (once loaded) */
+    /** What the file holds */
+    kind: MediaKind;
+    /** Called with the complete file (once loaded) */
     onLoaded: (blob: Blob) => void;
-    /** Called when the user asks to download the video */
+    /** Called when the user asks to download the file */
     onDownload: () => void;
-    /** Whether to loop the video */
+    /** Whether to loop playback */
     loop: boolean;
 }
 
-function getVideoMIMEType(filename: string): string | null {
+function getPlayableMIMEType(filename: string, kind: MediaKind): string | null {
     const rawMIME = getMIMEType(filename);
     if (!rawMIME) {
         return null;
     }
 
-    const canPlay = document.createElement("video").canPlayType(rawMIME);
+    const canPlay = document.createElement(kind).canPlayType(rawMIME);
     return canPlay ? rawMIME : null;
 }
 
@@ -73,33 +78,49 @@ const PlayerSpinner: React.FC = () => (
     </div>
 );
 
-const VideoElement: React.FC<{ src: string; loop: boolean; onReady?: () => void; onError: () => void }> = (props) => (
-    <video
-        data-testid="preview-video"
-        className="h-full w-full bg-black object-contain"
-        src={props.src}
-        controls
-        playsInline
-        autoPlay
-        loop={props.loop}
-        preload="metadata"
-        controlsList="nodownload"
-        onLoadedMetadata={props.onReady}
-        onError={props.onError}
-    />
-);
+interface MediaElementProps {
+    kind: MediaKind;
+    src: string;
+    loop: boolean;
+    onReady?: () => void;
+    onError: () => void;
+}
 
-const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, loop }) => {
+const MediaElement: React.FC<MediaElementProps> = ({ kind, src, loop, onReady, onError }) => {
+    const props = {
+        "data-testid": `preview-${kind}`,
+        src,
+        controls: true,
+        loop,
+        preload: "metadata",
+        controlsList: "nodownload",
+        onLoadedMetadata: onReady,
+        onError,
+    };
+
+    if (kind === "audio") {
+        return (
+            <div className="flex h-full w-full items-center justify-center bg-black p-4">
+                <audio {...props} className="w-full max-w-xl" />
+            </div>
+        );
+    }
+    return <video {...props} className="h-full w-full bg-black object-contain" playsInline autoPlay />;
+};
+
+const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownload, loop }) => {
     // Contexts
     const auth = useAuth();
     const settings = useSettings();
 
     // States
-    const [fullLoadLimit] = useState(settings.previewVideoFullLoadLimit);
+    const [fullLoadLimit] = useState(() =>
+        kind === "audio" ? settings.previewAudioFullLoadLimit : settings.previewVideoFullLoadLimit,
+    );
 
-    const [mime] = useState(() => getVideoMIMEType(file.name));
+    const [mime] = useState(() => getPlayableMIMEType(file.name, kind));
 
-    const [state, setState] = useState<VideoState>(mime ? { status: "opening" } : { status: "unsupported-format" });
+    const [state, setState] = useState<MediaState>(mime ? { status: "opening" } : { status: "unsupported-format" });
     const [mode, setMode] = useState<"stream" | "full">("stream");
 
     const [attempt, setAttempt] = useState(0);
@@ -130,10 +151,15 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
                 }
 
                 let url = handle.url;
-                if (handle.kind === "player" && loopRef.current) {
-                    // Include the loop parameter in the URL
+                if (handle.kind === "player" && (kind === "audio" || loopRef.current)) {
+                    // Tell the player page what to show, and how
                     const playerURL = new URL(url, window.location.href);
-                    playerURL.searchParams.set("loop", "1");
+                    if (kind === "audio") {
+                        playerURL.searchParams.set("kind", kind);
+                    }
+                    if (loopRef.current) {
+                        playerURL.searchParams.set("loop", "1");
+                    }
                     url = playerURL.pathname + playerURL.search;
                 }
                 setState({ status: "streaming", kind: handle.kind, url });
@@ -162,7 +188,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
             controller.abort();
             handle?.close();
         };
-    }, [auth, file.id, file.name, file.size, fullLoadLimit, mime, mode, attempt]);
+    }, [auth, file.id, file.name, file.size, fullLoadLimit, kind, mime, mode, attempt]);
 
     useEffect(() => {
         // Loading the whole file
@@ -194,7 +220,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
             }
         };
 
-        // `onLoaded` is deliberately left out; a new callback should not reload the video
+        // `onLoaded` is deliberately left out; a new callback should not reload the file
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [auth, file.id, mime, mode, attempt]);
 
@@ -242,7 +268,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
         case "unsupported-format":
             return (
                 <PreviewUnavailable
-                    reason="This video format isn't supported on this device."
+                    reason={`This ${kind} format isn't supported on this device.`}
                     onDownload={onDownload}
                 />
             );
@@ -251,7 +277,7 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
         case "fallback":
             return (
                 <PreviewLoadButton
-                    label={`Load video (${bytesToHumanReadable(file.size, settings.fileSizeUnits)})`}
+                    label={`Load ${kind} (${bytesToHumanReadable(file.size, settings.fileSizeUnits)})`}
                     note={STREAMING_UNAVAILABLE_MESSAGES[state.reason]}
                     onLoad={() => {
                         setState({ status: "loading", progress: null });
@@ -264,16 +290,24 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
         case "error":
             return <PreviewError message={state.message} onRetry={onRetry} />;
         case "unplayable":
-            return <PreviewUnavailable reason="Couldn't play video." onDownload={onDownload} />;
+            return <PreviewUnavailable reason={`Couldn't play ${kind}.`} onDownload={onDownload} />;
         case "full":
-            return <VideoElement src={state.url} loop={loop} onError={() => setState({ status: "unplayable" })} />;
+            return (
+                <MediaElement
+                    kind={kind}
+                    src={state.url}
+                    loop={loop}
+                    onError={() => setState({ status: "unplayable" })}
+                />
+            );
     }
 
     if (state.kind === "media") {
-        // Streamed straight to the <video> element (Electron's custom stream protocol)
+        // Streamed straight to the media element (Electron's custom stream protocol)
         return (
             <div className="relative h-full w-full bg-black">
-                <VideoElement
+                <MediaElement
+                    kind={kind}
                     src={state.url}
                     loop={loop}
                     onReady={() => setPlayerReady(true)}
@@ -288,8 +322,8 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
         <div className="relative h-full w-full bg-black">
             <iframe
                 ref={iframeRef}
-                data-testid="preview-video-player"
-                title={`Video player for ${file.name}`}
+                data-testid={`preview-${kind}-player`}
+                title={`${kind.charAt(0).toUpperCase() + kind.slice(1)} player for ${file.name}`}
                 className="h-full w-full border-0"
                 src={state.url}
                 allow="fullscreen; autoplay; picture-in-picture"
@@ -300,4 +334,4 @@ const VideoPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload, lo
     );
 };
 
-export default VideoPreview;
+export default MediaPreview;

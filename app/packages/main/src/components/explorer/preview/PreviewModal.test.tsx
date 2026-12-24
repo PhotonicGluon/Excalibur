@@ -145,7 +145,7 @@ describe("<PreviewModal />", () => {
         await expect.element(page.getByText("1.23 kB", { exact: false })).toBeInTheDocument();
     });
 
-    describe("text files", () => {
+    describe("text", () => {
         it("shows the whole text of a small file", async () => {
             downloadAndDecryptHead.mockResolvedValue({
                 data: encode("hello\nworld"),
@@ -234,7 +234,7 @@ describe("<PreviewModal />", () => {
         });
     });
 
-    describe("images", () => {
+    describe("image", () => {
         it("loads a small image automatically, and reuses it when downloading", async () => {
             const blob = new Blob([PNG_BYTES]);
             downloadAndDecrypt.mockResolvedValue(blob);
@@ -288,7 +288,100 @@ describe("<PreviewModal />", () => {
         });
     });
 
-    describe("videos", () => {
+    describe("audio", () => {
+        async function streamSampleAudio() {
+            const audio = await (await fetch("/e2e/assets/sample-audio.ogg")).blob();
+            const url = URL.createObjectURL(audio);
+            openReader.mockResolvedValue({ size: audio.size });
+            startStream.mockResolvedValue({ kind: "media", url, close: vi.fn() });
+            return { url, size: audio.size };
+        }
+
+        const element = () => page.getByTestId("preview-audio").element() as HTMLAudioElement;
+
+        it("streams through the player page, told to show audio", async () => {
+            const reader = { size: 1234 };
+            openReader.mockResolvedValue(reader);
+            startStream.mockResolvedValue({ kind: "player", url: "/__stream/player?token=abc", close: vi.fn() });
+            await renderModal(makeFile("song.mp3", 1234));
+
+            await expect
+                .element(page.getByTestId("preview-audio-player"))
+                .toHaveAttribute("src", "/__stream/player?token=abc&kind=audio");
+            expect(startStream).toHaveBeenCalledWith(reader, "audio/mpeg");
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+        });
+
+        it("waits for the user to play a media-URL stream", async () => {
+            const { url, size } = await streamSampleAudio();
+            try {
+                await renderModal(makeFile("song.ogg", size));
+                await expect.element(page.getByTestId("preview-audio")).toHaveAttribute("src", url);
+                await expect.poll(() => element().readyState).toBeGreaterThanOrEqual(1);
+                await expect.poll(() => document.querySelector("ion-modal ion-spinner")).toBeNull();
+                expect(element().autoplay).toBe(false);
+                expect(element().paused).toBe(true);
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        it("can loop", async () => {
+            const { url, size } = await streamSampleAudio();
+            try {
+                await renderModal(makeFile("song.ogg", size));
+                await expect.element(page.getByTestId("preview-audio")).toHaveAttribute("src", url);
+
+                await page.getByRole("button", { name: "Loop audio", exact: true }).click();
+                await expect.poll(() => element().loop).toBe(true);
+                await page.getByRole("button", { name: "Stop looping audio", exact: true }).click();
+                await expect.poll(() => element().loop).toBe(false);
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        it("loads unstreamable audio in full automatically under its own limit", async () => {
+            openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
+            downloadAndDecrypt.mockResolvedValue(new Blob(["not really audio"]));
+            await renderModal(makeFile("song.mp3", 1000), {
+                settings: { previewAudioFullLoadLimit: 5_242_880 },
+            });
+
+            await expect.poll(() => downloadAndDecrypt).toHaveBeenCalledOnce();
+            await expect.element(page.getByText("Couldn't play audio.")).toBeInTheDocument();
+        });
+
+        it("asks before loading audio over its limit", async () => {
+            openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
+            downloadAndDecrypt.mockResolvedValue(new Blob(["not really audio"]));
+            await renderModal(makeFile("song.mp3", 30_000_000), {
+                settings: { previewAudioFullLoadLimit: 5_242_880 },
+            });
+
+            const loadButton = page.getByRole("button", { name: "Load audio (30.00 MB)" });
+            await expect.element(loadButton).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+
+            await loadButton.click();
+            await expect.poll(() => downloadAndDecrypt).toHaveBeenCalledOnce();
+        });
+
+        it("says when the device cannot play the format", async () => {
+            const canPlayType = vi.spyOn(HTMLMediaElement.prototype, "canPlayType").mockReturnValue("");
+            try {
+                await renderModal(makeFile("song.mp3"));
+                await expect
+                    .element(page.getByText("This audio format isn't supported on this device."))
+                    .toBeInTheDocument();
+                expect(openReader).not.toHaveBeenCalled();
+            } finally {
+                canPlayType.mockRestore();
+            }
+        });
+    });
+
+    describe("video", () => {
         it("streams a video through the player page", async () => {
             const reader = { size: 1234 };
             const close = vi.fn();
