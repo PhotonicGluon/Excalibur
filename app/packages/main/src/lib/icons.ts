@@ -59,9 +59,11 @@ const MIMETYPE_TO_ICON: Record<string, IconName> = {
 
     // Audio
     "audio/aac": "musicalNotes",
+    "audio/mp4": "musicalNotes",
     "audio/mpeg": "musicalNotes",
     "audio/ogg": "musicalNotes",
     "audio/wav": "musicalNotes",
+    "audio/webm": "musicalNotes",
 
     // Images
     "image/apng": "images", // Animated Portable Network Graphics (APNG)

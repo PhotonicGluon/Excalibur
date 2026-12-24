@@ -1,6 +1,6 @@
 import { getMIMEType } from "@lib/util/mime";
 
-export type PreviewKind = "text" | "image" | "video" | "none";
+export type PreviewKind = "text" | "image" | "video" | "audio" | "none";
 
 /** Non-`text/*` MIME types whose content is actually human-readable text */
 const TEXT_MIME_TYPES = new Set([
@@ -59,6 +59,22 @@ const IMAGE_MIME_TYPES = new Set([
 const VIDEO_MIME_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 
 /**
+ * Possible audio MIME types.
+ *
+ * Whether they can actually be played depends on the platform and browser/WebView configuration,
+ * and will be checked at runtime.
+ */
+const AUDIO_MIME_TYPES = new Set([
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/aac",
+    "audio/ogg",
+    "audio/wav",
+    "audio/webm",
+    "audio/flac",
+]);
+
+/**
  * Determines which kind of preview to show for a file.
  *
  * @param name the file name
@@ -68,14 +84,25 @@ const VIDEO_MIME_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime"])
 export function getPreviewKind(name: string, mimetype?: string | null): PreviewKind {
     const mime = (mimetype ?? getMIMEType(name) ?? "").toLowerCase();
 
-    if (IMAGE_MIME_TYPES.has(mime)) return "image";
-    if (VIDEO_MIME_TYPES.has(mime)) return "video";
-    if (mime.startsWith("text/") || TEXT_MIME_TYPES.has(mime)) return "text";
+    if (IMAGE_MIME_TYPES.has(mime)) {
+        return "image";
+    }
+    if (VIDEO_MIME_TYPES.has(mime)) {
+        return "video";
+    }
+    if (AUDIO_MIME_TYPES.has(mime)) {
+        return "audio";
+    }
+    if (mime.startsWith("text/") || TEXT_MIME_TYPES.has(mime)) {
+        return "text";
+    }
 
     // Fall back to the extension (or the whole name for dotfiles like `.gitignore`)
     const lastDot = name.lastIndexOf(".");
     const extension = lastDot === -1 ? "" : name.slice(lastDot + 1).toLowerCase();
-    if (extension && TEXT_EXTENSIONS.has(extension)) return "text";
+    if (extension && TEXT_EXTENSIONS.has(extension)) {
+        return "text";
+    }
 
     return "none";
 }
