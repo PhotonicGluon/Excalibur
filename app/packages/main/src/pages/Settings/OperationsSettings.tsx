@@ -25,6 +25,7 @@ import {
     CryptoChunkSizeExponent,
     DEFAULT_SETTINGS_VALUES,
     FileReadChunkSize,
+    PreviewAudioFullLoadLimit,
     PreviewImageAutoLoadLimit,
     PreviewTextSnippetSize,
     PreviewVideoFullLoadLimit,
@@ -53,6 +54,9 @@ const OperationsSettings: React.FC = () => {
     const [previewVideoFullLoadLimit, setPreviewVideoFullLoadLimit] = useState<PreviewVideoFullLoadLimit>(
         settings.previewVideoFullLoadLimit,
     );
+    const [previewAudioFullLoadLimit, setPreviewAudioFullLoadLimit] = useState<PreviewAudioFullLoadLimit>(
+        settings.previewAudioFullLoadLimit,
+    );
     const [previewTextSnippetSize, setPreviewTextSnippetSize] = useState<PreviewTextSnippetSize>(
         settings.previewTextSnippetSize,
     );
@@ -70,6 +74,7 @@ const OperationsSettings: React.FC = () => {
             cryptoKeyStrength: newSettings.cryptoKeyStrength,
             cryptoChunkSizeExponent: newSettings.cryptoChunkSizeExponent,
             previewImageAutoLoadLimit: newSettings.previewImageAutoLoadLimit,
+            previewAudioFullLoadLimit: newSettings.previewAudioFullLoadLimit,
             previewVideoFullLoadLimit: newSettings.previewVideoFullLoadLimit,
             previewTextSnippetSize: newSettings.previewTextSnippetSize,
         };
@@ -240,6 +245,30 @@ const OperationsSettings: React.FC = () => {
                                     const newLimit = parseInt(e.detail.value) as PreviewImageAutoLoadLimit;
                                     setPreviewImageAutoLoadLimit(newLimit);
                                     updateSettings({ ...settings, previewImageAutoLoadLimit: newLimit });
+                                }}
+                            >
+                                <IonSelectOption value="0">Off (Always Ask)</IonSelectOption>
+                                <IonSelectOption value="5242880">5 MiB</IonSelectOption>
+                                <IonSelectOption value="10485760">10 MiB</IonSelectOption>
+                                <IonSelectOption value="20971520">20 MiB</IonSelectOption>
+                                <IonSelectOption value="52428800">50 MiB</IonSelectOption>
+                                <IonSelectOption value="104857600">100 MiB</IonSelectOption>
+                            </IonSelect>
+                        }
+                    />
+                    <SettingsItem
+                        label={<IonLabel>Fully Load Un-streamable Audio Up To</IonLabel>}
+                        input={
+                            <IonSelect
+                                id="preview-audio-full-load-limit"
+                                interface="popover"
+                                fill="outline"
+                                placeholder="Select size"
+                                value={previewAudioFullLoadLimit.toString()}
+                                onIonChange={(e) => {
+                                    const newLimit = parseInt(e.detail.value) as PreviewAudioFullLoadLimit;
+                                    setPreviewAudioFullLoadLimit(newLimit);
+                                    updateSettings({ ...settings, previewAudioFullLoadLimit: newLimit });
                                 }}
                             >
                                 <IonSelectOption value="0">Off (Always Ask)</IonSelectOption>

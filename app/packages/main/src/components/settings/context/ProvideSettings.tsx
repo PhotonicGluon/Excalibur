@@ -8,6 +8,7 @@ import {
     FileReadChunkSize,
     FileSizeUnits,
     IconStyle,
+    PreviewAudioFullLoadLimit,
     PreviewImageAutoLoadLimit,
     PreviewTextSnippetSize,
     PreviewVideoFullLoadLimit,
@@ -50,6 +51,9 @@ function useProvideSettings(): SettingsProvider {
     const [previewImageAutoLoadLimit, setPreviewImageAutoLoadLimit] = useState<PreviewImageAutoLoadLimit>(
         DEFAULT_SETTINGS_VALUES.previewImageAutoLoadLimit,
     );
+    const [previewAudioFullLoadLimit, setPreviewAudioFullLoadLimit] = useState<PreviewAudioFullLoadLimit>(
+        DEFAULT_SETTINGS_VALUES.previewAudioFullLoadLimit,
+    );
     const [previewVideoFullLoadLimit, setPreviewVideoFullLoadLimit] = useState<PreviewVideoFullLoadLimit>(
         DEFAULT_SETTINGS_VALUES.previewVideoFullLoadLimit,
     );
@@ -74,6 +78,8 @@ function useProvideSettings(): SettingsProvider {
             setCryptoChunkSizeExponent(settings.cryptoChunkSizeExponent);
         if (settings.previewImageAutoLoadLimit !== undefined)
             setPreviewImageAutoLoadLimit(settings.previewImageAutoLoadLimit);
+        if (settings.previewAudioFullLoadLimit !== undefined)
+            setPreviewAudioFullLoadLimit(settings.previewAudioFullLoadLimit);
         if (settings.previewVideoFullLoadLimit !== undefined)
             setPreviewVideoFullLoadLimit(settings.previewVideoFullLoadLimit);
         if (settings.previewTextSnippetSize !== undefined) setPreviewTextSnippetSize(settings.previewTextSnippetSize);
@@ -145,6 +151,12 @@ function useProvideSettings(): SettingsProvider {
                 setPreviewImageAutoLoadLimit(parseInt(value) as PreviewImageAutoLoadLimit);
             }
         });
+        Preferences.get("previewAudioFullLoadLimit").then((value) => {
+            if (value) {
+                console.debug(`Preview audio full-load limit: ${value}`);
+                setPreviewAudioFullLoadLimit(parseInt(value) as PreviewAudioFullLoadLimit);
+            }
+        });
         Preferences.get("previewVideoFullLoadLimit").then((value) => {
             if (value) {
                 console.debug(`Preview video full-load limit: ${value}`);
@@ -184,6 +196,7 @@ function useProvideSettings(): SettingsProvider {
         cryptoKeyStrength,
         cryptoChunkSizeExponent,
         previewImageAutoLoadLimit,
+        previewAudioFullLoadLimit,
         previewVideoFullLoadLimit,
         previewTextSnippetSize,
         // Updates
