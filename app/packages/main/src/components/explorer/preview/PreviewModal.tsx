@@ -151,7 +151,7 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                             </IonNote>
                         </div>
                     </div>
-                    <IonButtons slot="end">
+                    <IonButtons slot="end" className="max-xl:*:[--padding-end:6px] max-xl:*:[--padding-start:6px]">
                         {(kind === "audio" || kind === "video") && (
                             <IonButton
                                 onClick={() => setLoop((value) => !value)}
@@ -164,7 +164,7 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                         )}
                         <IonButton onClick={onDownload} aria-label="Download">
                             <IonIcon icon={downloadOutline} />
-                            <span className="ml-1 hidden md:inline">Download</span>
+                            <span className="ml-1 hidden xl:inline">Download</span>
                         </IonButton>
                         {kind === "pdf" && (
                             <IonButton

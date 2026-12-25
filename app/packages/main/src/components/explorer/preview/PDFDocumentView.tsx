@@ -119,7 +119,9 @@ const PDFDocumentView: React.FC<ContainerProps> = ({ modules, document }) => {
                         size="small"
                         aria-label="Fit width"
                         onClick={() => {
-                            if (viewerRef.current) viewerRef.current.currentScaleValue = "page-width";
+                            if (viewerRef.current) {
+                                viewerRef.current.currentScaleValue = "page-width";
+                            }
                         }}
                     >
                         <IonIcon slot="icon-only" icon={swapHorizontalOutline} />

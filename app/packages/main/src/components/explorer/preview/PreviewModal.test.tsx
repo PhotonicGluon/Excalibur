@@ -148,6 +148,19 @@ describe("<PreviewModal />", () => {
         await expect.element(page.getByText("1.23 kB", { exact: false })).toBeInTheDocument();
     });
 
+    it("leaves room for the file name on a phone, even with every button", async () => {
+        const { innerWidth, innerHeight } = window;
+        await page.viewport(412, 915);
+        try {
+            openReader.mockReturnValue(new Promise(() => {}));
+            await renderModal(makeFile("a-long-video-title-that-may-overflow-oh-no.webm"));
+            const title = page.getByTestId("preview-title");
+            await expect.poll(() => title.element().getBoundingClientRect().width).toBeGreaterThan(60);
+        } finally {
+            await page.viewport(innerWidth, innerHeight);
+        }
+    });
+
     describe("text", () => {
         it("shows the whole text of a small file", async () => {
             downloadAndDecryptHead.mockResolvedValue({
