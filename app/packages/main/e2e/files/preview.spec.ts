@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { makePDF } from "../../src/test/make-pdf";
 import { expect, test } from "../fixtures";
 import { login, waitForPageTransition } from "../support/commands";
 import { item, previewModal, uploadFileWithContent } from "./helpers";
@@ -65,6 +66,7 @@ test.describe("File previews", () => {
             ["#preview-image-auto-load-limit", "Off (always ask)"],
             ["#preview-audio-full-load-limit", "5 MiB"],
             ["#preview-video-full-load-limit", "20 MiB"],
+            ["#preview-pdf-full-load-limit", "50 MiB"],
             ["#preview-text-snippet-size", "16 KiB"],
         ]) {
             await page.locator(id).click();
@@ -81,6 +83,9 @@ test.describe("File previews", () => {
         );
         expect(await page.evaluate(() => localStorage.getItem("CapacitorStorage.previewVideoFullLoadLimit"))).toBe(
             "20971520",
+        );
+        expect(await page.evaluate(() => localStorage.getItem("CapacitorStorage.previewPDFFullLoadLimit"))).toBe(
+            "52428800",
         );
 
         // Images wait for the user to ask
@@ -242,6 +247,53 @@ test.describe("File previews", () => {
         // Only ranges of the file were fetched
         expect(downloads.length).toBeGreaterThan(0);
         expect(downloads.every((range) => range !== null && /^bytes=\d+-\d+$/.test(range))).toBe(true);
+    });
+
+    test("should show a large PDF without fetching all of it", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.pdf`;
+        const pdf = Buffer.from(makePDF(5, { padding: 8_000_000 }));
+        await uploadFileWithContent(page, fileName, pdf);
+
+        // Record the file downloads made while previewing
+        const statuses: number[] = [];
+        let fetched = 0;
+        page.on("response", (response) => {
+            if (!response.url().includes("/files/download/")) return;
+            statuses.push(response.status());
+            const range = /^bytes=(\d+)-(\d+)$/.exec(response.request().headers()["range"] ?? "");
+            fetched += range ? Number(range[2]) - Number(range[1]) + 1 : pdf.length;
+        });
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByTestId("preview-pdf-pages")).toHaveText("/ 5");
+        await expect(modal.getByText("Hello from page 1")).toBeAttached();
+
+        // Jumping to the last page works
+        const pageNumber = modal.getByRole("textbox", { name: "Page number" });
+        await pageNumber.fill("5");
+        await pageNumber.press("Enter");
+        await expect(modal.getByText("Hello from page 5")).toBeInViewport();
+
+        expect(statuses.length).toBeGreaterThan(0);
+        expect(statuses.every((status) => status === 206)).toBe(true);
+        expect(fetched).toBeLessThan(pdf.length / 2);
+    });
+
+    test("should download a PDF from its preview", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.pdf`;
+        const pdf = Buffer.from(makePDF(1));
+        await uploadFileWithContent(page, fileName, pdf);
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByText("Hello from page 1")).toBeAttached();
+
+        const downloadPromise = page.waitForEvent("download");
+        await modal.locator("ion-header").getByRole("button", { name: "Download", exact: true }).click();
+        const download = await downloadPromise;
+        expect(download.suggestedFilename()).toBe(fileName);
+        expect(readFileSync(await download.path())).toEqual(pdf);
     });
 
     test("should say that other files cannot be previewed", async ({ page }) => {

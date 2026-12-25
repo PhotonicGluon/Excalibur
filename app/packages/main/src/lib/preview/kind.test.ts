@@ -34,7 +34,8 @@ describe("getPreviewKind", () => {
         ["photo.heic", "none"],
         ["scan.tiff", "none"],
         ["archive.zip", "none"],
-        ["document.pdf", "none"],
+        ["document.pdf", "pdf"],
+        ["SCAN.PDF", "pdf"],
         ["binary", "none"],
         ["program.exe", "none"],
     ])("%s -> %s", (name, expected) => {

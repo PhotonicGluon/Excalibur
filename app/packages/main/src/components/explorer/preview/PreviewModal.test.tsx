@@ -1,5 +1,5 @@
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { IonApp } from "@ionic/react";
 
@@ -13,6 +13,9 @@ import { Job } from "@components/explorer/jobs";
 import { jobsContext } from "@components/explorer/jobs/context";
 import { settingsContext } from "@components/settings/context";
 
+import "@theme/tailwind.css";
+
+import { makePDF } from "../../../test/make-pdf";
 import PreviewModal from "./PreviewModal";
 
 const { downloadAndDecrypt, downloadAndDecryptHead, saveBlob, savedFileExists, openReader, startStream } = vi.hoisted(
@@ -566,6 +569,91 @@ describe("<PreviewModal />", () => {
             } finally {
                 canPlayType.mockRestore();
             }
+        });
+    });
+
+    describe("PDF", () => {
+        /** A range reader over the given bytes */
+        const readerFor = (bytes: Uint8Array) => ({
+            size: bytes.length,
+            read: (start: number, end: number) => new Response(bytes.slice(start, end + 1)).body!,
+        });
+        const firstPage = () => page.getByText("Hello from page 1");
+
+        it("shows the pages of a document, read by range", async () => {
+            openReader.mockResolvedValue(readerFor(makePDF(3)));
+            await renderModal(makeFile("doc.pdf"));
+
+            await expect.element(page.getByTestId("preview-pdf-pages"), { timeout: 10_000 }).toHaveTextContent("/ 3");
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+        });
+
+        it("jumps to a typed page, and zooms", async () => {
+            openReader.mockResolvedValue(readerFor(makePDF(3)));
+            await renderModal(makeFile("doc.pdf"));
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+
+            const input = page.getByRole("textbox", { name: "Page number" });
+            await input.fill("99");
+            await userEvent.keyboard("{Enter}");
+            await expect.element(input).toHaveValue("3");
+
+            const width = () => document.querySelector<HTMLElement>(".pdfViewer .page")!.offsetWidth;
+            const before = width();
+            await page.getByRole("button", { name: "Zoom in" }).click();
+            await expect.poll(width).toBeGreaterThan(before);
+            await page.getByRole("button", { name: "Fit width" }).click();
+            await expect.poll(width).toBe(before);
+        });
+
+        it("offers to load the whole file if it cannot be read by range", async () => {
+            openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
+            const blob = new Blob([makePDF(1) as BlobPart]);
+            downloadAndDecrypt.mockResolvedValue(blob);
+            await renderModal(makeFile("old.pdf", blob.size), { settings: { previewPDFFullLoadLimit: 0 } });
+
+            await expect.element(page.getByText("legacy ExEF v3 format", { exact: false })).toBeInTheDocument();
+            expect(downloadAndDecrypt).not.toHaveBeenCalled();
+            await page.getByRole("button", { name: /^Load preview/ }).click();
+
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+            await page.getByRole("banner").getByRole("button", { name: "Download", exact: true }).click();
+            await expect.poll(() => saveBlob).toHaveBeenCalledWith(blob, "old.pdf");
+            expect(downloadAndDecrypt).toHaveBeenCalledOnce();
+        });
+
+        it("loads a small file in full without asking", async () => {
+            openReader.mockRejectedValue(new StreamingUnsupported("no-range"));
+            downloadAndDecrypt.mockResolvedValue(new Blob([makePDF(1) as BlobPart]));
+            await renderModal(makeFile("small.pdf"));
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+        });
+
+        it("says when a document is password-protected", async () => {
+            openReader.mockResolvedValue(readerFor(makePDF(1, { encrypted: true })));
+            await renderModal(makeFile("secret.pdf"));
+            await expect
+                .element(page.getByText("password-protected", { exact: false }), { timeout: 10_000 })
+                .toBeInTheDocument();
+        });
+
+        it("says when a document is damaged", async () => {
+            openReader.mockResolvedValue(readerFor(encode("this is not a PDF")));
+            await renderModal(makeFile("broken.pdf"));
+            await expect
+                .element(page.getByText("couldn't be displayed", { exact: false }), { timeout: 10_000 })
+                .toBeInTheDocument();
+        });
+
+        it("shows errors and retries", async () => {
+            openReader.mockRejectedValueOnce(new Error("Failed to get file: Unknown error"));
+            openReader.mockResolvedValueOnce(readerFor(makePDF(1)));
+            await renderModal(makeFile("doc.pdf"));
+
+            await expect.element(page.getByTestId("preview-error")).toBeInTheDocument();
+            await page.getByRole("button", { name: "Retry" }).click();
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
         });
     });
 

@@ -29,6 +29,7 @@ import { useSettings } from "@components/settings/context";
 
 import ImagePreview from "./ImagePreview";
 import MediaPreview from "./MediaPreview";
+import PDFPreview from "./PDFPreview";
 import TextPreview from "./TextPreview";
 import { PreviewUnavailable } from "./states-components";
 
@@ -107,6 +108,9 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                     loop={loop}
                 />
             );
+            break;
+        case "pdf":
+            body = <PDFPreview file={file} onLoaded={(blob) => (loadedBlob.current = blob)} onDownload={onDownload} />;
             break;
         default:
             body = <PreviewUnavailable onDownload={onDownload} />;

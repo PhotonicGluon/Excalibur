@@ -1,6 +1,6 @@
 import { getMIMEType } from "@lib/util/mime";
 
-export type PreviewKind = "text" | "image" | "video" | "audio" | "none";
+export type PreviewKind = "text" | "image" | "video" | "audio" | "pdf" | "none";
 
 /** Non-`text/*` MIME types whose content is actually human-readable text */
 const TEXT_MIME_TYPES = new Set([
@@ -74,6 +74,9 @@ const AUDIO_MIME_TYPES = new Set([
     "audio/flac",
 ]);
 
+/** PDF MIME types that we support */
+const PDF_MIME_TYPES = new Set(["application/pdf"]);
+
 /**
  * Determines which kind of preview to show for a file.
  *
@@ -92,6 +95,9 @@ export function getPreviewKind(name: string, mimetype?: string | null): PreviewK
     }
     if (AUDIO_MIME_TYPES.has(mime)) {
         return "audio";
+    }
+    if (PDF_MIME_TYPES.has(mime)) {
+        return "pdf";
     }
     if (mime.startsWith("text/") || TEXT_MIME_TYPES.has(mime)) {
         return "text";
