@@ -20,6 +20,18 @@ export default mergeConfig(
                 },
                 {
                     extends: true,
+                    optimizeDeps: {
+                        include: [
+                            "@capacitor/privacy-screen",
+                            "@ionic/core/components",
+                            "immer",
+                            "pdfjs-dist/legacy/build/pdf.mjs",
+                            "pdfjs-dist/legacy/web/pdf_viewer.mjs",
+                            "react-dom/client",
+                            "react-router-dom",
+                            "semver-parser",
+                        ],
+                    },
                     test: {
                         name: "component",
                         include: ["src/**/*.test.tsx"],
