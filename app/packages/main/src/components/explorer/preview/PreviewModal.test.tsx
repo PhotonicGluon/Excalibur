@@ -607,6 +607,89 @@ describe("<PreviewModal />", () => {
             await expect.poll(width).toBe(before);
         });
 
+        it("zooms about the point between the fingers by pinching", async () => {
+            openReader.mockResolvedValue(readerFor(makePDF(3)));
+            await renderModal(makeFile("doc.pdf"));
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+
+            const container = page.getByTestId("preview-pdf").element();
+            const pdfPage = () => container.querySelector(".page")!.getBoundingClientRect();
+            const bounds = container.getBoundingClientRect();
+            const middle = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+
+            /** Sends a touch event with two fingers the given distance apart, either side of the middle */
+            function touch(type: string, distance: number) {
+                const touches = [-1, 1].map((side, identifier) => {
+                    const x = middle.x + (side * distance) / 2;
+                    const point = { clientX: x, clientY: middle.y, screenX: x, screenY: middle.y };
+                    return new Touch({ identifier, target: container, ...point });
+                });
+                const ended = type === "touchend";
+                container.dispatchEvent(
+                    new TouchEvent(type, {
+                        touches: ended ? [] : touches,
+                        changedTouches: touches,
+                        bubbles: true,
+                        cancelable: true,
+                    }),
+                );
+            }
+
+            /** Where the middle of the gesture falls on the first page, as fractions of its size */
+            const underFingers = () => {
+                const rect = pdfPage();
+                return [(middle.x - rect.left) / rect.width, (middle.y - rect.top) / rect.height];
+            };
+
+            const before = pdfPage().width;
+            const [x, y] = underFingers();
+            touch("touchstart", 80);
+            for (const distance of [140, 180, 220, 260]) {
+                touch("touchmove", distance);
+            }
+            touch("touchend", 260);
+
+            await expect.poll(() => pdfPage().width).toBeGreaterThan(before * 1.4);
+            expect(underFingers()[0]).toBeCloseTo(x, 1);
+            expect(underFingers()[1]).toBeCloseTo(y, 1);
+        });
+
+        it("zooms about the pointer when scrolling with Ctrl held", async () => {
+            openReader.mockResolvedValue(readerFor(makePDF(3)));
+            await renderModal(makeFile("doc.pdf"));
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+
+            const container = page.getByTestId("preview-pdf").element();
+            const pdfPage = () => container.querySelector(".page")!.getBoundingClientRect();
+            const bounds = container.getBoundingClientRect();
+            const point = { clientX: bounds.left + bounds.width / 3, clientY: bounds.top + bounds.height / 3 };
+            const underPointer = () => {
+                const rect = pdfPage();
+                return [(point.clientX - rect.left) / rect.width, (point.clientY - rect.top) / rect.height];
+            };
+
+            /** Scrolls the wheel, and returns whether the browser was left to handle it */
+            const wheel = (deltaY: number, ctrlKey: boolean) =>
+                container.dispatchEvent(new WheelEvent("wheel", { ...point, deltaY, ctrlKey, cancelable: true }));
+
+            const before = pdfPage().width;
+            const [x, y] = underPointer();
+            expect(wheel(-100, false)).toBe(true);
+            expect(pdfPage().width).toBe(before);
+
+            // A mouse wheel notch is a small step, however far the browser says it scrolled
+            expect(wheel(-100, true)).toBe(false);
+            await expect.poll(() => pdfPage().width / before).toBeCloseTo(1.1, 1);
+
+            for (let i = 0; i < 4; i++) wheel(-100, true);
+            await expect.poll(() => pdfPage().width).toBeGreaterThan(before * 1.4);
+            expect(underPointer()[0]).toBeCloseTo(x, 1);
+            expect(underPointer()[1]).toBeCloseTo(y, 1);
+
+            for (let i = 0; i < 5; i++) wheel(100, true);
+            await expect.poll(() => pdfPage().width / before).toBeCloseTo(1, 1);
+        });
+
         it("offers to load the whole file if it cannot be read by range", async () => {
             openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
             const blob = new Blob([makePDF(1) as BlobPart]);

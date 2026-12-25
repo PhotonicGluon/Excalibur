@@ -6,6 +6,7 @@ import { IonButton, IonIcon } from "@ionic/react";
 import { add, remove, resizeOutline } from "ionicons/icons";
 
 import { PDFJSModules } from "@lib/preview/pdf/pdfjs";
+import { attachZoomGestures } from "@lib/preview/pdf/zoom-gestures";
 
 /** The scale presets which depend on the size of the container */
 const RELATIVE_SCALES = new Set(["page-width", "page-fit", "auto"]);
@@ -43,6 +44,7 @@ const PDFDocumentView: React.FC<ContainerProps> = ({ modules, document }) => {
         };
         const pdfViewer = new viewer.PDFViewer(options);
         linkService.setViewer(pdfViewer);
+        attachZoomGestures(pdfjs, pdfViewer, container, controller.signal);
         viewerRef.current = pdfViewer;
 
         eventBus.on("pagesinit", () => (pdfViewer.currentScaleValue = "page-width"));
@@ -129,7 +131,7 @@ const PDFDocumentView: React.FC<ContainerProps> = ({ modules, document }) => {
                 <div
                     ref={containerRef}
                     data-testid="preview-pdf"
-                    className="absolute inset-0 overflow-auto bg-neutral-500/30 select-text"
+                    className="absolute inset-0 touch-pan-x touch-pan-y overflow-auto bg-neutral-500/30 select-text"
                 >
                     <div className="pdfViewer" />
                 </div>
