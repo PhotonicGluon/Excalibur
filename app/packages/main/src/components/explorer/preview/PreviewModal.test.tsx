@@ -706,6 +706,32 @@ describe("<PreviewModal />", () => {
             expect(downloadAndDecrypt).toHaveBeenCalledOnce();
         });
 
+        it("fullscreen fills the window without reloading the content", async () => {
+            const modal = () => document.querySelector<HTMLElement>("ion-modal")!;
+            const wrapper = () => modal().shadowRoot!.querySelector(".modal-wrapper")!.getBoundingClientRect();
+            const enter = () => page.getByRole("button", { name: "Full screen" });
+            const exit = () => page.getByRole("button", { name: "Exit full screen" });
+
+            openReader.mockResolvedValue(readerFor(makePDF(1)));
+            await renderModal(makeFile("doc.pdf"));
+            await expect.element(firstPage(), { timeout: 10_000 }).toBeInTheDocument();
+            const viewer = page.getByTestId("preview-pdf").element();
+
+            await enter().click();
+            await expect.poll(() => wrapper().width).toBe(window.innerWidth);
+            expect(wrapper().height).toBe(window.innerHeight);
+
+            // The header is kept clear of any system bars again
+            await expect.poll(() => modal().style.getPropertyValue("--ion-safe-area-top")).toBe("inherit");
+
+            await exit().click();
+            await expect.poll(() => wrapper().width).toBeLessThan(window.innerWidth);
+            await expect.poll(() => modal().style.getPropertyValue("--ion-safe-area-top")).toBe("0px");
+
+            expect(page.getByTestId("preview-pdf").element()).toBe(viewer);
+            expect(openReader).toHaveBeenCalledOnce();
+        });
+
         it("loads a small file in full without asking", async () => {
             openReader.mockRejectedValue(new StreamingUnsupported("no-range"));
             downloadAndDecrypt.mockResolvedValue(new Blob([makePDF(1) as BlobPart]));

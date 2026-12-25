@@ -296,6 +296,25 @@ test.describe("File previews", () => {
         expect(readFileSync(await download.path())).toEqual(pdf);
     });
 
+    test("should switch to full screen and back", async ({ page }) => {
+        const fileName = `preview-${Date.now()}.pdf`;
+        await uploadFileWithContent(page, fileName, Buffer.from(makePDF(1)));
+
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        const pdfPage = modal.locator(".pdfViewer .page");
+        await expect(modal.getByText("Hello from page 1")).toBeAttached();
+        const width = async () => (await pdfPage.boundingBox())!.width;
+        const normalWidth = await width();
+
+        // The page is refitted to the wider popup
+        await modal.getByRole("button", { name: "Full screen", exact: true }).click();
+        await expect.poll(width).toBeGreaterThan(normalWidth);
+
+        await modal.getByRole("button", { name: "Exit full screen" }).click();
+        await expect.poll(width).toBe(normalWidth);
+    });
+
     test("should say that other files cannot be previewed", async ({ page }) => {
         const fileName = `preview-${Date.now()}.zip`;
         await uploadFileWithContent(page, fileName, Buffer.from("not really a zip"));

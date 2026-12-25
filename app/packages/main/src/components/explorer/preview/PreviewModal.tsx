@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { ScreenOrientation } from "@capacitor/screen-orientation";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import {
     IonButton,
@@ -13,7 +13,7 @@ import {
     IonNote,
     IonToolbar,
 } from "@ionic/react";
-import { close, downloadOutline, ellipsisVertical, repeat } from "ionicons/icons";
+import { close, contractOutline, downloadOutline, ellipsisVertical, expandOutline, repeat } from "ionicons/icons";
 
 import { File } from "@lib/files/structures";
 import { useEffectOnce } from "@lib/hooks";
@@ -55,6 +55,7 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
 
     // States
     const [loop, setLoop] = useState(false);
+    const [fullScreen, setFullScreen] = useState(false);
 
     // References
     /** Complete, decrypted file data, if a preview loaded it; reused when downloading */
@@ -78,6 +79,10 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
             };
         }
     });
+
+    useEffect(() => {
+        window.dispatchEvent(new Event("resize"));
+    }, [fullScreen]);
 
     // Render
     const mimetype = getMIMEType(file.name);
@@ -118,7 +123,12 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
     }
     return (
         <IonModal
-            className="file-preview-modal md:[--height:min(90vh,800px)] md:[--width:min(90vw,1100px)]"
+            className={
+                "file-preview-modal " +
+                (fullScreen
+                    ? "[--border-radius:0] [--height:100%] [--width:100%]"
+                    : "md:[--height:min(90vh,800px)] md:[--width:min(90vw,1100px)]")
+            }
             data-testid="file-preview"
             isOpen={isOpen}
             onDidDismiss={onDidDismiss}
@@ -156,6 +166,14 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
                             <IonIcon icon={downloadOutline} />
                             <span className="ml-1 hidden md:inline">Download</span>
                         </IonButton>
+                        {kind === "pdf" && (
+                            <IonButton
+                                onClick={() => setFullScreen((value) => !value)}
+                                aria-label={fullScreen ? "Exit full screen" : "Full screen"}
+                            >
+                                <IonIcon slot="icon-only" icon={fullScreen ? contractOutline : expandOutline} />
+                            </IonButton>
+                        )}
                         <IonButton onClick={(e) => showPopover({ event: e.nativeEvent })} aria-label="More actions">
                             <IonIcon slot="icon-only" icon={ellipsisVertical} />
                         </IonButton>

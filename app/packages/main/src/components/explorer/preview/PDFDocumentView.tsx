@@ -3,7 +3,7 @@ import type { PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
 import React, { useEffect, useRef, useState } from "react";
 
 import { IonButton, IonIcon } from "@ionic/react";
-import { add, remove, resizeOutline } from "ionicons/icons";
+import { add, remove, swapHorizontalOutline } from "ionicons/icons";
 
 import { PDFJSModules } from "@lib/preview/pdf/pdfjs";
 import { attachZoomGestures } from "@lib/preview/pdf/zoom-gestures";
@@ -122,7 +122,7 @@ const PDFDocumentView: React.FC<ContainerProps> = ({ modules, document }) => {
                             if (viewerRef.current) viewerRef.current.currentScaleValue = "page-width";
                         }}
                     >
-                        <IonIcon slot="icon-only" icon={resizeOutline} />
+                        <IonIcon slot="icon-only" icon={swapHorizontalOutline} />
                     </IonButton>
                 </div>
             </div>
