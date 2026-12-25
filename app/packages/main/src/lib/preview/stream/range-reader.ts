@@ -16,6 +16,14 @@ const CACHE_MAX_BYTES = 8 * 1024 * 1024; // 8 MiB; TODO: Make this a setting
 /** Reasons why a file could not be streamed */
 export type StreamingUnsupportedReason = "exef-v3" | "no-range" | "no-transport" | "size-mismatch";
 
+/** Why streaming is unavailable, as shown to the user */
+export const STREAMING_UNAVAILABLE_MESSAGES: Record<StreamingUnsupportedReason, string> = {
+    "exef-v3": "Streaming unavailable: this file uses the legacy ExEF v3 format, which doesn't support streaming.",
+    "no-range": "Streaming unavailable: the server didn't accept partial (Range) requests.",
+    "no-transport": "Streaming unavailable: this platform doesn't support streaming (Service Worker unavailable).",
+    "size-mismatch": "Streaming unavailable: the file's encrypted header doesn't match its listed size.",
+};
+
 /**
  * Thrown when a file cannot be streamed, so the caller should fall back to a full download.
  */

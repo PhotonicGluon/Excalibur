@@ -6,6 +6,7 @@ import { DownloadCancelledError, downloadAndDecrypt } from "@lib/files/download"
 import { File } from "@lib/files/structures";
 import {
     EncryptedRangeReader,
+    STREAMING_UNAVAILABLE_MESSAGES,
     StreamingUnsupported,
     StreamingUnsupportedReason,
 } from "@lib/preview/stream/range-reader";
@@ -17,14 +18,6 @@ import { useAuth } from "@components/auth/context";
 import { useSettings } from "@components/settings/context";
 
 import { PreviewError, PreviewLoadButton, PreviewLoading, PreviewUnavailable } from "./states-components";
-
-/** Why streaming is unavailable, as shown to the user */
-const STREAMING_UNAVAILABLE_MESSAGES: Record<StreamingUnsupportedReason, string> = {
-    "exef-v3": "Streaming unavailable: this file uses the legacy ExEF v3 format, which doesn't support streaming.",
-    "no-range": "Streaming unavailable: the server didn't accept partial (Range) requests.",
-    "no-transport": "Streaming unavailable: this platform doesn't support streaming (Service Worker unavailable).",
-    "size-mismatch": "Streaming unavailable: the file's encrypted header doesn't match its listed size.",
-};
 
 /** The kinds of media that can be previewed */
 export type MediaKind = "video" | "audio";
