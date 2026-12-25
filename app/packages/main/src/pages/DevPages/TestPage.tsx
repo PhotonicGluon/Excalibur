@@ -1,89 +1,63 @@
-import React from "react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import React, { useEffect, useState } from "react";
 
 import { IonContent, IonPage } from "@ionic/react";
 
-import { File } from "@lib/files/structures";
+import { PDFJSModules, getPDFAssetOptions, loadPDFJS } from "@lib/preview/pdf/pdfjs";
 
-import { AuthProvider, authContext } from "@components/auth/context";
-import { explorerContext } from "@components/explorer/context";
-import { Job } from "@components/explorer/jobs";
-import { jobsContext } from "@components/explorer/jobs/context";
-import PreviewModal from "@components/explorer/preview/PreviewModal";
-import { settingsContext } from "@components/settings/context";
+import PDFDocumentView from "@components/explorer/preview/PDFDocumentView";
 
-function makeFile(name: string, size: number = 1234): File {
-    return {
-        id: "file-uuid",
-        parent_id: null,
-        name,
-        creation_time: 1577934245,
-        fullpath: `/folder/${name}`,
-        type: "file",
-        size,
-    };
-}
+import { makePDF } from "../../test/make-pdf";
 
 const TestPage: React.FC = () => {
+    // States
+    const [loaded, setLoaded] = useState<{ modules: PDFJSModules; document: PDFDocumentProxy } | null>(null);
+
+    // Effects
+    useEffect(() => {
+        let cancelled = false;
+        let release = () => {};
+
+        /* async */ (async () => {
+            const modules = await loadPDFJS();
+            if (cancelled) {
+                return;
+            }
+
+            const { worker, port } = modules.createWorker();
+            const task = modules.pdfjs.getDocument({
+                data: makePDF(5, { link: "https://example.com/" }),
+                worker,
+                ...getPDFAssetOptions(),
+            });
+            release = () => {
+                /* async */ task.destroy().finally(() => {
+                    worker.destroy();
+                    port.terminate();
+                });
+            };
+
+            const document = await task.promise;
+            if (!cancelled) {
+                setLoaded({ modules, document });
+            }
+        })().catch(console.error);
+
+        return () => {
+            cancelled = true;
+            release();
+        };
+    }, []);
+
     // Render
-    const file = makeFile("Test File 1.txt");
     return (
         <IonPage>
             <IonContent className="ion-padding">
                 <h1>Test Page</h1>
                 <hr />
-                <authContext.Provider value={{ authInfo: null, vaultInfo: null } as unknown as AuthProvider}>
-                    <settingsContext.Provider
-                        value={{
-                            theme: "dark",
-                            iconStyle: "default",
-                            rowAlternatingColours: "normal",
-                            fileSizeUnits: "si",
-                            fileReadChunkSize: 262144,
-                            concurrentUploadsLimit: 8,
-                            cryptoKeyStrength: 128,
-                            cryptoChunkSizeExponent: 16,
-                            change: () => {},
-                            save: () => Promise.resolve(),
-                            checkUpdate: false,
-                            checkUpdateInterval: 0,
-                        }}
-                    >
-                        <jobsContext.Provider
-                            value={{
-                                jobs: new Map(),
-                                addJob: (_id: string, _job: Job) => {},
-                                getJob: (_id: string) => ({
-                                    id: _id,
-                                    name: "",
-                                    description: "",
-                                    progress: 0,
-                                    direction: "download",
-                                }),
-                                updateJob: () => {},
-                                updateProgress: () => {},
-                                cancelJob: () => {},
-                                deleteJob: () => {},
-                                clearComplete: () => {},
-                            }}
-                        >
-                            <explorerContext.Provider
-                                value={{
-                                    path: "/",
-                                    onRename: () => Promise.resolve(),
-                                    onMove: () => Promise.resolve(),
-                                    onDelete: () => Promise.resolve(),
-                                    openPreview: () => {},
-                                    presentAlert: () => Promise.resolve(),
-                                    dismissAlert: () => Promise.resolve(),
-                                    presentSnackbar: () => Promise.resolve(),
-                                    updateBlocking: () => {},
-                                }}
-                            >
-                                <PreviewModal file={file} isOpen={true} onClose={() => {}} onDidDismiss={() => {}} />
-                            </explorerContext.Provider>
-                        </jobsContext.Provider>
-                    </settingsContext.Provider>
-                </authContext.Provider>
+                <IonContent scrollY={false}>
+                    {loaded && <PDFDocumentView modules={loaded.modules} document={loaded.document} />}
+                </IonContent>
             </IonContent>
         </IonPage>
     );
