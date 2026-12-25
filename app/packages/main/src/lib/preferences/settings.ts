@@ -10,6 +10,7 @@ export type CryptoChunkSizeExponent = 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22
 export type PreviewImageAutoLoadLimit = 0 | 5_242_880 | 10_485_760 | 20_971_520 | 52_428_800 | 104_857_600;
 export type PreviewAudioFullLoadLimit = 0 | 5_242_880 | 10_485_760 | 20_971_520 | 52_428_800 | 104_857_600;
 export type PreviewVideoFullLoadLimit = 0 | 20_971_520 | 52_428_800 | 104_857_600 | 262_144_000;
+export type PreviewPDFFullLoadLimit = 0 | 5_242_880 | 10_485_760 | 20_971_520 | 52_428_800 | 104_857_600;
 export type PreviewTextSnippetSize = 16384 | 65536 | 262144;
 
 /**
@@ -57,6 +58,13 @@ export interface SettingsPreferenceValues {
      * Videos larger than this size wait for the user to ask.
      */
     previewVideoFullLoadLimit: PreviewVideoFullLoadLimit;
+    /**
+     * PDFs that cannot be read piece by piece will automatically load in full up to this size, in
+     * bytes.
+     *
+     * PDFs larger than this size wait for the user to ask.
+     */
+    previewPDFFullLoadLimit: PreviewPDFFullLoadLimit;
     /** Number of bytes of a text file shown in its preview */
     previewTextSnippetSize: PreviewTextSnippetSize;
 
@@ -82,6 +90,7 @@ export const DEFAULT_SETTINGS_VALUES: SettingsPreferenceValues = {
     previewImageAutoLoadLimit: 20_971_520, // 20 MiB
     previewAudioFullLoadLimit: 20_971_520, // 20 MiB
     previewVideoFullLoadLimit: 0, // 0 = Ask
+    previewPDFFullLoadLimit: 20_971_520, // 20 MiB
     previewTextSnippetSize: 65536, // 64 KiB
     // Check for updates
     checkUpdate: true,

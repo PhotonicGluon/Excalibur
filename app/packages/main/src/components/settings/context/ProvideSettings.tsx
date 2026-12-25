@@ -10,6 +10,7 @@ import {
     IconStyle,
     PreviewAudioFullLoadLimit,
     PreviewImageAutoLoadLimit,
+    PreviewPDFFullLoadLimit,
     PreviewTextSnippetSize,
     PreviewVideoFullLoadLimit,
     RowAlternatingColours,
@@ -57,6 +58,9 @@ function useProvideSettings(): SettingsProvider {
     const [previewVideoFullLoadLimit, setPreviewVideoFullLoadLimit] = useState<PreviewVideoFullLoadLimit>(
         DEFAULT_SETTINGS_VALUES.previewVideoFullLoadLimit,
     );
+    const [previewPDFFullLoadLimit, setPreviewPDFFullLoadLimit] = useState<PreviewPDFFullLoadLimit>(
+        DEFAULT_SETTINGS_VALUES.previewPDFFullLoadLimit,
+    );
     const [previewTextSnippetSize, setPreviewTextSnippetSize] = useState<PreviewTextSnippetSize>(
         DEFAULT_SETTINGS_VALUES.previewTextSnippetSize,
     );
@@ -82,6 +86,8 @@ function useProvideSettings(): SettingsProvider {
             setPreviewAudioFullLoadLimit(settings.previewAudioFullLoadLimit);
         if (settings.previewVideoFullLoadLimit !== undefined)
             setPreviewVideoFullLoadLimit(settings.previewVideoFullLoadLimit);
+        if (settings.previewPDFFullLoadLimit !== undefined)
+            setPreviewPDFFullLoadLimit(settings.previewPDFFullLoadLimit);
         if (settings.previewTextSnippetSize !== undefined) setPreviewTextSnippetSize(settings.previewTextSnippetSize);
 
         if (settings.checkUpdate !== undefined) setCheckUpdate(settings.checkUpdate);
@@ -163,6 +169,12 @@ function useProvideSettings(): SettingsProvider {
                 setPreviewVideoFullLoadLimit(parseInt(value) as PreviewVideoFullLoadLimit);
             }
         });
+        Preferences.get("previewPDFFullLoadLimit").then((value) => {
+            if (value) {
+                console.debug(`Preview PDF full-load limit: ${value}`);
+                setPreviewPDFFullLoadLimit(parseInt(value) as PreviewPDFFullLoadLimit);
+            }
+        });
         Preferences.get("previewTextSnippetSize").then((value) => {
             if (value) {
                 console.debug(`Preview text snippet size: ${value}`);
@@ -198,6 +210,7 @@ function useProvideSettings(): SettingsProvider {
         previewImageAutoLoadLimit,
         previewAudioFullLoadLimit,
         previewVideoFullLoadLimit,
+        previewPDFFullLoadLimit,
         previewTextSnippetSize,
         // Updates
         checkUpdate,

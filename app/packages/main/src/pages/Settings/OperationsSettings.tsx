@@ -27,6 +27,7 @@ import {
     FileReadChunkSize,
     PreviewAudioFullLoadLimit,
     PreviewImageAutoLoadLimit,
+    PreviewPDFFullLoadLimit,
     PreviewTextSnippetSize,
     PreviewVideoFullLoadLimit,
     SettingsPreferenceValues,
@@ -57,6 +58,9 @@ const OperationsSettings: React.FC = () => {
     const [previewAudioFullLoadLimit, setPreviewAudioFullLoadLimit] = useState<PreviewAudioFullLoadLimit>(
         settings.previewAudioFullLoadLimit,
     );
+    const [previewPDFFullLoadLimit, setPreviewPDFFullLoadLimit] = useState<PreviewPDFFullLoadLimit>(
+        settings.previewPDFFullLoadLimit,
+    );
     const [previewTextSnippetSize, setPreviewTextSnippetSize] = useState<PreviewTextSnippetSize>(
         settings.previewTextSnippetSize,
     );
@@ -76,6 +80,7 @@ const OperationsSettings: React.FC = () => {
             previewImageAutoLoadLimit: newSettings.previewImageAutoLoadLimit,
             previewAudioFullLoadLimit: newSettings.previewAudioFullLoadLimit,
             previewVideoFullLoadLimit: newSettings.previewVideoFullLoadLimit,
+            previewPDFFullLoadLimit: newSettings.previewPDFFullLoadLimit,
             previewTextSnippetSize: newSettings.previewTextSnippetSize,
         };
 
@@ -300,6 +305,30 @@ const OperationsSettings: React.FC = () => {
                                 <IonSelectOption value="52428800">50 MiB</IonSelectOption>
                                 <IonSelectOption value="104857600">100 MiB</IonSelectOption>
                                 <IonSelectOption value="262144000">250 MiB</IonSelectOption>
+                            </IonSelect>
+                        }
+                    />
+                    <SettingsItem
+                        label={<IonLabel>Fully Load Un-streamable PDFs Up To</IonLabel>}
+                        input={
+                            <IonSelect
+                                id="preview-pdf-full-load-limit"
+                                interface="popover"
+                                fill="outline"
+                                placeholder="Select size"
+                                value={previewPDFFullLoadLimit.toString()}
+                                onIonChange={(e) => {
+                                    const newLimit = parseInt(e.detail.value) as PreviewPDFFullLoadLimit;
+                                    setPreviewPDFFullLoadLimit(newLimit);
+                                    updateSettings({ ...settings, previewPDFFullLoadLimit: newLimit });
+                                }}
+                            >
+                                <IonSelectOption value="0">Off (Always Ask)</IonSelectOption>
+                                <IonSelectOption value="5242880">5 MiB</IonSelectOption>
+                                <IonSelectOption value="10485760">10 MiB</IonSelectOption>
+                                <IonSelectOption value="20971520">20 MiB</IonSelectOption>
+                                <IonSelectOption value="52428800">50 MiB</IonSelectOption>
+                                <IonSelectOption value="104857600">100 MiB</IonSelectOption>
                             </IonSelect>
                         }
                     />
