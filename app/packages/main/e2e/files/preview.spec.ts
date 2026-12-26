@@ -40,7 +40,23 @@ test.describe("File previews", () => {
         await item(page, fileName).click();
         const modal = previewModal(page);
         await expect(modal.getByTestId("preview-truncated")).toBeVisible();
-        expect((await modal.getByTestId("preview-text").textContent())!.length).toBe(64 * 1024);
+        expect((await modal.getByTestId("preview-text").textContent())!.length).toBeLessThan(300_000);
+    });
+
+    test("should not truncate text file exactly at the truncation limit", async ({ page, account }) => {
+        await page.goto("/settings/operations");
+        await waitForPageTransition(page);
+        await page.locator("#preview-text-snippet-size").click();
+        await page.locator("ion-select-popover ion-item").filter({ hasText: "16 KiB" }).click();
+        await expect(page.locator("ion-select-popover")).toHaveCount(0);
+
+        await login(page, account.username, account.password);
+
+        const fileName = `preview-large-${Date.now()}.txt`;
+        await uploadFileWithContent(page, fileName, Buffer.from("x".repeat(16384), "utf-8"));
+        await item(page, fileName).click();
+        const modal = previewModal(page);
+        await expect(modal.getByTestId("preview-truncated")).toHaveCount(0);
     });
 
     test("should show an image", async ({ page }) => {

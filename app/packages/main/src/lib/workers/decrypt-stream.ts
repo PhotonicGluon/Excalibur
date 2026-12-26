@@ -139,7 +139,7 @@ const decryptionProcessor = {
 
             chunks.push(value);
             collected += value.length;
-            if (collected >= maxBytes) {
+            if (collected > maxBytes) {
                 if (version === 3) {
                     // ExEF v3 has limitations with streaming decryption
                     return { data: new Uint8Array(0), complete: false, legacyTooLarge: true };
