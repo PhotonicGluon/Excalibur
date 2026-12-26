@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 
 import { SubstitutionCipher } from "@lib/files/names";
 import { VaultInfo } from "@lib/users/structures";
@@ -48,8 +48,23 @@ export const authContext = createContext<AuthProvider>(null!);
 /**
  * Hook to get the current authentication state.
  *
- * @returns The current authentication state.
+ * @returns the current authentication state
  */
 export function useAuth(): AuthProvider {
     return useContext(authContext);
+}
+
+/**
+ * Hook to get the authentication state as it was when the component mounted.
+ *
+ * Unlike {@link useAuth}, the returned object never changes, so effects that depend on it are not
+ * re-run when the token is renewed. Only use this in components that are unmounted on logout.
+ *
+ * @note `getToken()` still returns the latest token
+ * @returns the authentication state at mount
+ */
+export function useStableAuth(): AuthProvider {
+    const auth = useAuth();
+    const [stableAuth] = useState(auth);
+    return stableAuth;
 }

@@ -5,7 +5,7 @@ import { File } from "@lib/files/structures";
 import { bytesToHumanReadable } from "@lib/util";
 import { getMIMEType } from "@lib/util/mime";
 
-import { useAuth } from "@components/auth/context";
+import { useStableAuth } from "@components/auth/context";
 import { useSettings } from "@components/settings/context";
 
 import { PreviewError, PreviewLoadButton, PreviewLoading, PreviewUnavailable } from "./states-components";
@@ -28,7 +28,7 @@ interface ContainerProps {
 
 const ImagePreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) => {
     // Contexts
-    const auth = useAuth();
+    const auth = useStableAuth();
     const settings = useSettings();
 
     // States

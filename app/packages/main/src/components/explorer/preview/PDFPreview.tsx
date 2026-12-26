@@ -13,7 +13,7 @@ import {
 } from "@lib/preview/stream/range-reader";
 import { bytesToHumanReadable } from "@lib/util";
 
-import { useAuth } from "@components/auth/context";
+import { useStableAuth } from "@components/auth/context";
 import { useSettings } from "@components/settings/context";
 
 import PDFDocumentView from "./PDFDocumentView";
@@ -37,7 +37,7 @@ interface ContainerProps {
 
 const PDFPreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) => {
     // Contexts
-    const auth = useAuth();
+    const auth = useStableAuth();
     const settings = useSettings();
 
     // States

@@ -7,7 +7,7 @@ import { File } from "@lib/files/structures";
 import { decodeTextPreview } from "@lib/preview/load";
 import { bytesToHumanReadable } from "@lib/util";
 
-import { useAuth } from "@components/auth/context";
+import { useStableAuth } from "@components/auth/context";
 import { useSettings } from "@components/settings/context";
 
 import { PreviewError, PreviewLoading, PreviewUnavailable } from "./states-components";
@@ -28,7 +28,7 @@ interface ContainerProps {
 
 const TextPreview: React.FC<ContainerProps> = ({ file, onDownload }) => {
     // Contexts
-    const auth = useAuth();
+    const auth = useStableAuth();
     const settings = useSettings();
 
     // States

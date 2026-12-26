@@ -71,8 +71,8 @@ interface RenderOptions {
     settings?: Partial<SettingsPreferenceValues>;
 }
 
-function renderModal(file: File, options: RenderOptions = {}) {
-    return render(
+function modalTree(file: File, options: RenderOptions = {}) {
+    return (
         <IonApp>
             <authContext.Provider value={{ authInfo: null, vaultInfo: null } as unknown as AuthProvider}>
                 <settingsContext.Provider
@@ -128,8 +128,12 @@ function renderModal(file: File, options: RenderOptions = {}) {
                     </jobsContext.Provider>
                 </settingsContext.Provider>
             </authContext.Provider>
-        </IonApp>,
+        </IonApp>
     );
+}
+
+function renderModal(file: File, options: RenderOptions = {}) {
+    return render(modalTree(file, options));
 }
 
 const encode = (s: string) => new TextEncoder().encode(s);
@@ -162,6 +166,22 @@ describe("<PreviewModal />", () => {
         } finally {
             await page.viewport(innerWidth, innerHeight);
         }
+    });
+
+    it.each([
+        ["notes.txt", downloadAndDecryptHead],
+        ["pic.png", downloadAndDecrypt],
+        ["movie.webm", openReader],
+        ["paper.pdf", openReader],
+    ])("does not reload %s when the auth object changes", async (name, load) => {
+        load.mockReturnValue(new Promise(() => {}));
+        const file = makeFile(name);
+        const screen = await renderModal(file);
+        await expect.poll(() => load.mock.calls.length, { timeout: 5000 }).toBe(1);
+
+        await screen.rerender(modalTree(file));
+        await new Promise((resolve) => setTimeout(resolve, 200)); // Give any reload a chance to start
+        expect(load).toHaveBeenCalledTimes(1);
     });
 
     describe("text", () => {

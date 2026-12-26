@@ -14,7 +14,7 @@ import { StreamHandle, startStream } from "@lib/preview/stream/transport";
 import { bytesToHumanReadable } from "@lib/util";
 import { getMIMEType } from "@lib/util/mime";
 
-import { useAuth } from "@components/auth/context";
+import { useStableAuth } from "@components/auth/context";
 import { useSettings } from "@components/settings/context";
 
 import { PreviewError, PreviewLoadButton, PreviewLoading, PreviewUnavailable } from "./states-components";
@@ -103,7 +103,7 @@ const MediaElement: React.FC<MediaElementProps> = ({ kind, src, loop, onReady, o
 
 const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownload, loop }) => {
     // Contexts
-    const auth = useAuth();
+    const auth = useStableAuth();
     const settings = useSettings();
 
     // States
