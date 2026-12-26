@@ -26,6 +26,21 @@ interface ContainerProps {
     onDownload: () => void;
 }
 
+/**
+ * Encodes a blob as a `data:` URL.
+ *
+ * @param blob the blob to encode
+ * @returns a promise which resolves to the URL
+ */
+function toDataURL(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+}
+
 const ImagePreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) => {
     // Contexts
     const auth = useStableAuth();
@@ -52,12 +67,25 @@ const ImagePreview: React.FC<ContainerProps> = ({ file, onLoaded, onDownload }) 
         downloadAndDecrypt(auth, file.id, controller.signal, {
             onProgress: (progress) => setState({ status: "loading", progress }),
         })
-            .then((blob) => {
-                if (controller.signal.aborted) return;
+            .then(async (blob) => {
+                if (controller.signal.aborted) {
+                    return;
+                }
                 onLoaded(blob);
 
                 // The type matters for some formats (notably SVG)
                 const typed = new Blob([blob], { type: getMIMEType(file.name) ?? "" });
+                if (typed.type === "image/svg+xml") {
+                    // SVGs can hold scripts which could run in the app's origin.
+                    // So convert all SVG blobs to use "data:" urls
+                    const dataURL = await toDataURL(typed);
+                    if (controller.signal.aborted) {
+                        return;
+                    }
+                    setState({ status: "done", url: dataURL });
+                    return;
+                }
+
                 url = URL.createObjectURL(typed);
                 setState({ status: "done", url });
             })

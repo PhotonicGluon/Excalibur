@@ -274,6 +274,16 @@ describe("<PreviewModal />", () => {
     });
 
     describe("image", () => {
+        it("shows SVGs from a data URL", async () => {
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><script>alert(1)</script></svg>';
+            downloadAndDecrypt.mockResolvedValue(new Blob([svg]));
+            await renderModal(makeFile("drawing.svg", svg.length));
+
+            const image = page.getByTestId("preview-image");
+            await expect.element(image).toHaveAttribute("src", `data:image/svg+xml;base64,${btoa(svg)}`);
+            await expect.poll(() => (image.element() as HTMLImageElement).naturalWidth).toBe(1);
+        });
+
         it("loads a small image automatically, and reuses it when downloading", async () => {
             const blob = new Blob([PNG_BYTES]);
             downloadAndDecrypt.mockResolvedValue(blob);
