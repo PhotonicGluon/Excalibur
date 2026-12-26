@@ -1,6 +1,7 @@
 import ExEF from "@lib/crypto/exef";
 import { computeNameTag } from "@lib/files/names";
 
+import { LARGE_OPERATION_TIMEOUT } from "@api/merkle/consts";
 import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
@@ -88,10 +89,13 @@ export async function checkNames(
 
     const nameTags = names.map((name) => computeNameTag(auth.vaultInfo!.nameKeys, parentID, name).toString("base64"));
 
-    const response = await sendEncryptedBody(auth, "POST", "/files/check/names", {
-        parent_id: parentID,
-        name_tags: nameTags,
-    });
+    const response = await sendEncryptedBody(
+        auth,
+        "POST",
+        "/files/check/names",
+        { parent_id: parentID, name_tags: nameTags },
+        LARGE_OPERATION_TIMEOUT,
+    );
     switch (response.status) {
         case 200:
             // Continue with normal flow

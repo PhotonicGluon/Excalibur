@@ -31,6 +31,12 @@ interface MoveDialogProps {
     onDidDismiss: () => void;
     /** IDs of the items to move */
     itemIDs: string[];
+    /**
+     * Callback when the move request times out.
+     *
+     * Note that, even after the timeout, items may still be moved..
+     */
+    onTimeout?: () => void;
     /** Callback when items were moved */
     onMoved?: () => void;
 }
@@ -61,6 +67,11 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
         // (This is an all-or-nothing operation)
         const moveResponse = await moveItems(auth, items, destID);
         if (!moveResponse.success) {
+            if (moveResponse.error === "Request timeout") {
+                // The server may still go on to move the items, so we invalidate the vault index
+                vaultIndex.invalidate();
+                props.onTimeout?.();
+            }
             await explorerContext.presentSnackbar(
                 `Failed to move ${pluralise(items.length, "item")}: ${moveResponse.error}`,
                 "danger",

@@ -405,7 +405,7 @@ const FileExplorer: React.FC = () => {
 
             if (!response.success) {
                 presentSnackbar(`Failed to delete items: ${response.error}`, "danger");
-                if (response.error === "Item not found") {
+                if (response.error === "Item not found" || response.error === "Request timeout") {
                     // The listing is out of date
                     vaultIndex.invalidate();
                     setRefreshTrigger((prev) => prev + 1);
@@ -568,6 +568,7 @@ const FileExplorer: React.FC = () => {
                                     isOpen={showMoveDialog}
                                     onDidDismiss={() => setShowMoveDialog(false)}
                                     onMoved={selection.clear}
+                                    onTimeout={() => setRefreshTrigger((prev) => prev + 1)}
                                     itemIDs={moveItemIDs}
                                 />
                                 <SearchDialog

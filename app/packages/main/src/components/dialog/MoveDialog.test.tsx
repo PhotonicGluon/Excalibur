@@ -39,6 +39,7 @@ describe("<MoveDialog />", () => {
     const presentAlert = vi.fn().mockResolvedValue(undefined);
     const presentSnackbar = vi.fn().mockResolvedValue(undefined);
     const onMoved = vi.fn();
+    const onTimeout = vi.fn();
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -64,7 +65,13 @@ describe("<MoveDialog />", () => {
                             <explorerContext.Provider
                                 value={{ path: "source", presentAlert, presentSnackbar } as unknown as ExplorerContext}
                             >
-                                <MoveDialog isOpen={true} onDidDismiss={() => {}} onMoved={onMoved} itemIDs={itemIDs} />
+                                <MoveDialog
+                                    isOpen={true}
+                                    onDidDismiss={() => {}}
+                                    onMoved={onMoved}
+                                    onTimeout={onTimeout}
+                                    itemIDs={itemIDs}
+                                />
                             </explorerContext.Provider>
                         </vaultIndexContext.Provider>
                     </settingsContext.Provider>
@@ -117,6 +124,16 @@ describe("<MoveDialog />", () => {
         await expect.poll(() => presentAlert.mock.calls.length).toBe(1);
         expect(presentAlert.mock.calls[0][0].buttons).toEqual([{ text: "Cancel", role: "cancel" }]);
         expect(moveItems).not.toHaveBeenCalled();
+    });
+
+    it("asks for a refresh when the move times out", async () => {
+        vi.mocked(checkNames).mockResolvedValue({ success: true, result: [false] });
+        vi.mocked(moveItems).mockResolvedValue({ success: false, error: "Request timeout" });
+        await renderAtRoot(["a"]);
+        await confirm();
+
+        await expect.poll(() => onTimeout.mock.calls.length).toBe(1);
+        expect(onMoved).not.toHaveBeenCalled();
     });
 
     it("refuses to move items whose names cannot be read", async () => {
