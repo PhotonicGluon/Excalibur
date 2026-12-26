@@ -43,6 +43,7 @@ import {
 
 import { MAX_SELECTION_COUNT, TOAST_DURATION } from "@lib/consts";
 import { validateName } from "@lib/files/names";
+import { File } from "@lib/files/structures";
 import { useTokenManager, useUploadFile } from "@lib/hooks";
 import { pluralise } from "@lib/util";
 
@@ -63,6 +64,7 @@ import SelectionToolbar from "@components/explorer/SelectionToolbar";
 import { explorerContext } from "@components/explorer/context";
 import JobsModal from "@components/explorer/jobs/JobsModal";
 import { ProvideJobs } from "@components/explorer/jobs/context";
+import PreviewModal from "@components/explorer/preview/PreviewModal";
 import { selectionContext, useProvideSelection } from "@components/explorer/selection/context";
 import { useVaultIndex } from "@components/files/context";
 import VaultMigrationBanner from "@components/migration/VaultMigrationBanner";
@@ -127,6 +129,9 @@ const FileExplorer: React.FC = () => {
     const [moveItemIDs, setMoveItemIDs] = useState<string[]>([]);
 
     const [showSearchDialog, setShowSearchDialog] = useState(false);
+
+    const [previewFile, setPreviewFile] = useState<File | null>(null);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     const [refreshTrigger, setRefreshTrigger] = useState(0);
 
@@ -524,6 +529,10 @@ const FileExplorer: React.FC = () => {
                             onDelete: onDeleteItem,
                             onDeleteMany: onDeleteMany,
                             onMoveMany: onMoveMany,
+                            openPreview: (file) => {
+                                setPreviewFile(file);
+                                setIsPreviewOpen(true);
+                            },
                             presentAlert: presentAlert,
                             dismissAlert: dismissAlert,
                             presentSnackbar: presentSnackbar,
@@ -606,6 +615,17 @@ const FileExplorer: React.FC = () => {
 
                                 {/* Jobs modal */}
                                 <JobsModal isShown={showJobsModal} setIsShown={setShowJobsModal} />
+
+                                {/* File preview */}
+                                {previewFile && (
+                                    <PreviewModal
+                                        key={previewFile.id}
+                                        file={previewFile}
+                                        isOpen={isPreviewOpen}
+                                        onClose={() => setIsPreviewOpen(false)}
+                                        onDidDismiss={() => setPreviewFile(null)}
+                                    />
+                                )}
 
                                 {/* Loading indicator */}
                                 <LoadingIndicator isShown={hasBlocking} message={blockingMessage} />

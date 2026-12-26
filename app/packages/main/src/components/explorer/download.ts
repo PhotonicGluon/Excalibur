@@ -1,17 +1,10 @@
-import { Capacitor } from "@capacitor/core";
-
 import { randID } from "@lib/auth/util";
 import { LARGE_DOWNLOAD_SIZE } from "@lib/consts";
-import {
-    DownloadCancelledError,
-    DownloadError,
-    downloadAndDecrypt,
-    saveBlob,
-    savedFileExists,
-} from "@lib/files/download";
+import { DownloadCancelledError, DownloadError, savedFileExists } from "@lib/files/download";
 import { Directory, File } from "@lib/files/structures";
 import { downloadAsZip } from "@lib/files/zip-download";
 import { assignZipPaths, sanitizeSegment } from "@lib/files/zip-names";
+import { useFileDownload } from "@lib/hooks/file-download";
 import { bytesToHumanReadable, pluralise, splitPath } from "@lib/util";
 import { timestampToDateString } from "@lib/util/date";
 
@@ -32,104 +25,6 @@ const SAVED_MESSAGES = {
 };
 
 /**
- * @returns a function which downloads one file, as a job that can be cancelled
- */
-export function useFileDownload(): (fileID: string, fileName: string, onComplete?: () => void) => Promise<void> {
-    // Contexts
-    const auth = useAuth();
-    const jobsManager = useJobsManager();
-    const explorerContext = useExplorerContext();
-
-    return async (fileID: string, fileName: string, onComplete?: () => void) => {
-        /**
-         * Handles the file download process.
-         */
-        async function _handleDownload() {
-            // Create new job
-            const jobID = randID();
-            const controller = new AbortController();
-            const signal = controller.signal;
-
-            jobsManager.addJob(jobID, {
-                direction: "download",
-                name: fileName,
-                description: "Downloading...",
-                progress: null,
-                controller: controller,
-            });
-
-            if (Capacitor.getPlatform() === "web") {
-                await explorerContext.presentSnackbar("Downloading...");
-            }
-            console.debug(`Created new job for '${fileName}' with id '${jobID}'`);
-
-            try {
-                // Download and decrypt the file, updating the progress as it goes
-                const fileDataBlob = await downloadAndDecrypt(auth, fileID, signal, {
-                    onDecryptStart: (worker) => jobsManager.updateJob(jobID, "Decrypting...", 0, worker),
-                    onProgress: (progress) => jobsManager.updateProgress(jobID, progress),
-                });
-
-                if (signal.aborted) throw new DownloadCancelledError();
-
-                // Save file
-                jobsManager.updateJob(jobID, "Saving...", null); // Must specify null to reset progress
-                console.debug(`Saving file ${fileName}...`);
-                try {
-                    const savedTo = await saveBlob(fileDataBlob, fileName);
-                    onComplete?.();
-                    await explorerContext.presentSnackbar(SAVED_MESSAGES[savedTo], "success");
-                } catch (e) {
-                    await explorerContext.presentSnackbar(`Failed to save file: ${(e as Error).message}`, "danger");
-                }
-            } catch (e) {
-                const err = e as Error;
-                if (err instanceof DownloadCancelledError || err.name === "AbortError") {
-                    console.debug(`Job '${jobID}' (download) cancelled`);
-                    return;
-                }
-                if (err instanceof DownloadError) {
-                    await explorerContext.presentSnackbar(err.message, "danger");
-                }
-                console.error(err);
-                jobsManager.updateJob(jobID, "Failed", false);
-                return;
-            }
-
-            jobsManager.updateJob(jobID, "Complete", true);
-        }
-
-        // If on mobile, check if the file already exists
-        if (await savedFileExists(fileName)) {
-            await explorerContext.presentAlert({
-                header: "File already exists",
-                message: "Do you want to override the existing file?",
-                buttons: [
-                    {
-                        text: "No",
-                        role: "cancel",
-                        handler: () => {
-                            /* async */ explorerContext.presentSnackbar("Download cancelled", "warning");
-                        },
-                    },
-                    {
-                        text: "Yes",
-                        role: "confirm",
-                        handler: () => {
-                            /* async */ _handleDownload();
-                            /* async */ explorerContext.dismissAlert();
-                        },
-                    },
-                ],
-            });
-            return;
-        }
-
-        /* async */ _handleDownload();
-    };
-}
-
-/**
  * @returns a function which downloads items of the current folder, including the contents of
  *      folders
  * @note a single file is downloaded as it is. Multiple items are bundled as a zip archive
@@ -143,7 +38,7 @@ export function useSelectionDownload(): (items: (File | Directory)[], onComplete
     const explorerContext = useExplorerContext();
 
     // Hooks
-    const downloadFile = useFileDownload();
+    const { download } = useFileDownload();
 
     /**
      * @param header the header of the confirmation prompt
@@ -167,7 +62,7 @@ export function useSelectionDownload(): (items: (File | Directory)[], onComplete
     return async (items: (File | Directory)[], onComplete: () => void) => {
         if (items.length === 1 && items[0].type === "file") {
             // Single file: just download it
-            await downloadFile(items[0].id, items[0].name, onComplete);
+            await download(items[0], undefined, onComplete);
             return;
         }
 

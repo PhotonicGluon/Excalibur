@@ -9,6 +9,7 @@ import {
     confirmMove,
     createFile,
     createFolder,
+    downloadViaPreview,
     expectItemToExist,
     expectItemToNotExist,
     expectToast,
@@ -103,9 +104,9 @@ test.describe("Multi-Select", () => {
         await openFolder(page, folderName);
         const [nestedFile] = await createFile(page, LARGE_SIZE);
         const emptyName = await createFolder(page);
-        const nested = await _download(page, () => item(page, nestedFile).click());
+        const nested = await _download(page, () => downloadViaPreview(page, nestedFile));
         await goBack(page);
-        const root = await _download(page, () => item(page, rootFile).click());
+        const root = await _download(page, () => downloadViaPreview(page, rootFile));
 
         // One folder
         await selectItemOption(page, folderName, "Select");

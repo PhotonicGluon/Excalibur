@@ -7,6 +7,7 @@ import { UserConfig, defineConfig } from "vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 import { syncTheme } from "./src/theme/sync-theme.ts";
+import { pdfjsAssets } from "./src/vite/pdfjs-assets.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -37,6 +38,7 @@ export const viteConfig: UserConfig = {
             include: ["buffer", "crypto", "stream", "util", "vm"],
         }),
         syncTheme(),
+        pdfjsAssets(),
     ],
     define: {
         global: "globalThis",
@@ -56,7 +58,8 @@ export const viteConfig: UserConfig = {
                     }
 
                     // For production, we'll split the chunks better
-                    if (/css$/.test(id)) {
+                    // (The PDF viewer's large stylesheet is left to load along with pdf.js)
+                    if (/css$/.test(id) && !id.includes("pdfjs-dist")) {
                         // (Last checked for 0.8.2)
                         // CSS bundle order is (still) incorrect; see:
                         // - https://github.com/vitejs/vite/issues/22301

@@ -5,40 +5,28 @@ import {
     IonButtons,
     IonCheckbox,
     IonCol,
-    IonContent,
     IonGrid,
     IonIcon,
     IonItem,
     IonLabel,
-    IonList,
     IonNote,
     IonRow,
     IonSkeletonText,
-    IonText,
     IonThumbnail,
-    useIonPopover,
     useIonRouter,
 } from "@ionic/react";
-import {
-    checkboxOutline,
-    ellipsisVertical,
-    moveOutline,
-    pencilOutline,
-    shieldCheckmarkOutline,
-    trashOutline,
-} from "ionicons/icons";
+import { ellipsisVertical } from "ionicons/icons";
 
 import { File, FileLike } from "@lib/files/structures";
 import { getIcon, mimetypeToIcon } from "@lib/icons";
-import { verifyItemIntegrity } from "@lib/merkle";
 import { bytesToHumanReadable } from "@lib/util";
 import { timestampToDateString } from "@lib/util/date";
 import { getMIMEType } from "@lib/util/mime";
 
-import { useAuth } from "@components/auth/context";
 import { useExplorerContext } from "@components/explorer/context";
-import { useFileDownload } from "@components/explorer/download";
 import { useSettings } from "@components/settings/context";
+
+import { useItemActionsMenu } from "./ItemActionsMenu";
 
 /**
  * Delay, in milliseconds, to allow the UI to update and show the "tap" animations when navigating
@@ -84,19 +72,24 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     const mimetype = props.name ? getMIMEType(props.name) : null;
 
     // Contexts
-    const auth = useAuth();
     const settings = useSettings();
     const router = useIonRouter();
     const explorerContext = useExplorerContext();
-
-    // Hooks
-    const downloadFile = useFileDownload();
+    const [showPopover] = useItemActionsMenu(
+        {
+            itemUUID: props.itemUUID,
+            fullpath: props.fullpath,
+            name: props.name,
+            isDir: !isFile,
+        },
+        { onSelect: props.onSelect },
+    );
 
     // Functions
     /**
      * Handles the user clicking on an item.
      */
-    async function onClickItem() {
+    function onClickItem() {
         if (selectable) {
             props.onToggle?.();
             return;
@@ -115,69 +108,15 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             return;
         }
 
-        await downloadFile(props.itemUUID!, props.name!);
-    }
-
-    /**
-     * Handles the user clicking the rename button on an item.
-     */
-    async function onClickRename() {
-        await explorerContext.onRename(props.itemUUID!, props.fullpath!);
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the move button on an item.
-     */
-    async function onClickMove() {
-        await explorerContext.onMove(props.itemUUID!);
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the delete button on an item.
-     */
-    async function onClickDelete() {
-        await explorerContext.onDelete(props.itemUUID!, !isFile);
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the select button on an item.
-     */
-    function onClickSelect() {
-        props.onSelect!();
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the verify integrity button on an item.
-     */
-    async function onClickVerify() {
-        dismissPopover();
-        if (!props.itemUUID) {
-            return;
-        }
-
-        explorerContext.updateBlocking(true, "Verifying...");
-        const result = await verifyItemIntegrity(auth, props.itemUUID, (msg) => {
-            explorerContext.updateBlocking(true, msg);
+        explorerContext.openPreview({
+            id: props.itemUUID!,
+            parent_id: props.parent_id ?? null,
+            name: props.name!,
+            creation_time: props.creation_time!,
+            fullpath: props.fullpath!,
+            type: "file",
+            size: props.size!,
         });
-        explorerContext.updateBlocking(false);
-
-        if (!result.success) {
-            await explorerContext.presentSnackbar(`Could not verify item: ${result.error}`, "danger");
-            return;
-        }
-        if (result.verified) {
-            await explorerContext.presentSnackbar("No tampering detected", "success");
-            return;
-        }
-
-        await explorerContext.presentSnackbar(
-            result.details ?? "This item does not match the vault's trusted record",
-            "danger",
-        );
     }
 
     // Render
@@ -212,48 +151,6 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             icon = getIcon("returnUpBack", settings.iconStyle);
             break;
     }
-
-    const Popover = () => (
-        <IonContent>
-            <IonList lines="none" className="h-full [&_ion-label]:flex [&_ion-label]:items-center">
-                {props.onSelect && (
-                    <IonItem button={true} onClick={() => onClickSelect()}>
-                        <IonLabel>
-                            <IonIcon icon={checkboxOutline} size="large" />
-                            <IonText className="pl-2">Select</IonText>
-                        </IonLabel>
-                    </IonItem>
-                )}
-                <IonItem button={true} onClick={() => onClickRename()}>
-                    <IonLabel>
-                        <IonIcon icon={pencilOutline} size="large" />
-                        <IonText className="pl-2">Rename</IonText>
-                    </IonLabel>
-                </IonItem>
-                <IonItem button={true} onClick={() => onClickMove()}>
-                    <IonLabel>
-                        <IonIcon icon={moveOutline} size="large" />
-                        <IonText className="pl-2">Move</IonText>
-                    </IonLabel>
-                </IonItem>
-                <IonItem button={true} onClick={() => onClickDelete()}>
-                    <IonLabel>
-                        <IonIcon icon={trashOutline} size="large" />
-                        <IonText className="pl-2">Delete</IonText>
-                    </IonLabel>
-                </IonItem>
-                {props.itemUUID && (
-                    <IonItem button={true} onClick={() => onClickVerify()}>
-                        <IonLabel>
-                            <IonIcon icon={shieldCheckmarkOutline} size="large" />
-                            <IonText className="pl-2">Verify Integrity</IonText>
-                        </IonLabel>
-                    </IonItem>
-                )}
-            </IonList>
-        </IonContent>
-    );
-    const [showPopover, dismissPopover] = useIonPopover(Popover);
 
     const selectedAttr = selectable ? !!props.selected : undefined;
     const checkbox = selectable && (

@@ -85,6 +85,7 @@ describe("<DirectoryList />", () => {
                         onDelete: () => Promise.resolve(),
                         onDeleteMany: () => Promise.resolve(),
                         onMoveMany: () => Promise.resolve(),
+                        openPreview: () => {},
                         presentAlert: () => Promise.resolve(),
                         dismissAlert: () => Promise.resolve(),
                         presentSnackbar: () => Promise.resolve(),

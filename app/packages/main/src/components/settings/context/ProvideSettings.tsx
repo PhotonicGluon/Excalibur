@@ -8,6 +8,11 @@ import {
     FileReadChunkSize,
     FileSizeUnits,
     IconStyle,
+    PreviewAudioFullLoadLimit,
+    PreviewImageAutoLoadLimit,
+    PreviewPDFFullLoadLimit,
+    PreviewTextSnippetSize,
+    PreviewVideoFullLoadLimit,
     RowAlternatingColours,
     SettingsPreferenceValues,
     Theme,
@@ -44,6 +49,21 @@ function useProvideSettings(): SettingsProvider {
     const [cryptoChunkSizeExponent, setCryptoChunkSizeExponent] = useState<CryptoChunkSizeExponent>(
         DEFAULT_SETTINGS_VALUES.cryptoChunkSizeExponent,
     );
+    const [previewImageAutoLoadLimit, setPreviewImageAutoLoadLimit] = useState<PreviewImageAutoLoadLimit>(
+        DEFAULT_SETTINGS_VALUES.previewImageAutoLoadLimit,
+    );
+    const [previewAudioFullLoadLimit, setPreviewAudioFullLoadLimit] = useState<PreviewAudioFullLoadLimit>(
+        DEFAULT_SETTINGS_VALUES.previewAudioFullLoadLimit,
+    );
+    const [previewVideoFullLoadLimit, setPreviewVideoFullLoadLimit] = useState<PreviewVideoFullLoadLimit>(
+        DEFAULT_SETTINGS_VALUES.previewVideoFullLoadLimit,
+    );
+    const [previewPDFFullLoadLimit, setPreviewPDFFullLoadLimit] = useState<PreviewPDFFullLoadLimit>(
+        DEFAULT_SETTINGS_VALUES.previewPDFFullLoadLimit,
+    );
+    const [previewTextSnippetSize, setPreviewTextSnippetSize] = useState<PreviewTextSnippetSize>(
+        DEFAULT_SETTINGS_VALUES.previewTextSnippetSize,
+    );
 
     const [checkUpdate, setCheckUpdate] = useState<boolean>(DEFAULT_SETTINGS_VALUES.checkUpdate);
     const [checkUpdateInterval, setCheckUpdateInterval] = useState<number>(DEFAULT_SETTINGS_VALUES.checkUpdateInterval);
@@ -60,6 +80,15 @@ function useProvideSettings(): SettingsProvider {
         if (settings.cryptoKeyStrength !== undefined) setCryptoKeyStrength(settings.cryptoKeyStrength);
         if (settings.cryptoChunkSizeExponent !== undefined)
             setCryptoChunkSizeExponent(settings.cryptoChunkSizeExponent);
+        if (settings.previewImageAutoLoadLimit !== undefined)
+            setPreviewImageAutoLoadLimit(settings.previewImageAutoLoadLimit);
+        if (settings.previewAudioFullLoadLimit !== undefined)
+            setPreviewAudioFullLoadLimit(settings.previewAudioFullLoadLimit);
+        if (settings.previewVideoFullLoadLimit !== undefined)
+            setPreviewVideoFullLoadLimit(settings.previewVideoFullLoadLimit);
+        if (settings.previewPDFFullLoadLimit !== undefined)
+            setPreviewPDFFullLoadLimit(settings.previewPDFFullLoadLimit);
+        if (settings.previewTextSnippetSize !== undefined) setPreviewTextSnippetSize(settings.previewTextSnippetSize);
 
         if (settings.checkUpdate !== undefined) setCheckUpdate(settings.checkUpdate);
         if (settings.checkUpdateInterval !== undefined) setCheckUpdateInterval(settings.checkUpdateInterval);
@@ -122,6 +151,36 @@ function useProvideSettings(): SettingsProvider {
                 setCryptoChunkSizeExponent(parseInt(value) as CryptoChunkSizeExponent);
             }
         });
+        Preferences.get("previewImageAutoLoadLimit").then((value) => {
+            if (value) {
+                console.debug(`Preview image auto-load limit: ${value}`);
+                setPreviewImageAutoLoadLimit(parseInt(value) as PreviewImageAutoLoadLimit);
+            }
+        });
+        Preferences.get("previewAudioFullLoadLimit").then((value) => {
+            if (value) {
+                console.debug(`Preview audio full-load limit: ${value}`);
+                setPreviewAudioFullLoadLimit(parseInt(value) as PreviewAudioFullLoadLimit);
+            }
+        });
+        Preferences.get("previewVideoFullLoadLimit").then((value) => {
+            if (value) {
+                console.debug(`Preview video full-load limit: ${value}`);
+                setPreviewVideoFullLoadLimit(parseInt(value) as PreviewVideoFullLoadLimit);
+            }
+        });
+        Preferences.get("previewPDFFullLoadLimit").then((value) => {
+            if (value) {
+                console.debug(`Preview PDF full-load limit: ${value}`);
+                setPreviewPDFFullLoadLimit(parseInt(value) as PreviewPDFFullLoadLimit);
+            }
+        });
+        Preferences.get("previewTextSnippetSize").then((value) => {
+            if (value) {
+                console.debug(`Preview text snippet size: ${value}`);
+                setPreviewTextSnippetSize(parseInt(value) as PreviewTextSnippetSize);
+            }
+        });
 
         Preferences.get("checkUpdate").then((value) => {
             if (value) {
@@ -148,6 +207,11 @@ function useProvideSettings(): SettingsProvider {
         concurrentUploadsLimit,
         cryptoKeyStrength,
         cryptoChunkSizeExponent,
+        previewImageAutoLoadLimit,
+        previewAudioFullLoadLimit,
+        previewVideoFullLoadLimit,
+        previewPDFFullLoadLimit,
+        previewTextSnippetSize,
         // Updates
         checkUpdate,
         checkUpdateInterval,
