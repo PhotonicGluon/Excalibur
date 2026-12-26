@@ -116,7 +116,10 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
                                     ellipsisMenuEnabled={false}
                                     isGridType={false}
                                     oddRow={idx % 2 === 0} // Treat row 0 as the first odd row
+                                    itemUUID={file.id}
+                                    parent_id={file.parent_id}
                                     name={file.name}
+                                    creation_time={file.creation_time}
                                     fullpath={file.fullpath}
                                     type={file.type}
                                     size={file.type === "file" ? file.size : undefined}
