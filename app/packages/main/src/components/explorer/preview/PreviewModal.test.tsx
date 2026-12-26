@@ -155,7 +155,10 @@ describe("<PreviewModal />", () => {
             openReader.mockReturnValue(new Promise(() => {}));
             await renderModal(makeFile("a-long-video-title-that-may-overflow-oh-no.webm"));
             const title = page.getByTestId("preview-title");
-            await expect.poll(() => title.element().getBoundingClientRect().width).toBeGreaterThan(60);
+            await expect.element(title, { timeout: 5000 }).toBeInTheDocument(); // Wait for contents to fully appear
+            await expect
+                .poll(() => title.element().getBoundingClientRect().width, { timeout: 5000 })
+                .toBeGreaterThan(60);
         } finally {
             await page.viewport(innerWidth, innerHeight);
         }
