@@ -2,11 +2,19 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { AuthProvider } from "@components/auth/context";
 
-import { DownloadCancelledError, DownloadError, downloadAndDecrypt, saveBlob, savedFileExists } from "./download";
+import {
+    DownloadCancelledError,
+    DownloadError,
+    downloadAndDecrypt,
+    downloadAndDecryptHead,
+    saveBlob,
+    savedFileExists,
+} from "./download";
 
-const { downloadFile, processStream, getPlatform, stat, writeBlob } = vi.hoisted(() => ({
+const { downloadFile, processStream, processStreamHead, getPlatform, stat, writeBlob } = vi.hoisted(() => ({
     downloadFile: vi.fn(),
     processStream: vi.fn(),
+    processStreamHead: vi.fn(),
     getPlatform: vi.fn(),
     stat: vi.fn(),
     writeBlob: vi.fn(),
@@ -14,7 +22,7 @@ const { downloadFile, processStream, getPlatform, stat, writeBlob } = vi.hoisted
 
 vi.mock("@api/files", () => ({ downloadFile }));
 vi.mock("comlink", () => ({
-    wrap: () => ({ processStream }),
+    wrap: () => ({ processStream, processStreamHead }),
     transfer: (value: unknown) => value,
     proxy: (value: unknown) => value,
 }));
@@ -51,6 +59,47 @@ function serveFile(e2ee: boolean = true) {
     downloadFile.mockResolvedValue({ success: true, fileSize: 42, e2ee, dataStream });
     return dataStream;
 }
+
+describe("downloadAndDecryptHead", () => {
+    test("returns the head, then aborts the request and terminates the worker", async () => {
+        const dataStream = serveFile();
+        const head = { data: new Uint8Array([1, 2, 3]), complete: false, legacyTooLarge: false };
+        processStreamHead.mockResolvedValue(head);
+
+        const result = await downloadAndDecryptHead(AUTH, "file-id", 3);
+
+        expect(result).toBe(head);
+        expect(processStreamHead).toHaveBeenCalledWith(dataStream, VAULT_KEY, E2EE_KEY, 3);
+        const requestSignal = downloadFile.mock.calls[0][2] as AbortSignal;
+        expect(requestSignal.aborted).toBe(true);
+        expect(terminate).toHaveBeenCalledOnce();
+    });
+
+    test("forwards the caller's cancellation to the request", async () => {
+        serveFile();
+        processStreamHead.mockReturnValue(new Promise(() => {}));
+        const controller = new AbortController();
+
+        const promise = downloadAndDecryptHead(AUTH, "file-id", 3, controller.signal);
+        await vi.waitFor(() => expect(processStreamHead).toHaveBeenCalled());
+        const requestSignal = downloadFile.mock.calls[0][2] as AbortSignal;
+        expect(requestSignal.aborted).toBe(false);
+        controller.abort();
+
+        await expect(promise).rejects.toBeInstanceOf(DownloadCancelledError);
+        expect(requestSignal.aborted).toBe(true);
+        expect(terminate).toHaveBeenCalledOnce();
+    });
+
+    test("throws a DownloadError when decryption fails", async () => {
+        serveFile();
+        processStreamHead.mockRejectedValue(new Error("chunk authentication failed"));
+
+        await expect(downloadAndDecryptHead(AUTH, "file-id", 3)).rejects.toThrow(
+            "Failed to decrypt file: chunk authentication failed",
+        );
+    });
+});
 
 describe("downloadAndDecrypt", () => {
     test("returns the decrypted blob and reports progress", async () => {

@@ -1,46 +1,31 @@
-import { Capacitor } from "@capacitor/core";
 import React from "react";
 
 import {
     IonButton,
     IonButtons,
     IonCol,
-    IonContent,
     IonGrid,
     IonIcon,
     IonItem,
     IonLabel,
-    IonList,
     IonNote,
     IonRow,
     IonSkeletonText,
-    IonText,
     IonThumbnail,
-    useIonPopover,
     useIonRouter,
 } from "@ionic/react";
-import { ellipsisVertical, moveOutline, pencilOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
+import { ellipsisVertical } from "ionicons/icons";
 
-import { randID } from "@lib/auth/util";
-import {
-    DownloadCancelledError,
-    DownloadError,
-    downloadAndDecrypt,
-    saveBlob,
-    savedFileExists,
-} from "@lib/files/download";
 import { File, FileLike } from "@lib/files/structures";
 import { getIcon, mimetypeToIcon } from "@lib/icons";
-import { verifyItemIntegrity } from "@lib/merkle";
 import { bytesToHumanReadable } from "@lib/util";
 import { timestampToDateString } from "@lib/util/date";
 import { getMIMEType } from "@lib/util/mime";
 
-import { useAuth } from "@components/auth/context";
 import { useExplorerContext } from "@components/explorer/context";
 import { useSettings } from "@components/settings/context";
 
-import { useJobsManager } from "./jobs/context";
+import { useItemActionsMenu } from "./ItemActionsMenu";
 
 /**
  * Delay, in milliseconds, to allow the UI to update and show the "tap" animations when navigating
@@ -73,17 +58,21 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
     const mimetype = props.name ? getMIMEType(props.name) : null;
 
     // Contexts
-    const auth = useAuth();
     const settings = useSettings();
     const router = useIonRouter();
-    const jobsManager = useJobsManager();
     const explorerContext = useExplorerContext();
+    const [showPopover] = useItemActionsMenu({
+        itemUUID: props.itemUUID,
+        fullpath: props.fullpath,
+        name: props.name,
+        isDir: !isFile,
+    });
 
     // Functions
     /**
      * Handles the user clicking on an item.
      */
-    async function onClickItem() {
+    function onClickItem() {
         if (props.onClickItemOverride) {
             props.onClickItemOverride(props.fullpath!);
             return;
@@ -97,149 +86,15 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             return;
         }
 
-        const fileName = props.name!;
-
-        /**
-         * Handles the file download process.
-         */
-        async function _handleDownload() {
-            // Create new job
-            const jobID = randID();
-            const controller = new AbortController();
-            const signal = controller.signal;
-
-            jobsManager.addJob(jobID, {
-                direction: "download",
-                name: fileName,
-                description: "Downloading...",
-                progress: null,
-                controller: controller,
-            });
-
-            if (Capacitor.getPlatform() === "web") {
-                await explorerContext.presentSnackbar("Downloading...");
-            }
-            console.debug(`Created new job for '${fileName}' with id '${jobID}'`);
-
-            try {
-                // Download and decrypt the file, updating the progress as it goes
-                const fileDataBlob = await downloadAndDecrypt(auth, props.itemUUID!, signal, {
-                    onDecryptStart: (worker) => jobsManager.updateJob(jobID, "Decrypting...", 0, worker),
-                    onProgress: (progress) => jobsManager.updateProgress(jobID, progress),
-                });
-
-                if (signal.aborted) throw new DownloadCancelledError();
-
-                // Save file
-                jobsManager.updateJob(jobID, "Saving...", null); // Must specify null to reset progress
-                console.debug(`Saving file ${fileName}...`);
-                try {
-                    const savedTo = await saveBlob(fileDataBlob, fileName);
-                    await explorerContext.presentSnackbar(
-                        savedTo === "browser" ? "File downloaded" : "File saved to the documents folder",
-                        "success",
-                    );
-                } catch (e) {
-                    await explorerContext.presentSnackbar(`Failed to save file: ${(e as Error).message}`, "danger");
-                }
-            } catch (e) {
-                const err = e as Error;
-                if (err instanceof DownloadCancelledError || err.name === "AbortError") {
-                    console.debug(`Job '${jobID}' (download) cancelled`);
-                    return;
-                }
-                if (err instanceof DownloadError) {
-                    await explorerContext.presentSnackbar(err.message, "danger");
-                }
-                console.error(err);
-                jobsManager.updateJob(jobID, "Failed", false);
-                return;
-            }
-
-            jobsManager.updateJob(jobID, "Complete", true);
-        }
-
-        // If on mobile, check if the file already exists
-        if (await savedFileExists(fileName)) {
-            await explorerContext.presentAlert({
-                header: "File already exists",
-                message: "Do you want to override the existing file?",
-                buttons: [
-                    {
-                        text: "No",
-                        role: "cancel",
-                        handler: () => {
-                            /* async */ explorerContext.presentSnackbar("Download cancelled", "warning");
-                        },
-                    },
-                    {
-                        text: "Yes",
-                        role: "confirm",
-                        handler: () => {
-                            /* async */ _handleDownload();
-                            /* async */ explorerContext.dismissAlert();
-                        },
-                    },
-                ],
-            });
-            return;
-        }
-
-        /* async */ _handleDownload();
-    }
-
-    /**
-     * Handles the user clicking the rename button on an item.
-     */
-    async function onClickRename() {
-        await explorerContext.onRename(props.itemUUID!, props.fullpath!);
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the move button on an item.
-     */
-    async function onClickMove() {
-        await explorerContext.onMove(props.itemUUID!);
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the delete button on an item.
-     */
-    async function onClickDelete() {
-        await explorerContext.onDelete(props.itemUUID!, !isFile);
-        dismissPopover();
-    }
-
-    /**
-     * Handles the user clicking the verify integrity button on an item.
-     */
-    async function onClickVerify() {
-        dismissPopover();
-        if (!props.itemUUID) {
-            return;
-        }
-
-        explorerContext.updateBlocking(true, "Verifying...");
-        const result = await verifyItemIntegrity(auth, props.itemUUID, (msg) => {
-            explorerContext.updateBlocking(true, msg);
+        explorerContext.openPreview({
+            id: props.itemUUID!,
+            parent_id: props.parent_id ?? null,
+            name: props.name!,
+            creation_time: props.creation_time!,
+            fullpath: props.fullpath!,
+            type: "file",
+            size: props.size!,
         });
-        explorerContext.updateBlocking(false);
-
-        if (!result.success) {
-            await explorerContext.presentSnackbar(`Could not verify item: ${result.error}`, "danger");
-            return;
-        }
-        if (result.verified) {
-            await explorerContext.presentSnackbar("No tampering detected", "success");
-            return;
-        }
-
-        await explorerContext.presentSnackbar(
-            result.details ?? "This item does not match the vault's trusted record",
-            "danger",
-        );
     }
 
     // Render
@@ -274,40 +129,6 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
             icon = getIcon("returnUpBack", settings.iconStyle);
             break;
     }
-
-    const Popover = () => (
-        <IonContent>
-            <IonList lines="none" className="h-full [&_ion-label]:flex [&_ion-label]:items-center">
-                <IonItem button={true} onClick={() => onClickRename()}>
-                    <IonLabel>
-                        <IonIcon icon={pencilOutline} size="large" />
-                        <IonText className="pl-2">Rename</IonText>
-                    </IonLabel>
-                </IonItem>
-                <IonItem button={true} onClick={() => onClickMove()}>
-                    <IonLabel>
-                        <IonIcon icon={moveOutline} size="large" />
-                        <IonText className="pl-2">Move</IonText>
-                    </IonLabel>
-                </IonItem>
-                <IonItem button={true} onClick={() => onClickDelete()}>
-                    <IonLabel>
-                        <IonIcon icon={trashOutline} size="large" />
-                        <IonText className="pl-2">Delete</IonText>
-                    </IonLabel>
-                </IonItem>
-                {props.itemUUID && (
-                    <IonItem button={true} onClick={() => onClickVerify()}>
-                        <IonLabel>
-                            <IonIcon icon={shieldCheckmarkOutline} size="large" />
-                            <IonText className="pl-2">Verify Integrity</IonText>
-                        </IonLabel>
-                    </IonItem>
-                )}
-            </IonList>
-        </IonContent>
-    );
-    const [showPopover, dismissPopover] = useIonPopover(Popover);
 
     const ListElement = (
         <IonItem

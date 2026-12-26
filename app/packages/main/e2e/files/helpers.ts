@@ -20,6 +20,32 @@ export function item(page: Page, name: string, scope?: string) {
 }
 
 /**
+ * Gets a locator for the file preview popup.
+ *
+ * @param page the page to search on
+ * @returns a locator for the preview popup
+ */
+export function previewModal(page: Page) {
+    return page.locator("ion-modal.file-preview-modal");
+}
+
+/**
+ * Downloads a file by opening its preview and pressing the preview's Download button, then closes
+ * the preview.
+ *
+ * @param page the page to act on
+ * @param name the name of the file
+ */
+export async function downloadViaPreview(page: Page, name: string) {
+    await item(page, name).click();
+    const modal = previewModal(page);
+    await expect(modal.getByTestId("preview-title")).toHaveText(name);
+    await modal.locator("ion-header").getByRole("button", { name: "Download", exact: true }).click();
+    await modal.getByRole("button", { name: "Close preview" }).click();
+    await expect(modal).toHaveCount(0);
+}
+
+/**
  * Asserts that an item with the given name exists.
  *
  * @param page the page to search on
@@ -88,14 +114,20 @@ export async function breadcrumb(page: Page, index: number) {
  * @param page the page to drop the files on
  * @param files the names and sizes of the files to drop
  */
-async function dropFiles(page: Page, files: { name: string; size: number }[]) {
+async function dropFiles(page: Page, files: { name: string; size: number; base64?: string }[]) {
     await (
         await filesArea(page)
     ).evaluate((filesAreaElement, files) => {
         const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
         const dataTransfer = new DataTransfer();
-        for (const { name, size } of files) {
+        for (const { name, size, base64 } of files) {
+            if (base64 !== undefined) {
+                const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+                dataTransfer.items.add(new File([bytes], name));
+                continue;
+            }
+
             const chars = [];
             for (let i = 0; i < size; i++) {
                 chars.push(CHARS.charAt(Math.floor(Math.random() * CHARS.length)));
@@ -174,6 +206,19 @@ export async function selectItemOption(page: Page, name: string, option: string)
 export async function confirmMove(page: Page) {
     await expect(page.locator("#move-modal ion-skeleton-text")).toHaveCount(0); // Wait for destination to load
     await page.locator("#move-modal-confirm").click();
+}
+
+/**
+ * Uploads a file with the given content, waiting until it is listed.
+ *
+ * @param page the page to upload on
+ * @param fileName the name of the file
+ * @param content the file's content
+ */
+export async function uploadFileWithContent(page: Page, fileName: string, content: Buffer) {
+    await dropFiles(page, [{ name: fileName, size: content.length, base64: content.toString("base64") }]);
+    await pullRefresh(page);
+    await expect(item(page, fileName)).toBeAttached();
 }
 
 export async function uploadFileNamed(page: Page, fileName: string, dropOnly?: boolean, size: number = TINY_SIZE) {
@@ -321,7 +366,7 @@ export async function createFile(page: Page, n: number | number[], dropOnly?: bo
     page.on("download", onDownload);
     try {
         for (const fileName of fileNames) {
-            await item(page, fileName).click();
+            await downloadViaPreview(page, fileName);
         }
 
         // If any are missing, re-attempt the download
@@ -332,7 +377,7 @@ export async function createFile(page: Page, n: number | number[], dropOnly?: bo
                 .toEqual([])
                 .catch(() => {});
             for (const fileName of missing()) {
-                await item(page, fileName).click();
+                await downloadViaPreview(page, fileName);
             }
         }
         await expect.poll(missing).toEqual([]);

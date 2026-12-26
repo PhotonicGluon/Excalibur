@@ -1,6 +1,42 @@
 import { electronApp, is, optimizer } from "@electron-toolkit/utils";
-import { BrowserWindow, app, shell } from "electron";
+import { BrowserWindow, WebContents, app, ipcMain, protocol, shell } from "electron";
 import { join } from "path";
+
+import { STREAM_SCHEME, StreamHead, StreamProtocol } from "./stream-protocol";
+
+// Media streamed to file previews (see `stream-protocol.ts`); must be registered before `ready`
+protocol.registerSchemesAsPrivileged([
+    { scheme: STREAM_SCHEME, privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
+]);
+
+const streamProtocol = new StreamProtocol<WebContents>((owner, channel, ...args) => {
+    if (!owner.isDestroyed()) owner.send(channel, ...args);
+});
+const streamOwners = new WeakSet<WebContents>();
+
+/**
+ * Serves the custom streaming protocol, and answers stream messages from windows.
+ */
+function setUpStreamProtocol(): void {
+    protocol.handle(STREAM_SCHEME, (request) => streamProtocol.handle(request));
+
+    ipcMain.on("excalibur_stream:register", (event, token: string) => {
+        const owner = event.sender;
+        if (!streamOwners.has(owner)) {
+            streamOwners.add(owner);
+            // Reloading or closing the window loses its streams
+            owner.on("did-start-navigation", (details) => {
+                if (details.isMainFrame && !details.isSameDocument) streamProtocol.forgetOwner(owner);
+            });
+            owner.once("destroyed", () => streamProtocol.forgetOwner(owner));
+        }
+        streamProtocol.register(token, owner);
+    });
+    ipcMain.on("excalibur_stream:unregister", (_, token: string) => streamProtocol.unregister(token));
+    ipcMain.on("excalibur_stream:head", (_, id: number, head: StreamHead) => streamProtocol.onHead(id, head));
+    ipcMain.on("excalibur_stream:data", (_, id: number, chunk: Uint8Array | null) => streamProtocol.onData(id, chunk));
+    ipcMain.on("excalibur_stream:error", (_, id: number, message: string) => streamProtocol.onError(id, message));
+}
 
 function createWindow(): void {
     // Create the browser window
@@ -47,6 +83,7 @@ app.whenReady().then(() => {
         optimizer.watchWindowShortcuts(window);
     });
 
+    setUpStreamProtocol();
     createWindow();
 
     app.on("activate", function () {

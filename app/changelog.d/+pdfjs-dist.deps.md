@@ -1,0 +1,1 @@
+➕ Add `pdfjs-dist` dependency

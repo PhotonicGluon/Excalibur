@@ -62,4 +62,52 @@ describe("decryption worker", () => {
             "incomplete ExEF data",
         );
     });
+
+    describe("processStreamHead", () => {
+        const LARGE = Buffer.from(Array.from({ length: 200_000 }, (_, i) => i % 251));
+
+        async function encrypt(pt: Buffer, version: 3 | 4, e2eeKey: Buffer | null) {
+            let data = await new ExEF(VAULT_KEY, { version }).encrypt(pt);
+            if (e2eeKey) {
+                data = await new ExEF(e2eeKey).encrypt(data);
+            }
+            return data;
+        }
+
+        describe.each([
+            ["doubly encrypted", E2EE_KEY],
+            ["vault encrypted only", null],
+        ])("%s", (_, e2eeKey) => {
+            it("returns only the first bytes of a large v4 file", async () => {
+                const data = await encrypt(LARGE, 4, e2eeKey);
+                const head = await processor.processStreamHead(streamOf(data, 4096), VAULT_KEY, e2eeKey, 1000);
+                expect(head.complete).toBe(false);
+                expect(head.legacyTooLarge).toBe(false);
+                expect(Buffer.from(head.data).equals(LARGE.subarray(0, 1000))).toBe(true);
+            });
+
+            it.each([3, 4] as const)("returns the whole of a small v%i file", async (version) => {
+                const pt = Buffer.from("Hello World!", "utf-8");
+                const data = await encrypt(pt, version, e2eeKey);
+                const head = await processor.processStreamHead(streamOf(data, 7), VAULT_KEY, e2eeKey, 1000);
+                expect(head.complete).toBe(true);
+                expect(head.legacyTooLarge).toBe(false);
+                expect(Buffer.from(head.data).toString("utf-8")).toBe("Hello World!");
+            });
+
+            it("refuses a partial result for a large v3 file", async () => {
+                const data = await encrypt(LARGE, 3, e2eeKey);
+                const head = await processor.processStreamHead(streamOf(data, 4096), VAULT_KEY, e2eeKey, 1000);
+                expect(head.complete).toBe(false);
+                expect(head.legacyTooLarge).toBe(true);
+                expect(head.data.length).toBe(0);
+            });
+        });
+
+        it("rejects tampered data", async () => {
+            const data = await encrypt(LARGE, 4, null);
+            data[100] ^= 0xff; // Inside the first chunk
+            await expect(processor.processStreamHead(streamOf(data, 4096), VAULT_KEY, null, 1000)).rejects.toThrow();
+        });
+    });
 });
