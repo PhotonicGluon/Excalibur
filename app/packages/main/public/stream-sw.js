@@ -7,8 +7,8 @@
  * path, i.e. the player pages it generates itself; the rest of the app is untouched (no caching,
  * no offline behaviour). It serves:
  *
- * - `/__stream/player?token=<token>[&kind=audio][&loop=1]`: a small HTML page with a <video> or
- *   <audio> element.
+ * - `/__stream/player?token=<token>[&kind=audio][&loop=1][&seek=<seconds>]`: a small HTML page with
+ *      a <video> or <audio> element.
  *      - Being in scope, the HTML page is controlled by this worker, so any media requests it
  *        receives come here.
  *      - It is shown in an `<iframe>` element.
@@ -110,7 +110,7 @@ function _escapeAttribute(value) {
  * Video autoplays as soon as it can; audio waits for the user.
  *
  * The page loops playback if `loop` is set; the parent window can change that later by posting
- * `{ type: "stream-player-control", loop }` to it.
+ * `{ type: "stream-player-control", loop }` to it. Likewise, `seek` (in seconds) moves playback.
  *
  * @param {string} token the stream's token
  * @param {boolean} loop whether to loop from the start
@@ -161,7 +161,7 @@ function playerHTML(token, loop, audio) {
             const send = (event, detail) =>
                 parent.postMessage({ type: "stream-player", event, detail }, location.origin);
 
-            for (const name of ["loadedmetadata", "canplay", "playing", "waiting", "seeking", "seeked", "ended"]) {
+            for (const name of ["loadedmetadata", "canplay", "playing", "timeupdate", "waiting", "seeking", "seeked", "ended"]) {
                 media.addEventListener(name, () =>
                     send(name, { currentTime: media.currentTime, duration: media.duration }),
                 );
@@ -174,8 +174,14 @@ function playerHTML(token, loop, audio) {
                 }
 
                 const data = event.data || {};
-                if (data.type === "stream-player-control" && typeof data.loop === "boolean") {
+                if (data.type !== "stream-player-control") {
+                    return;
+                }
+                if (typeof data.loop === "boolean") {
                     media.loop = data.loop;
+                }
+                if (typeof data.seek === "number") {
+                    media.currentTime = data.seek;
                 }
             });
 

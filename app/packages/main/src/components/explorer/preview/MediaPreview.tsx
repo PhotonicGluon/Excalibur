@@ -30,6 +30,7 @@ type MediaState =
     | { status: "loading"; progress: number | null }
     | { status: "full"; url: string } // Playing the whole, loaded file
     | { status: "error"; message: string }
+    | { status: "interrupted" }
     | { status: "unplayable" }; // Loaded, but the player could not play it
 
 interface ContainerProps {
@@ -56,13 +57,13 @@ function getPlayableMIMEType(filename: string, kind: MediaKind): string | null {
 }
 
 /**
- * Tells a streaming player page whether to loop.
+ * Controls a streaming player page.
  *
  * @param iframe the iframe showing the player page, if any
- * @param loop whether to loop
+ * @param control control signals to send to the player
  */
-function sendLoopToPlayer(iframe: HTMLIFrameElement | null, loop: boolean) {
-    iframe?.contentWindow?.postMessage({ type: "stream-player-control", loop }, window.location.origin);
+function sendToPlayer(iframe: HTMLIFrameElement | null, control: { loop?: boolean; seek?: number }) {
+    iframe?.contentWindow?.postMessage({ type: "stream-player-control", ...control }, window.location.origin);
 }
 
 const PlayerSpinner: React.FC = () => (
@@ -75,11 +76,12 @@ interface MediaElementProps {
     kind: MediaKind;
     src: string;
     loop: boolean;
-    onReady?: () => void;
+    onReady?: (media: HTMLMediaElement) => void;
+    onTimeUpdate?: (currentTime: number) => void;
     onError: () => void;
 }
 
-const MediaElement: React.FC<MediaElementProps> = ({ kind, src, loop, onReady, onError }) => {
+const MediaElement: React.FC<MediaElementProps> = ({ kind, src, loop, onReady, onTimeUpdate, onError }) => {
     const props = {
         "data-testid": `preview-${kind}`,
         src,
@@ -87,7 +89,8 @@ const MediaElement: React.FC<MediaElementProps> = ({ kind, src, loop, onReady, o
         loop,
         preload: "metadata",
         controlsList: "nodownload",
-        onLoadedMetadata: onReady,
+        onLoadedMetadata: (e: React.SyntheticEvent<HTMLMediaElement>) => onReady?.(e.currentTarget),
+        onTimeUpdate: (e: React.SyntheticEvent<HTMLMediaElement>) => onTimeUpdate?.(e.currentTarget.currentTime),
         onError,
     };
 
@@ -122,6 +125,7 @@ const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownlo
     // References
     const iframeRef = useRef<HTMLIFrameElement>(null);
     const loopRef = useRef(loop); // To obtain the latest value of the `loop` prop
+    const positionRef = useRef(0); // Where streaming playback got to (in seconds) for use during retry attempts
 
     // Effects
     useEffect(() => {
@@ -220,7 +224,7 @@ const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownlo
     useEffect(() => {
         // Keep the streaming player's looping in sync (without reloading it)
         loopRef.current = loop;
-        sendLoopToPlayer(iframeRef.current, loop);
+        sendToPlayer(iframeRef.current, { loop });
     }, [loop]);
 
     useEffect(() => {
@@ -238,10 +242,21 @@ const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownlo
 
             if (event.data.event === "error") {
                 console.error("Streaming player error", event.data.detail);
-                setState({ status: "unplayable" });
-            } else if (event.data.event === "loadedmetadata" || event.data.event === "canplay") {
+                setState({ status: "interrupted" });
+                return;
+            }
+
+            const currentTime = event.data.detail?.currentTime;
+            if (currentTime > 0) {
+                positionRef.current = currentTime;
+            }
+
+            if (event.data.event === "loadedmetadata" || event.data.event === "canplay") {
                 setPlayerReady(true);
-                sendLoopToPlayer(iframeRef.current, loopRef.current);
+                sendToPlayer(iframeRef.current, { loop: loopRef.current });
+            }
+            if (event.data.event === "loadedmetadata" && positionRef.current > 0) {
+                sendToPlayer(iframeRef.current, { seek: positionRef.current });
             }
         }
 
@@ -282,6 +297,8 @@ const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownlo
             return <PreviewLoading progress={state.progress} />;
         case "error":
             return <PreviewError message={state.message} onRetry={onRetry} />;
+        case "interrupted":
+            return <PreviewError message={`Couldn't play ${kind}.`} onRetry={onRetry} onDownload={onDownload} />;
         case "unplayable":
             return <PreviewUnavailable reason={`Couldn't play ${kind}.`} onDownload={onDownload} />;
         case "full":
@@ -303,8 +320,18 @@ const MediaPreview: React.FC<ContainerProps> = ({ file, kind, onLoaded, onDownlo
                     kind={kind}
                     src={state.url}
                     loop={loop}
-                    onReady={() => setPlayerReady(true)}
-                    onError={() => setState({ status: "unplayable" })}
+                    onReady={(media) => {
+                        setPlayerReady(true);
+                        if (positionRef.current > 0) {
+                            media.currentTime = positionRef.current;
+                        }
+                    }}
+                    onTimeUpdate={(currentTime) => {
+                        if (currentTime > 0) {
+                            positionRef.current = currentTime;
+                        }
+                    }}
+                    onError={() => setState({ status: "interrupted" })}
                 />
                 {!playerReady && <PlayerSpinner />}
             </div>

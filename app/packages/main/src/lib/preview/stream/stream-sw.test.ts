@@ -150,6 +150,9 @@ describe("streaming Service Worker", () => {
         const post = (data: unknown, origin = ORIGIN, source: unknown = parent) =>
             listeners.forEach((listener) => listener({ data, origin, source }));
 
+        post({ type: "stream-player-control", seek: 42 });
+        expect(video.currentTime).toBe(42);
+
         post({ type: "stream-player-control", loop: true });
         expect(video.loop).toBe(true);
         post({ type: "stream-player-control", loop: false });

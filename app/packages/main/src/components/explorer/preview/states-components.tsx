@@ -18,7 +18,11 @@ export const PreviewLoading: React.FC<{ progress?: number | null }> = ({ progres
     </PreviewCentred>
 );
 
-export const PreviewError: React.FC<{ message: string; onRetry: () => void }> = ({ message, onRetry }) => (
+export const PreviewError: React.FC<{ message: string; onRetry: () => void; onDownload?: () => void }> = ({
+    message,
+    onRetry,
+    onDownload,
+}) => (
     <PreviewCentred>
         <IonIcon icon={alertCircleOutline} color="danger" className="size-16" />
         <IonText color="danger" data-testid="preview-error">
@@ -28,6 +32,12 @@ export const PreviewError: React.FC<{ message: string; onRetry: () => void }> = 
             <IonIcon slot="start" icon={refreshOutline} />
             Retry
         </IonButton>
+        {onDownload && (
+            <IonButton fill="clear" onClick={onDownload}>
+                <IonIcon slot="start" icon={downloadOutline} />
+                Download
+            </IonButton>
+        )}
     </PreviewCentred>
 );
 

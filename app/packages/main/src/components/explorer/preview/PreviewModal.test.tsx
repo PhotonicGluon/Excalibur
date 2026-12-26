@@ -390,6 +390,28 @@ describe("<PreviewModal />", () => {
             }
         });
 
+        it("can retry after streaming fails", async () => {
+            const { url, size } = await streamSampleAudio();
+            try {
+                await renderModal(makeFile("song.ogg", size));
+                await expect.poll(() => element()?.readyState).toBeGreaterThanOrEqual(1);
+                element().currentTime = 0.5;
+                await new Promise((resolve) => element().addEventListener("timeupdate", resolve, { once: true }));
+                const first = element();
+                first.dispatchEvent(new Event("error"));
+
+                await expect.element(page.getByTestId("preview-error")).toHaveTextContent("Couldn't play audio.");
+                await page.getByRole("button", { name: "Retry" }).click();
+
+                // Should resume at where it last left off
+                await expect.poll(() => startStream).toHaveBeenCalledTimes(2);
+                await expect.poll(() => element() && element() !== first).toBe(true);
+                await expect.poll(() => element().currentTime).toBeCloseTo(0.5, 1);
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        });
+
         it("loads unstreamable audio in full automatically under its own limit", async () => {
             openReader.mockRejectedValue(new StreamingUnsupported("exef-v3"));
             downloadAndDecrypt.mockResolvedValue(new Blob(["not really audio"]));
@@ -589,6 +611,40 @@ describe("<PreviewModal />", () => {
 
             await expect.element(page.getByRole("button", { name: "Load video (30.00 MB)" })).toBeInTheDocument();
             expect(downloadAndDecrypt).not.toHaveBeenCalled();
+        });
+
+        it("offers to retry or download when the player page fails, and resumes where it got to", async () => {
+            openReader.mockResolvedValue({ size: 10 });
+            startStream.mockResolvedValue({ kind: "player", url: "about:blank#player", close: vi.fn() });
+            await renderModal(makeFile("clip.webm", 10));
+
+            const iframe = () => page.getByTestId("preview-video-player").element() as HTMLIFrameElement;
+            const fromPlayer = (event: string, detail: object) =>
+                window.dispatchEvent(
+                    new MessageEvent("message", {
+                        origin: window.location.origin,
+                        source: iframe().contentWindow,
+                        data: { type: "stream-player", event, detail },
+                    }),
+                );
+
+            await expect.element(page.getByTestId("preview-video-player")).toBeInTheDocument();
+            fromPlayer("timeupdate", { currentTime: 42 });
+            fromPlayer("error", { code: 2 });
+
+            await expect.element(page.getByTestId("preview-error")).toHaveTextContent("Couldn't play video.");
+            await expect
+                .element(page.getByTestId("file-preview").getByRole("button", { name: "Download" }).nth(1))
+                .toBeInTheDocument();
+            await page.getByRole("button", { name: "Retry" }).click();
+
+            await expect.element(page.getByTestId("preview-video-player")).toBeInTheDocument();
+            const postMessage = vi.spyOn(iframe().contentWindow!, "postMessage");
+            fromPlayer("loadedmetadata", { currentTime: 0 });
+            expect(postMessage).toHaveBeenCalledWith(
+                { type: "stream-player-control", seek: 42 },
+                window.location.origin,
+            );
         });
 
         it("shows errors when opening the stream fails, and retries", async () => {
