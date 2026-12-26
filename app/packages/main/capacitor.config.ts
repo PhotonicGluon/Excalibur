@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-    appId: "com.excalibur.app",
+    appId: "dev.photonic.excalibur",
     appName: "Excalibur",
     webDir: "dist",
     android: {

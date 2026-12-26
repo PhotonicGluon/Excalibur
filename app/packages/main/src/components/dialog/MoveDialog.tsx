@@ -16,7 +16,7 @@ import { close } from "ionicons/icons";
 import { SortType } from "@lib/files/sorting";
 import { Directory } from "@lib/files/structures";
 
-import { moveItem } from "@api/files";
+import { moveItems } from "@api/files";
 
 import { useAuth } from "@components/auth/context";
 import DirectoryListRaw from "@components/explorer/DirectoryListRaw";
@@ -96,24 +96,23 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
             return;
         }
 
+        // Get the item names
+        // (Needed to tag the items with their new parent)
+        const items: { id: string; name: string }[] = [];
         for (const itemID of props.itemIDs) {
-            // Get the item name
-            // (Needed to tag the item with its new parent)
             const itemResponse = await vaultIndex.getItem(itemID);
             if (!itemResponse.success || !itemResponse.item) {
                 await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
-                vaultIndex.invalidate(); // Earlier items may already have moved
                 return;
             }
-            const itemName = itemResponse.item.name;
+            items.push({ id: itemID, name: itemResponse.item.name });
+        }
 
-            // Move the item
-            const moveResponse = await moveItem(auth, itemID, itemName, destFolderID);
-            if (!moveResponse.success) {
-                await explorerContext.presentSnackbar(`Failed to move item: ${moveResponse.error}`, "danger");
-                vaultIndex.invalidate(); // Earlier items may already have moved
-                return;
-            }
+        // Move the items. The server moves all of them or none of them
+        const moveResponse = await moveItems(auth, items, destFolderID);
+        if (!moveResponse.success) {
+            await explorerContext.presentSnackbar(`Failed to move item: ${moveResponse.error}`, "danger");
+            return;
         }
 
         // Invalidate the vault index to refresh the UI

@@ -1,4 +1,4 @@
-package com.excalibur.app
+package dev.photonic.excalibur
 
 import android.content.ActivityNotFoundException
 import android.content.Intent

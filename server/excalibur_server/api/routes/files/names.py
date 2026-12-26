@@ -137,5 +137,4 @@ def fill_names_endpoint(
         except IntegrityError:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A name already exists")
 
-    for item_id in names:
-        mark_dirty(item_id)
+    mark_dirty(names)

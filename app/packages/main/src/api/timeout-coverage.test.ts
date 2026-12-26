@@ -11,6 +11,7 @@ const API_DIR = path.resolve(__dirname);
 const NO_408_NEEDED: Record<string, string> = {
     "well-known.ts": "return type has no error field; `default` already maps a timeout to failure",
     "api-checks.ts": "`checkCompatibility` maps any non-200 (including 408) to `valid: false`",
+    "request.ts": "shared helper that returns the raw response; each caller maps 408 itself",
     "files/file/download.ts": "no timeout yet (TODO); handler is kept for when one is chosen",
 };
 

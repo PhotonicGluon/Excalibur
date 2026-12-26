@@ -4,7 +4,7 @@ import { computeNameTag, encryptName } from "@lib/files/names/crypto";
 import { scheduleMerkleSync } from "@lib/merkle";
 import { b64encodeURLSafe } from "@lib/util";
 
-import { popFetch } from "@api/fetch";
+import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
 
@@ -35,28 +35,14 @@ export async function mkdir(
     if (newItem.name_enc.length > auth.authInfo!.maxEncryptedNameSize) {
         return { success: false, error: "Name is too long" };
     }
-    const itemDetails = JSON.stringify({
+
+    const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(parentID, "utf-8"));
+    const response = await sendEncryptedBody(auth, "POST", `/files/mkdir/${b64encodeURLSafe(encryptedID)}`, {
         id: id,
         name_enc: newItem.name_enc.toString("base64"),
         name_tag: newItem.name_tag.toString("base64"),
     });
 
-    const encryptedID = await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(parentID, "utf-8"));
-    const response = await popFetch(
-        `${auth.serverInfo!.apiURL}/files/mkdir/${b64encodeURLSafe(encryptedID)}`,
-        auth.authInfo!.key!,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${auth.getToken()}`,
-                "Content-Type": "application/octet-stream",
-                "X-Encrypted": "true",
-                "X-Content-Type": "application/json",
-            },
-            // @ts-expect-error This is actually a valid body; its just that TS complains about it >:(
-            body: await new ExEF(auth.authInfo!.key!, { version: 4 }).encrypt(Buffer.from(itemDetails, "utf-8")),
-        },
-    );
     switch (response.status) {
         case 201:
             // Continue with normal flow

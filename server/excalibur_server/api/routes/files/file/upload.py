@@ -142,14 +142,14 @@ async def upload_file_endpoint(
     if existing_file:
         # Mark the tree dirty before deleting the existing file (so that if the delete fails, the tree is still marked
         # dirty)
-        mark_dirty(existing_file.id)
-        rmitem(existing_file)
+        mark_dirty([existing_file.id])
+        rmitem([existing_file])
 
     # Create the file in the database
     new_file_id = new_file.id
     new_file.size = size
     add_item(new_file)
-    mark_dirty(new_file_id)
+    mark_dirty([new_file_id])
     background_tasks.add_task(add_folder_change, credentials, parent.id)
 
     return str(new_file_id)

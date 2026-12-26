@@ -200,7 +200,7 @@ class TestMutateReturnsAttestation:
         prev_attestation = get_latest_attestation(root_id)
 
         # The root is clean at this point, so dirty it again to have something to mutate
-        mark_dirty(root_id)
+        mark_dirty([root_id])
 
         mutation = _create_mutation(mutation_user, b"another-root-hash", {})
         response = mutation_client.put("/api/merkle/mutate", json=mutation.model_dump(mode="json"))
@@ -231,7 +231,7 @@ class TestMutateContentMacs:
 
         db_session.add(file)
         db_session.commit()
-        mark_dirty(file_id)  # As an upload would
+        mark_dirty([file_id])  # As an upload would
 
         yield file_id
 

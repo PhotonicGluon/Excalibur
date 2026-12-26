@@ -1,55 +1,57 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import Body, Depends, HTTPException, Path, Response, status
+from fastapi import Body, Depends, HTTPException, status
 from fastapi.responses import PlainTextResponse
 from pydantic import Base64Bytes
 
-from excalibur_server.api.path_handling import get_user_item, process_path_param
+from excalibur_server.api.path_handling import get_user_item
 from excalibur_server.api.routes.files import encrypted_router
 from excalibur_server.src.auth.credentials import Credentials, get_credentials
 from excalibur_server.src.db.operations import get_items_by_name_tags, is_dir_empty
+from excalibur_server.src.files.structures import MAX_BATCH_ITEMS
 from excalibur_server.src.users import get_user_from_id
 
 
-@encrypted_router.head(
-    "/check/item/{item_id}",
-    name="Check Existence",
+@encrypted_router.post(
+    "/check/item",
+    name="Check Existence of Items",
     responses={
-        status.HTTP_200_OK: {"description": "File exists", "content": None},
-        status.HTTP_202_ACCEPTED: {"description": "Directory exists"},
-        status.HTTP_404_NOT_FOUND: {"description": "Item not found"},
+        status.HTTP_200_OK: {
+            "description": "The type of each item, or `null` if it does not exist",
+            "content": {"application/json": {"example": {"item_id": "file", "folder_id": "directory", "gone": None}}},
+        },
     },
+    response_model=dict[str, Literal["file", "directory"] | None],
 )
-async def check_item_endpoint(
+async def check_items_endpoint(
     credentials: Annotated[Credentials, Depends(get_credentials)],
-    item_id: Annotated[str, Path(description="The ID of the item to check (use `.` to specify root directory)")],
-    response: Response,
-    processed_item_id: str = Depends(process_path_param("item_id")),
+    item_ids: Annotated[
+        list[str],
+        Body(
+            max_length=MAX_BATCH_ITEMS,
+            description="The IDs of the items to check (use `.` to specify root directory)",
+        ),
+    ],
 ):
     """
-    Checks the existence of a file or directory.
+    Checks the existence of multiple files and directories.
+
+    The response maps each ID (as it was given) to `file` or `directory`. It is `null` if the ID
+    corresponding to the item is invalid, the item does not exist, or does not belong to the user.
     """
 
-    item_id = processed_item_id
-    user_id = credentials.user_id
+    root_id = get_user_from_id(credentials.user_id).fsitem_id
 
-    # Get item
-    root_id = get_user_from_id(user_id).fsitem_id
-    item = get_user_item(item_id, root_id)
-    if not item:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item not found")
-
-    # Decide type of the item
-    if item.is_folder:
-        response.status_code = status.HTTP_202_ACCEPTED
-        return
-
-    response.status_code = status.HTTP_200_OK
+    result = {}
+    for item_id in item_ids:
+        item = get_user_item(item_id, root_id)
+        result[item_id] = None if item is None else "directory" if item.is_folder else "file"
+    return result
 
 
 @encrypted_router.post(
     "/check/names",
-    name="Check Existence of Multiple Names",
+    name="Check Existence of Names",
     responses={
         status.HTTP_200_OK: {
             "content": {"text/plain": None, "application/octet-stream": {"example": "See examples in description."}}
@@ -115,34 +117,41 @@ async def check_names_endpoint(
     return PlainTextResponse(bytes(bytestring), media_type="application/octet-stream")
 
 
-@encrypted_router.head(
-    "/check/dir/{folder_id}",
-    name="Check Directory Type",
+@encrypted_router.post(
+    "/check/dir",
+    name="Check Directory Types",
     responses={
-        status.HTTP_200_OK: {"description": "Directory exists and is empty", "content": None},
-        status.HTTP_202_ACCEPTED: {"description": "Directory exists and is not empty"},
-        status.HTTP_404_NOT_FOUND: {"description": "Directory not found"},
+        status.HTTP_200_OK: {
+            "description": "Whether each directory is empty, or `null` if it is not an existing directory",
+            "content": {"application/json": {"example": {"folder_id": "nonempty", "empty_id": "empty", "gone": None}}},
+        },
     },
+    response_model=dict[str, Literal["empty", "nonempty"] | None],
 )
-async def check_dir_endpoint(
+async def check_dirs_endpoint(
     credentials: Annotated[Credentials, Depends(get_credentials)],
-    folder_id: Annotated[str, Path(description="The ID of the folder to check (use `.` to specify root directory)")],
-    response: Response,
-    processed_folder_id: str = Depends(process_path_param("folder_id")),
+    folder_ids: Annotated[
+        list[str],
+        Body(
+            max_length=MAX_BATCH_ITEMS,
+            description="The IDs of the folders to check (use `.` to specify root directory)",
+        ),
+    ],
 ):
     """
-    Checks the existence of a directory, and whether it is empty.
+    Checks the existence of multiple directories, and whether each is empty.
+
+    The response maps each ID (as it was given) to `empty` or `nonempty`. It is `null` if the ID
+    does not belong to an existing directory of the user.
     """
 
-    folder_id = processed_folder_id
-    user_id = credentials.user_id
+    root_id = get_user_from_id(credentials.user_id).fsitem_id
 
-    # Get item
-    root_id = get_user_from_id(user_id).fsitem_id
-    item = get_user_item(folder_id, root_id)
-    if not item or not item.is_folder:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Directory not found")
-
-    # Check if directory is empty
-    is_empty = is_dir_empty(item.id)
-    response.status_code = status.HTTP_200_OK if is_empty else status.HTTP_202_ACCEPTED
+    result = {}
+    for folder_id in folder_ids:
+        folder = get_user_item(folder_id, root_id)
+        if folder is None or not folder.is_folder:
+            result[folder_id] = None
+        else:
+            result[folder_id] = "empty" if is_dir_empty(folder.id) else "nonempty"
+    return result

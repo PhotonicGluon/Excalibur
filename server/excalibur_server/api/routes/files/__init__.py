@@ -24,8 +24,8 @@ def add_folder_change(credentials: Credentials, folder_id: UUID):
 
 
 # Add endpoints
-from .checks import check_dir_endpoint as check_dir_endpoint
-from .checks import check_item_endpoint as check_item_endpoint
+from .checks import check_dirs_endpoint as check_dirs_endpoint
+from .checks import check_items_endpoint as check_items_endpoint
 from .checks import check_names_endpoint as check_names_endpoint
 from .count import count_all_items_endpoint as count_all_items_endpoint
 from .delete import delete_endpoint as delete_endpoint
@@ -36,12 +36,11 @@ from .folder import directory_changes_listener_endpoint as directory_changes_lis
 from .folder import listdir_endpoint as listdir_endpoint
 from .folder import subtree_endpoint as subtree_endpoint
 from .get_all import get_all_items_endpoint as get_all_items_endpoint
-from .move import move_path_endpoint as move_path_endpoint
+from .move import move_endpoint as move_endpoint
 from .names import fill_names_endpoint as fill_names_endpoint
 from .names import get_pending_names_endpoint as get_pending_names_endpoint
 from .names import has_pending_names_endpoint as has_pending_names_endpoint
-from .rename import rename_multiple_endpoint as rename_multiple_endpoint
-from .rename import rename_path_endpoint as rename_path_endpoint
+from .rename import rename_endpoint as rename_endpoint
 
 # Add encrypted routes to overall router
 router.include_router(encrypted_router)

@@ -391,7 +391,7 @@ export default class ExEF {
         if (parse) {
             const decryptedStr = decrypted.toString("utf-8");
             if (decryptedStr.length === 0) {
-                return null as T;
+                return null;
             }
             return JSON.parse(decryptedStr) as T;
         }

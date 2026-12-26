@@ -38,7 +38,7 @@ def test_concurrent_writers_do_not_conflict(folder_chain):
     def worker(index: int):
         for _ in range(ROUNDS):
             if index % 2:
-                mark_dirty(file)
+                mark_dirty([file])
             else:
                 with write_lock, get_session() as session, session.begin():
                     for item_id in folder_chain:

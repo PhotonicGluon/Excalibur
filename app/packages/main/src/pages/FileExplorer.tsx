@@ -45,7 +45,7 @@ import { validateName } from "@lib/files/names";
 import { File } from "@lib/files/structures";
 import { useTokenManager, useUploadFile } from "@lib/hooks";
 
-import { checkDir, checkNames, deleteItem, mkdir, renameItem } from "@api/files";
+import { checkDirs, checkNames, deleteItems, mkdir, renameItems } from "@api/files";
 
 import FolderOpener from "@native/FolderOpenerPlugin";
 
@@ -293,7 +293,9 @@ const FileExplorer: React.FC = () => {
                             return;
                         }
 
-                        const renameResponse = await renameItem(auth, itemID, parentID, newDisplayName);
+                        const renameResponse = await renameItems(auth, {
+                            [itemID]: { parentID, name: newDisplayName },
+                        });
                         if (!renameResponse.success) {
                             presentSnackbar(`Failed to rename item: ${renameResponse.error}`, "danger");
                             return;
@@ -326,12 +328,17 @@ const FileExplorer: React.FC = () => {
      */
     async function onDeleteItem(itemID: string, isDir: boolean, force: boolean = false) {
         if (isDir) {
-            const dirResponse = await checkDir(auth, itemID);
+            const dirResponse = await checkDirs(auth, [itemID]);
             if (!dirResponse.success) {
                 presentSnackbar(`Failed to delete item: ${dirResponse.error}`, "danger");
                 return;
             }
-            if (!dirResponse.isEmpty && !force) {
+            const dirState = dirResponse.result![itemID];
+            if (dirState === null) {
+                presentSnackbar("Failed to delete item: Directory not found", "danger");
+                return;
+            }
+            if (dirState === "nonempty" && !force) {
                 presentAlert({
                     header: "Directory is not empty",
                     message: "Are you sure that you want to delete the directory?",
@@ -351,7 +358,7 @@ const FileExplorer: React.FC = () => {
         }
 
         updateBlocking(true, "Deleting...");
-        const deleteResponse = await deleteItem(auth, itemID, isDir, force);
+        const deleteResponse = await deleteItems(auth, [itemID], isDir, force);
         updateBlocking(false);
 
         if (!deleteResponse.success) {
