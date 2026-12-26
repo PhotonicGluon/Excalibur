@@ -199,6 +199,8 @@ function useProvideVaultIndex(): VaultIndexProvider {
     }
 
     async function getDescendants(itemIDs: string[]) {
+        // Wait for any ongoing load to complete before asking for a new one
+        await loadingRef.current;
         invalidate();
         const result = await getIndex();
         if (!result.success) {

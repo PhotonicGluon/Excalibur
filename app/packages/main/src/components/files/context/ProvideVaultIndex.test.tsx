@@ -15,6 +15,7 @@ const listdirMock = vi.mocked(listdir);
 
 describe("ProvideVaultIndex", () => {
     const auth = fakeAuth();
+    Object.assign(auth.vaultInfo!, { info: { obfuscatedNames: false } });
 
     async function renderVaultIndex() {
         const { result } = await renderHook(() => useVaultIndex(), {
@@ -34,6 +35,35 @@ describe("ProvideVaultIndex", () => {
             success: true,
             directory: { id: "root", parent_id: null, type: "directory", creation_time: 0, name: null, name_enc: null },
         } as unknown as Awaited<ReturnType<typeof listdir>>);
+    });
+
+    it("gets descendants correctly", async () => {
+        type AllResponse = Awaited<ReturnType<typeof getAllItems>>;
+        const file = (id: string) => ({
+            id,
+            parent_id: "root",
+            type: "file",
+            creation_time: 0,
+            name: `${id}.txt.exef`,
+            name_enc: null,
+        });
+        const response = (...ids: string[]) => ({ success: true, items: ids.map(file) }) as unknown as AllResponse;
+
+        let finishFirstLoad: (value: AllResponse) => void = () => {};
+        getAllItemsMock.mockReturnValueOnce(new Promise((resolve) => (finishFirstLoad = resolve)));
+        getAllItemsMock.mockResolvedValue(response("old", "new"));
+        const vaultIndex = await renderVaultIndex();
+
+        const earlier = vaultIndex.getItem("old");
+        await expect.poll(() => getAllItemsMock.mock.calls.length).toBe(1);
+
+        const descendants = vaultIndex.getDescendants(["root"]);
+        finishFirstLoad(response("old")); // The "new" file was added after this load began
+        await earlier;
+
+        const result = await descendants;
+        expect(result.tree!.entries.map((entry) => entry.id).sort()).toEqual(["new", "old"]);
+        expect(getAllItemsMock).toHaveBeenCalledTimes(2);
     });
 
     it("reports a failure if loading the index throws (instead of rejecting), and retries next time", async () => {
