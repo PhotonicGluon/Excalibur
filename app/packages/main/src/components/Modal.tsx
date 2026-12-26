@@ -6,6 +6,7 @@ import { chevronDown, chevronUp, close } from "ionicons/icons";
 import { sleep } from "@lib/util";
 
 interface ContainerProps {
+    className?: string;
     /** Whether the modal is shown */
     isShown: boolean;
     /** Function to set the modal shown state */
@@ -37,7 +38,7 @@ const Modal: React.FC<ContainerProps> = (props) => {
     return (
         <IonModal
             ref={modalRef}
-            className="[--max-width:--spacing(180)] [--width:100vw]"
+            className={`${props.className} [--max-width:--spacing(180)] [--width:100vw]`}
             isOpen={props.isShown}
             handle={false}
             initialBreakpoint={initialBreakpoint}

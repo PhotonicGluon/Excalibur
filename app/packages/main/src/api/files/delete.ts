@@ -3,6 +3,7 @@ import { type ItemType } from "@lib/files/structures";
 import { scheduleMerkleSync } from "@lib/merkle";
 
 import { popFetch } from "@api/fetch";
+import { LARGE_OPERATION_TIMEOUT } from "@api/merkle/consts";
 import { sendEncryptedBody } from "@api/request";
 
 import { AuthProvider } from "@components/auth/context";
@@ -32,13 +33,18 @@ export async function deleteItems(
     let response: Response;
     if (IS_DEV) {
         // In development the server also accepts plaintext bodies
-        response = await popFetch(`${auth.serverInfo!.apiURL}/files/delete`, auth.authInfo!.key!, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${auth.getToken()}`, "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-        });
+        response = await popFetch(
+            `${auth.serverInfo!.apiURL}/files/delete`,
+            auth.authInfo!.key!,
+            {
+                method: "POST",
+                headers: { Authorization: `Bearer ${auth.getToken()}`, "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            },
+            LARGE_OPERATION_TIMEOUT,
+        );
     } else {
-        response = await sendEncryptedBody(auth, "POST", "/files/delete", body);
+        response = await sendEncryptedBody(auth, "POST", "/files/delete", body, LARGE_OPERATION_TIMEOUT);
     }
 
     switch (response.status) {

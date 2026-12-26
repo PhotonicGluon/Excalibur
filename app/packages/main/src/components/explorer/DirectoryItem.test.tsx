@@ -77,6 +77,8 @@ describe("<DirectoryItem />", () => {
                                 onRename: (_itemID, _path) => props.renameHook!(),
                                 onMove: (_itemID) => props.moveHook!(),
                                 onDelete: (_itemID, _isDir) => props.deleteHook!(),
+                                onDeleteMany: () => Promise.resolve(),
+                                onMoveMany: () => Promise.resolve(),
                                 openPreview: (file) => props.previewHook?.(file),
                                 presentAlert: () => Promise.resolve(),
                                 dismissAlert: () => Promise.resolve(),
@@ -197,5 +199,50 @@ describe("<DirectoryItem />", () => {
         await page.getByCss("#directory-item .button").click();
         await expect.element(page.getByCss(".item").filter({ hasText: "Rename" })).toBeInTheDocument();
         await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).not.toBeInTheDocument();
+    });
+
+    describe("selection mode", () => {
+        it("toggles instead of acting", async () => {
+            const onToggle = vi.fn();
+            const clickHook = vi.fn();
+            await renderComponent({ isSelecting: true, selected: false, onToggle, onClickItemOverride: clickHook });
+
+            await expect.element(page.getByCss("#directory-item ion-checkbox")).toBeInTheDocument();
+            await expect
+                .element(page.getByCss("#directory-item [data-selected]"))
+                .toHaveAttribute("data-selected", "false");
+            await expect.element(page.getByCss("#directory-item .button")).not.toBeInTheDocument();
+
+            await page.getByCss("#directory-item ion-grid").click();
+            expect(onToggle).toHaveBeenCalledOnce();
+            expect(clickHook).not.toHaveBeenCalled();
+        });
+
+        it("shows a selected item in grid layout", async () => {
+            await renderComponent({ isSelecting: true, selected: true, isGridType: true });
+            await expect
+                .element(page.getByCss("#directory-item [data-selected]"))
+                .toHaveAttribute("data-selected", "true");
+            await expect
+                .element(page.getByCss("#directory-item ion-grid ion-checkbox"))
+                .toHaveClass("checkbox-checked");
+        });
+
+        it("cannot select the parent item", async () => {
+            const clickHook = vi.fn();
+            await renderComponent({ type: "parent", isSelecting: true, onClickItemOverride: clickHook });
+
+            await expect.element(page.getByCss("#directory-item ion-checkbox")).not.toBeInTheDocument();
+            await page.getByCss("#directory-item ion-grid").click();
+            await expect.poll(() => clickHook).toHaveBeenCalled();
+        });
+
+        it("starts a selection from the item menu", async () => {
+            const onSelect = vi.fn();
+            await renderComponent({ onSelect });
+            await page.getByCss("#directory-item .button").click();
+            await page.getByCss(".item").filter({ hasText: "Select" }).click();
+            await expect.poll(() => onSelect).toHaveBeenCalled();
+        });
     });
 });

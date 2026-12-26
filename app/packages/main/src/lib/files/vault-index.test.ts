@@ -1,6 +1,8 @@
 import { expect } from "vitest";
 
-import { IndexedItem, VaultIndex } from "./vault-index";
+import { fakeAuth } from "@test/fakes";
+
+import { IndexedItem, VaultIndex, decryptItems } from "./vault-index";
 
 const ROOT = "root";
 
@@ -45,6 +47,42 @@ describe("VaultIndex", () => {
         const index = makeIndex();
         expect(index.childrenOf(ROOT).map((child) => child.id)).toEqual(["docs", "readme"]);
         expect(index.childrenOf("report")).toEqual([]);
+    });
+
+    describe("walking", () => {
+        const paths = (index: VaultIndex, ids: string[]) =>
+            index.walk(ids).entries.map((entry) => entry.path.map((part) => part.name).join("/"));
+
+        it("should find the files and empty folders inside the given items", () => {
+            const index = makeIndex();
+            index.set(item("empty", "docs", "empty", "directory"));
+            expect(paths(index, ["docs", "readme"])).toEqual(["docs/work/report.txt", "docs/empty", "readme.md"]);
+            expect(paths(index, ["empty"])).toEqual(["empty"]);
+        });
+
+        it("should find every item that shares a name", () => {
+            const index = makeIndex();
+            index.set(item("twin", "work", "report.txt", "file"));
+            expect(index.walk(["work"]).entries.map((entry) => entry.id)).toEqual(["report", "twin"]);
+        });
+
+        it("should leave out items with unreadable names", () => {
+            const index = makeIndex();
+            index.set({ ...item("work", "docs", "(Unknown)", "directory"), name_unreadable: true });
+            const result = index.walk(["docs"]);
+            expect(result.unreadable).toBe(1);
+            expect(result.entries.map((entry) => entry.id)).toEqual(["docs"]);
+        });
+
+        it("should end when parent IDs form a cycle", () => {
+            const index = makeIndex();
+            index.set(item("docs", "work", "docs", "directory"));
+            expect(index.walk(["docs"]).entries.map((entry) => entry.id)).toEqual(["report"]);
+        });
+
+        it("should report missing items", () => {
+            expect(makeIndex().walk(["unknown"]).missing).toBe(true);
+        });
     });
 
     it("should follow a rename", () => {
@@ -117,5 +155,22 @@ describe("VaultIndex", () => {
             size: 1,
         });
         expect(VaultIndex.toFileLike(index.get("docs")!, "docs")).toMatchObject({ type: "directory", items: null });
+    });
+});
+
+describe("decryptItems", () => {
+    it("should flag an item whose name cannot be read", async () => {
+        const auth = fakeAuth();
+        auth.vaultInfo = { ...auth.vaultInfo!, info: { obfuscatedNames: false } as never };
+        const wire = { id: "0123456789", parent_id: ROOT, type: "file" as const, creation_time: 0, size: 1 };
+        const [unreadable, readable] = await decryptItems(auth, [
+            { ...wire, name_enc: "bm90IGVuY3J5cHRlZA==", name: null },
+            { ...wire, id: "legacy", name_enc: null, name: "legacy.txt.exef" },
+        ]);
+
+        expect(unreadable.name_unreadable).toBe(true);
+        expect(VaultIndex.toFileLike(unreadable, "path").name_unreadable).toBe(true);
+        expect(readable.name).toBe("legacy.txt");
+        expect(readable.name_unreadable).toBeUndefined();
     });
 });

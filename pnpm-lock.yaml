@@ -345,6 +345,9 @@ importers:
       capacitor-blob-writer:
         specifier: ^2.0.1
         version: 2.0.1(@capacitor/core@9.0.0)(@capacitor/filesystem@9.0.0(@capacitor/core@9.0.0))
+      client-zip:
+        specifier: ^2.6.0
+        version: 2.6.0
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -2129,6 +2132,9 @@ packages:
   cipher-base@1.0.7:
     resolution: {integrity: sha512-Mz9QMT5fJe7bKI7MH31UilT5cEK5EHHRCccw/YRFsRY47AuNgaV6HY3rscp0/I4Q+tTW/5zoqpSeRRI54TkDWA==}
     engines: {node: '>= 0.10'}
+
+  client-zip@2.6.0:
+    resolution: {integrity: sha512-+JDh9eDN24rK1Bk/5zR8jQsiHV7NODTBXgJlvZIdAHGQzZdx9YS3zQegT8i/0Enf0gYIoHABIoaq4FCZzf+/+g==}
 
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
@@ -6464,6 +6470,8 @@ snapshots:
       inherits: 2.0.4
       safe-buffer: 5.2.1
       to-buffer: 1.2.2
+
+  client-zip@2.6.0: {}
 
   cliui@8.0.1:
     dependencies:

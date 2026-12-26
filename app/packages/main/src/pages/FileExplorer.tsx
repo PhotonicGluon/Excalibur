@@ -30,6 +30,7 @@ import {
 } from "@ionic/react";
 import {
     add,
+    checkboxOutline,
     documentOutline,
     ellipsisVertical,
     folderOutline,
@@ -40,10 +41,11 @@ import {
     searchOutline,
 } from "ionicons/icons";
 
-import { TOAST_DURATION } from "@lib/consts";
+import { MAX_SELECTION_COUNT, TOAST_DURATION } from "@lib/consts";
 import { validateName } from "@lib/files/names";
 import { File } from "@lib/files/structures";
 import { useTokenManager, useUploadFile } from "@lib/hooks";
+import { pluralise } from "@lib/util";
 
 import { checkDirs, checkNames, deleteItems, mkdir, renameItems } from "@api/files";
 
@@ -58,10 +60,12 @@ import SearchDialog from "@components/dialog/SearchDialog";
 import DirectoryBreadcrumbs from "@components/explorer/DirectoryBreadcrumbs";
 import { ViewLayout } from "@components/explorer/DirectoryList";
 import FilesArea from "@components/explorer/FilesArea";
+import SelectionToolbar from "@components/explorer/SelectionToolbar";
 import { explorerContext } from "@components/explorer/context";
 import JobsModal from "@components/explorer/jobs/JobsModal";
 import { ProvideJobs } from "@components/explorer/jobs/context";
 import PreviewModal from "@components/explorer/preview/PreviewModal";
+import { selectionContext, useProvideSelection } from "@components/explorer/selection/context";
 import { useVaultIndex } from "@components/files/context";
 import VaultMigrationBanner from "@components/migration/VaultMigrationBanner";
 
@@ -153,7 +157,8 @@ const FileExplorer: React.FC = () => {
                 message: message,
                 duration: TOAST_DURATION,
                 position: "bottom",
-                positionAnchor: "fab-button",
+                // The toast needs to be above selection toolbar if present
+                positionAnchor: document.getElementById("selection-toolbar") ? "selection-toolbar" : "fab-button",
                 color: colour,
                 cssClass: "[--max-width:min(var(--spacing)*128,calc(100%-var(--spacing)*32))]",
             });
@@ -178,6 +183,11 @@ const FileExplorer: React.FC = () => {
 
     // Hooks
     useTokenManager();
+
+    const onSelectionLimit = useCallback(() => {
+        presentSnackbar(`Only ${MAX_SELECTION_COUNT} items can be selected at once`, "warning");
+    }, [presentSnackbar]);
+    const selection = useProvideSelection(requestedPath, onSelectionLimit);
 
     // Functions
     /**
@@ -320,6 +330,16 @@ const FileExplorer: React.FC = () => {
     }
 
     /**
+     * Handles the user moving several items at once.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    async function onMoveMany(itemIDs: string[]) {
+        setMoveItemIDs(itemIDs);
+        setShowMoveDialog(true);
+    }
+
+    /**
      * Handles the user clicking the delete button on a directory item.
      *
      * @param itemID the ID of the item to delete
@@ -370,6 +390,55 @@ const FileExplorer: React.FC = () => {
         presentSnackbar(`Deleted ${isDir ? "directory" : "file"}`, "success");
     }
 
+    /**
+     * Handles the user deleting several items at once, after asking for confirmation once.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    async function onDeleteMany(itemIDs: string[]) {
+        const ids = new Set(itemIDs);
+        const numFolders = selection.items.filter((item) => ids.has(item.id) && item.type === "directory").length;
+        const description = pluralise(itemIDs.length, "item");
+        const folderNote =
+            numFolders > 0 ? ` (${pluralise(numFolders, "folder")}, including all contents of folders)` : "";
+
+        async function _delete() {
+            updateBlocking(true, "Deleting...");
+            // The confirmation already covers the contents of folders, so `force` is set
+            const response = await deleteItems(auth, itemIDs, numFolders > 0, true);
+            updateBlocking(false);
+
+            if (!response.success) {
+                presentSnackbar(`Failed to delete items: ${response.error}`, "danger");
+                if (response.error === "Item not found" || response.error === "Request timeout") {
+                    // The listing is out of date
+                    vaultIndex.invalidate();
+                    setRefreshTrigger((prev) => prev + 1);
+                }
+                return;
+            }
+
+            vaultIndex.invalidate(); // Paths may have changed
+            selection.clear();
+            presentSnackbar(`Deleted ${description}`, "success");
+        }
+
+        await presentAlert({
+            header: "Delete items",
+            message: `Delete ${description}${folderNote}?`,
+            buttons: [
+                { text: "Cancel", role: "cancel" },
+                {
+                    text: "Delete",
+                    role: "destructive",
+                    handler: () => {
+                        /* async */ _delete();
+                    },
+                },
+            ],
+        });
+    }
+
     // Effects
     useLayoutEffect(() => {
         if (previousPathRef.current === requestedPath) {
@@ -413,6 +482,12 @@ const FileExplorer: React.FC = () => {
                                 <IonText className="pl-2">Search</IonText>
                             </IonLabel>
                         </IonItem>
+                        <IonItem button={true} onClick={() => selection.enter()}>
+                            <IonLabel>
+                                <IonIcon icon={checkboxOutline} size="large" />
+                                <IonText className="pl-2">Select</IonText>
+                            </IonLabel>
+                        </IonItem>
                         <IonItem button={true} onClick={() => setShowJobsModal(true)}>
                             <IonLabel>
                                 <IonIcon icon={listOutline} size="large" />
@@ -446,106 +521,120 @@ const FileExplorer: React.FC = () => {
             {/* Main content */}
             <IonPage id="main-content" ref={pageRef}>
                 <ProvideJobs>
-                    {/* Header content */}
-                    <IonHeader>
-                        <IonToolbar className={"min-h-16" + (!Capacitor.isNativePlatform() ? " pt-1" : "")}>
-                            {/* Left-side buttons */}
-                            <IonButtons className="w-24" slot="start">
-                                <IonMenuButton onClick={() => menuController.open()} />
-                            </IonButtons>
+                    <explorerContext.Provider
+                        value={{
+                            path: requestedPath,
+                            onRename: onRenameItem,
+                            onMove: onMoveItem,
+                            onDelete: onDeleteItem,
+                            onDeleteMany: onDeleteMany,
+                            onMoveMany: onMoveMany,
+                            openPreview: (file) => {
+                                setPreviewFile(file);
+                                setIsPreviewOpen(true);
+                            },
+                            presentAlert: presentAlert,
+                            dismissAlert: dismissAlert,
+                            presentSnackbar: presentSnackbar,
+                            updateBlocking: updateBlocking,
+                        }}
+                    >
+                        <selectionContext.Provider value={selection}>
+                            {/* Header content */}
+                            <IonHeader>
+                                <IonToolbar className={"min-h-16" + (!Capacitor.isNativePlatform() ? " pt-1" : "")}>
+                                    {/* Left-side buttons */}
+                                    <IonButtons className="w-24" slot="start">
+                                        <IonMenuButton onClick={() => menuController.open()} />
+                                    </IonButtons>
 
-                            {/* Right-side buttons */}
-                            <IonButtons className="w-24 justify-end" slot="end">
-                                {/* Ellipsis menu trigger button */}
-                                <IonButton id="ellipsis-button">
-                                    <IonIcon slot="icon-only" icon={ellipsisVertical} />
-                                </IonButton>
-                            </IonButtons>
-                        </IonToolbar>
-                    </IonHeader>
+                                    {/* Right-side buttons */}
+                                    <IonButtons className="w-24 justify-end" slot="end">
+                                        {/* Ellipsis menu trigger button */}
+                                        <IonButton id="ellipsis-button">
+                                            <IonIcon slot="icon-only" icon={ellipsisVertical} />
+                                        </IonButton>
+                                    </IonButtons>
+                                </IonToolbar>
+                            </IonHeader>
 
-                    {/* Body content */}
-                    <IonContent fullscreen>
-                        <explorerContext.Provider
-                            value={{
-                                path: requestedPath,
-                                onRename: onRenameItem,
-                                onMove: onMoveItem,
-                                onDelete: onDeleteItem,
-                                openPreview: (file) => {
-                                    setPreviewFile(file);
-                                    setIsPreviewOpen(true);
-                                },
-                                presentAlert: presentAlert,
-                                dismissAlert: dismissAlert,
-                                presentSnackbar: presentSnackbar,
-                                updateBlocking: updateBlocking,
-                            }}
-                        >
-                            {/* Refresh indicator */}
-                            <IonRefresher
-                                slot="fixed"
-                                onIonRefresh={(event) => {
-                                    vaultIndex.invalidate();
-                                    setRefreshTrigger((prev) => prev + 1);
-                                    event.detail.complete();
-                                }}
-                            >
-                                <IonRefresherContent />
-                            </IonRefresher>
+                            {/* Body content */}
+                            <IonContent fullscreen>
+                                {/* Refresh indicator */}
+                                <IonRefresher
+                                    slot="fixed"
+                                    onIonRefresh={(event) => {
+                                        vaultIndex.invalidate();
+                                        setRefreshTrigger((prev) => prev + 1);
+                                        event.detail.complete();
+                                    }}
+                                >
+                                    <IonRefresherContent />
+                                </IonRefresher>
 
-                            {/* Dialogs */}
-                            <MoveDialog
-                                isOpen={showMoveDialog}
-                                onDidDismiss={() => setShowMoveDialog(false)}
-                                itemIDs={moveItemIDs}
-                            />
-                            <SearchDialog isOpen={showSearchDialog} onDidDismiss={() => setShowSearchDialog(false)} />
-
-                            {/* Vault migration prompt */}
-                            <VaultMigrationBanner />
-
-                            {/* Top bar */}
-                            <div
-                                ref={topBarRef}
-                                className="ml-1 flex w-full scrollbar-thumb-blue-500/50 scrollbar-track-transparent overflow-x-scroll pt-2 hover:scrollbar-thumb-blue-500/50"
-                            >
-                                <DirectoryBreadcrumbs className="grow flex-nowrap" path={requestedPath} />
-                                <div className="hidden xl:block">
-                                    {" "}
-                                    <SegmentedToggle<ViewLayout>
-                                        className="h-8 pr-4"
-                                        values={["list", "grid"]}
-                                        displayNodes={[<IonIcon icon={list} />, <IonIcon icon={grid} />]}
-                                        onChange={(value) => setViewLayout(value)}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Fab button */}
-                            <FabButton isJobsDialogOpen={showJobsModal} onCreateFolder={onCreateFolder} />
-
-                            {/* Files */}
-                            <FilesArea viewLayout={viewLayout} refreshTrigger={refreshTrigger} />
-
-                            {/* Jobs modal */}
-                            <JobsModal isShown={showJobsModal} setIsShown={setShowJobsModal} />
-
-                            {/* File preview */}
-                            {previewFile && (
-                                <PreviewModal
-                                    key={previewFile.id}
-                                    file={previewFile}
-                                    isOpen={isPreviewOpen}
-                                    onClose={() => setIsPreviewOpen(false)}
-                                    onDidDismiss={() => setPreviewFile(null)}
+                                {/* Dialogs */}
+                                <MoveDialog
+                                    isOpen={showMoveDialog}
+                                    onDidDismiss={() => setShowMoveDialog(false)}
+                                    onMoved={selection.clear}
+                                    onTimeout={() => setRefreshTrigger((prev) => prev + 1)}
+                                    itemIDs={moveItemIDs}
                                 />
-                            )}
-                        </explorerContext.Provider>
+                                <SearchDialog
+                                    isOpen={showSearchDialog}
+                                    onDidDismiss={() => setShowSearchDialog(false)}
+                                />
 
-                        {/* Loading indicator */}
-                        <LoadingIndicator isShown={hasBlocking} message={blockingMessage} />
-                    </IonContent>
+                                {/* Vault migration prompt */}
+                                <VaultMigrationBanner />
+
+                                {/* Top bar */}
+                                <div
+                                    ref={topBarRef}
+                                    className="ml-1 flex w-full scrollbar-thumb-blue-500/50 scrollbar-track-transparent overflow-x-scroll pt-2 hover:scrollbar-thumb-blue-500/50"
+                                >
+                                    <DirectoryBreadcrumbs className="grow flex-nowrap" path={requestedPath} />
+                                    <div className="hidden xl:block">
+                                        {" "}
+                                        <SegmentedToggle<ViewLayout>
+                                            className="h-8 pr-4"
+                                            values={["list", "grid"]}
+                                            displayNodes={[<IonIcon icon={list} />, <IonIcon icon={grid} />]}
+                                            onChange={(value) => setViewLayout(value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Fab button */}
+                                {!selection.enabled && (
+                                    <FabButton isJobsDialogOpen={showJobsModal} onCreateFolder={onCreateFolder} />
+                                )}
+
+                                {/* Files */}
+                                <FilesArea viewLayout={viewLayout} refreshTrigger={refreshTrigger} />
+
+                                {/* Jobs modal */}
+                                <JobsModal isShown={showJobsModal} setIsShown={setShowJobsModal} />
+
+                                {/* File preview */}
+                                {previewFile && (
+                                    <PreviewModal
+                                        key={previewFile.id}
+                                        file={previewFile}
+                                        isOpen={isPreviewOpen}
+                                        onClose={() => setIsPreviewOpen(false)}
+                                        onDidDismiss={() => setPreviewFile(null)}
+                                    />
+                                )}
+
+                                {/* Loading indicator */}
+                                <LoadingIndicator isShown={hasBlocking} message={blockingMessage} />
+                            </IonContent>
+
+                            {/* Selection toolbar */}
+                            <SelectionToolbar />
+                        </selectionContext.Provider>
+                    </explorerContext.Provider>
                 </ProvideJobs>
             </IonPage>
         </>

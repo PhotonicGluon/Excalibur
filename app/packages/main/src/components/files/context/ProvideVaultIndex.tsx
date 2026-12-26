@@ -198,6 +198,17 @@ function useProvideVaultIndex(): VaultIndexProvider {
         };
     }
 
+    async function getDescendants(itemIDs: string[]) {
+        // Wait for any ongoing load to complete before asking for a new one
+        await loadingRef.current;
+        invalidate();
+        const result = await getIndex();
+        if (!result.success) {
+            return { success: false, error: result.error };
+        }
+        return { success: true, tree: result.index!.walk(itemIDs) };
+    }
+
     // Effects
     useLayoutEffect(() => {
         authRef.current = auth;
@@ -211,5 +222,5 @@ function useProvideVaultIndex(): VaultIndexProvider {
     }, [auth.vaultInfo?.key]);
 
     // Stable provider value
-    return useMemo(() => ({ resolveFolderID, listdirByPath, getItem, search, invalidate }), []); // eslint-disable-line react-hooks/exhaustive-deps
+    return useMemo(() => ({ resolveFolderID, listdirByPath, getItem, search, getDescendants, invalidate }), []); // eslint-disable-line react-hooks/exhaustive-deps
 }

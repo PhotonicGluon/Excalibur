@@ -1,5 +1,12 @@
 import { IonContent, IonIcon, IonItem, IonLabel, IonList, IonText, useIonPopover } from "@ionic/react";
-import { downloadOutline, moveOutline, pencilOutline, shieldCheckmarkOutline, trashOutline } from "ionicons/icons";
+import {
+    checkboxOutline,
+    downloadOutline,
+    moveOutline,
+    pencilOutline,
+    shieldCheckmarkOutline,
+    trashOutline,
+} from "ionicons/icons";
 
 import { useFileDownload } from "@lib/hooks/file-download";
 import { verifyItemIntegrity } from "@lib/merkle";
@@ -28,6 +35,12 @@ export interface ItemActionsMenuOptions {
     onBeforeAction?: () => void;
     /** Whether to include the "Download" entry for files (default `true`) */
     includeDownload?: boolean;
+    /**
+     * Callback for starting a selection with this item.
+     *
+     * If not given, the option is not offered.
+     */
+    onSelect?: () => void;
 }
 
 /**
@@ -42,6 +55,14 @@ export function useItemActionsMenu(item: ActionableItem, options: ItemActionsMen
     const explorerContext = useExplorerContext();
     const { download } = useFileDownload();
     const showDownload = (options.includeDownload ?? true) && !item.isDir && !!item.itemUUID && !!item.name;
+
+    /**
+     * Handles the user clicking the select button on an item.
+     */
+    function onClickSelect() {
+        options.onSelect!();
+        dismissPopover();
+    }
 
     /**
      * Handles the user clicking the download button on a file.
@@ -111,6 +132,14 @@ export function useItemActionsMenu(item: ActionableItem, options: ItemActionsMen
     const Popover = () => (
         <IonContent>
             <IonList lines="none" className="h-full [&_ion-label]:flex [&_ion-label]:items-center">
+                {options.onSelect && (
+                    <IonItem button={true} onClick={() => onClickSelect()}>
+                        <IonLabel>
+                            <IonIcon icon={checkboxOutline} size="large" />
+                            <IonText className="pl-2">Select</IonText>
+                        </IonLabel>
+                    </IonItem>
+                )}
                 {showDownload && (
                     <IonItem button={true} onClick={() => onClickDownload()}>
                         <IonLabel>

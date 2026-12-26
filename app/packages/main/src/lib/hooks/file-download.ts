@@ -39,7 +39,7 @@ export function useFileDownload() {
      * @param file the file to download
      * @param preloaded the pre-decrypted, complete file data. If provided, no fetch happens
      */
-    async function handleDownload(file: DownloadableFile, preloaded?: Blob) {
+    async function handleDownload(file: DownloadableFile, preloaded?: Blob, onComplete?: () => void) {
         // Create new job
         const jobID = randID();
         const controller = new AbortController();
@@ -74,6 +74,7 @@ export function useFileDownload() {
             console.debug(`Saving file ${file.name}...`);
             try {
                 const savedTo = await saveBlob(fileDataBlob, file.name);
+                onComplete?.();
                 await explorerContext.presentSnackbar(
                     savedTo === "browser" ? "File downloaded" : "File saved to the documents folder",
                     "success",
@@ -105,8 +106,9 @@ export function useFileDownload() {
      *
      * @param file the file to download
      * @param preloaded the pre-decrypted, complete file data. If provided, no fetch happens
+     * @param onComplete called once the file has been saved
      */
-    async function download(file: DownloadableFile, preloaded?: Blob) {
+    async function download(file: DownloadableFile, preloaded?: Blob, onComplete?: () => void) {
         // If on mobile, check if the file already exists
         if (await savedFileExists(file.name)) {
             await explorerContext.presentAlert({
@@ -124,7 +126,7 @@ export function useFileDownload() {
                         text: "Yes",
                         role: "confirm",
                         handler: () => {
-                            /* async */ handleDownload(file, preloaded);
+                            /* async */ handleDownload(file, preloaded, onComplete);
                             /* async */ explorerContext.dismissAlert();
                         },
                     },
@@ -133,7 +135,7 @@ export function useFileDownload() {
             return;
         }
 
-        /* async */ handleDownload(file, preloaded);
+        /* async */ handleDownload(file, preloaded, onComplete);
     }
 
     return { download };

@@ -15,8 +15,9 @@ import { close } from "ionicons/icons";
 
 import { SortType } from "@lib/files/sorting";
 import { Directory } from "@lib/files/structures";
+import { pluralise } from "@lib/util";
 
-import { moveItems } from "@api/files";
+import { checkNames, moveItems } from "@api/files";
 
 import { useAuth } from "@components/auth/context";
 import DirectoryListRaw from "@components/explorer/DirectoryListRaw";
@@ -30,7 +31,18 @@ interface MoveDialogProps {
     onDidDismiss: () => void;
     /** IDs of the items to move */
     itemIDs: string[];
+    /**
+     * Callback when the move request times out.
+     *
+     * Note that, even after the timeout, items may still be moved..
+     */
+    onTimeout?: () => void;
+    /** Callback when items were moved */
+    onMoved?: () => void;
 }
+
+/** The maximum number of conflicts that are listed in the pop-up alert when moving multiple items */
+const MAX_NUM_LISTED_CONFLICTS = 10;
 
 const MoveDialog: React.FC<MoveDialogProps> = (props) => {
     // Contexts
@@ -44,6 +56,36 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
     const [destFolderID, setDestFolderID] = useState<string | null>(null);
 
     // Functions
+    /**
+     * Helper function that moves items into the destination folder, then closes the move dialog.
+     *
+     * @param items the items to move, as their IDs and their names
+     * @param destID the ID of the destination folder
+     */
+    async function _moveInto(items: { id: string; name: string }[], destID: string) {
+        // Move the items
+        // (This is an all-or-nothing operation)
+        const moveResponse = await moveItems(auth, items, destID);
+        if (!moveResponse.success) {
+            if (moveResponse.error === "Request timeout") {
+                // The server may still go on to move the items, so we invalidate the vault index
+                vaultIndex.invalidate();
+                props.onTimeout?.();
+            }
+            await explorerContext.presentSnackbar(
+                `Failed to move ${pluralise(items.length, "item")}: ${moveResponse.error}`,
+                "danger",
+            );
+            return;
+        }
+
+        // Invalidate the vault index to refresh the UI
+        vaultIndex.invalidate();
+        props.onMoved?.();
+        await explorerContext.presentSnackbar(pluralise(items.length, "Item") + " moved", "success");
+        props.onDidDismiss();
+    }
+
     /**
      * Refreshes the contents of the destination folder.
      */
@@ -105,20 +147,56 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
                 await explorerContext.presentSnackbar("Failed to find the item to move", "danger");
                 return;
             }
+            if (itemResponse.item.name_unreadable) {
+                await explorerContext.presentSnackbar("Cannot move items whose names cannot be read", "danger");
+                return;
+            }
             items.push({ id: itemID, name: itemResponse.item.name });
         }
 
-        // Move the items. The server moves all of them or none of them
-        const moveResponse = await moveItems(auth, items, destFolderID);
-        if (!moveResponse.success) {
-            await explorerContext.presentSnackbar(`Failed to move item: ${moveResponse.error}`, "danger");
+        // Find names that are already taken at the destination
+        const checkResponse = await checkNames(
+            auth,
+            destFolderID,
+            items.map((item) => item.name),
+        );
+        if (!checkResponse.success) {
+            await explorerContext.presentSnackbar(`Failed to check names: ${checkResponse.error}`, "danger");
+            return;
+        }
+        const conflicts = items.filter((_item, i) => checkResponse.result![i]);
+        if (conflicts.length === 0) {
+            // No conflicts; all items can move directly
+            await _moveInto(items, destFolderID);
             return;
         }
 
-        // Invalidate the vault index to refresh the UI
-        vaultIndex.invalidate();
-        await explorerContext.presentSnackbar(props.itemIDs.length === 1 ? "Item moved" : "Items moved", "success");
-        props.onDidDismiss();
+        // There are conflicts; list them in 'pages' and ask user to confirm moving
+        const remaining = items.filter((_item, i) => !checkResponse.result![i]);
+        let listed = conflicts
+            .slice(0, MAX_NUM_LISTED_CONFLICTS)
+            .map((item) => item.name)
+            .join(", ");
+        if (conflicts.length > MAX_NUM_LISTED_CONFLICTS) {
+            listed += `, and ${conflicts.length - MAX_NUM_LISTED_CONFLICTS} more`;
+        }
+        await explorerContext.presentAlert({
+            header: "Name conflicts",
+            message: `Already in the destination folder: ${listed}`,
+            buttons: [
+                { text: "Cancel", role: "cancel" },
+                ...(remaining.length > 0
+                    ? [
+                          {
+                              text: "Skip conflicts",
+                              handler: () => {
+                                  /* async */ _moveInto(remaining, destFolderID);
+                              },
+                          },
+                      ]
+                    : []),
+            ],
+        });
     }
 
     // Effects
@@ -153,7 +231,8 @@ const MoveDialog: React.FC<MoveDialogProps> = (props) => {
                     viewLayout="list"
                     onParentClickOverride={onClickFolder}
                     directoryItemPropsOverride={(item) => ({
-                        disabled: item.type === "file",
+                        // A folder cannot be moved into itself, so also don't let the user browse into it
+                        disabled: item.type === "file" || props.itemIDs.includes(item.id),
                         ellipsisMenuEnabled: false,
                         onClickItemOverride: onClickFolder,
                     })}

@@ -32,6 +32,18 @@ export interface ExplorerContext {
      */
     onDelete: (itemID: string, isDir: boolean) => Promise<void>;
     /**
+     * Function to call when deletion of several items is requested.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    onDeleteMany: (itemIDs: string[]) => Promise<void>;
+    /**
+     * Function to call when moving of several items is requested.
+     *
+     * @param itemIDs the IDs of items in the current folder
+     */
+    onMoveMany: (itemIDs: string[]) => Promise<void>;
+    /**
      * Function that opens the preview popup for a file.
      *
      * @param file the file to preview
