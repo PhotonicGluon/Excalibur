@@ -223,6 +223,18 @@ describe("streaming Service Worker", () => {
         expect(await response.text()).toBe("0123");
     });
 
+    test("shares one claim between concurrent requests for a lost token", async () => {
+        const client = new FakeClient("client-f", CONTENT);
+        clients.set(client.id, client);
+
+        const responses = [0, 4].map((start) =>
+            fetchFromWorker("/__stream/media/sharedToken", { Range: `bytes=${start}-${start + 3}` }),
+        );
+        await register("sharedToken", client);
+
+        expect((await Promise.all(responses)).map((r) => r!.status)).toEqual([206, 206]);
+    });
+
     test("answers 404 for tokens nobody claims", async () => {
         const response = (await fetchFromWorker("/__stream/media/nobodysToken", { Range: "bytes=0-3" }))!;
         expect(response.status).toBe(404);

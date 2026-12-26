@@ -33,7 +33,11 @@ const CLAIM_TIMEOUT = 2;
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
 /** @type {Map<string, string>} Token to the client ID of the window that owns the stream */
 const owners = new Map();
-/** @type {Map<string, (clientID: string) => void>} Pending claims of unknown tokens */
+/**
+ * Pending claims of unknown tokens, shared by all requests for the same token
+ *
+ * @type {Map<string, { promise: Promise<string | null>, resolve: (clientID: string | null) => void }>}
+ */
 const pendingClaims = new Map();
 
 // Event listeners
@@ -52,7 +56,7 @@ sw.addEventListener("message", (event) => {
 
     if (data.type === "register" && source) {
         owners.set(data.token, source.id);
-        pendingClaims.get(data.token)?.(source.id);
+        pendingClaims.get(data.token)?.resolve(source.id);
         pendingClaims.delete(data.token);
         event.ports[0]?.postMessage({ ok: true });
     } else if (data.type === "unregister") {
@@ -200,20 +204,39 @@ async function findOwner(token) {
         owners.delete(token);
     }
 
-    const claimed = /** @type {Promise<string | null>} */ (
-        new Promise((resolve) => {
-            pendingClaims.set(token, resolve);
-            setTimeout(() => resolve(null), CLAIM_TIMEOUT * 1000);
-        })
-    );
-    const windows = await sw.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const window of windows) {
-        window.postMessage({ type: "who-owns", token });
-    }
-
-    const clientID = await claimed;
-    pendingClaims.delete(token);
+    const clientID = await claimOwner(token);
     return clientID ? ((await sw.clients.get(clientID)) ?? null) : null;
+}
+
+/**
+ * Asks all windows to claim an unknown token.
+ *
+ * The media element could make several requests at once, so they must all wait on the same claim.
+ *
+ * @param {string} token the stream's token
+ * @returns {Promise<string | null>} the ID of the claiming window, if any
+ */
+function claimOwner(token) {
+    const pending = pendingClaims.get(token);
+    if (pending) return pending.promise;
+
+    /** @type {(clientID: string | null) => void} */
+    let resolve = () => {};
+    /** @type {Promise<string | null>} */
+    const promise = new Promise((r) => (resolve = r));
+    pendingClaims.set(token, { promise, resolve });
+
+    setTimeout(() => {
+        resolve(null);
+        if (pendingClaims.get(token)?.promise === promise) pendingClaims.delete(token);
+    }, CLAIM_TIMEOUT * 1000);
+
+    sw.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+        for (const window of windows) {
+            window.postMessage({ type: "who-owns", token });
+        }
+    });
+    return promise;
 }
 
 /**

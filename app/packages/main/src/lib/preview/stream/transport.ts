@@ -107,6 +107,12 @@ function waitForActivation(registration: ServiceWorkerRegistration): Promise<Ser
  */
 function registerToken(worker: ServiceWorker, token: string): Promise<void> {
     return new Promise((resolve, reject) => {
+        if (worker.state === "redundant") {
+            // No point waiting for a redundant worker; reject now
+            reject(new Error("Service Worker is redundant"));
+            return;
+        }
+
         const channel = new MessageChannel();
         const timer = setTimeout(() => reject(new Error("Service Worker did not respond")), REGISTER_TIMEOUT * 1000);
         channel.port1.onmessage = () => {
@@ -115,6 +121,44 @@ function registerToken(worker: ServiceWorker, token: string): Promise<void> {
         };
         worker.postMessage({ type: "register", token }, [channel.port2]);
     });
+}
+
+/**
+ * Forgets the cached worker and removes its registration, so that the next call to `getWorker()`
+ * starts anew.
+ */
+async function discardWorker() {
+    workerPromise = null;
+
+    // `getRegistration()` matches by URL, so check that it isn't a registration with a wider scope
+    const registration = await navigator.serviceWorker.getRegistration(SW_SCOPE);
+    if (registration?.scope.endsWith(SW_SCOPE)) {
+        await registration.unregister();
+    }
+}
+
+/**
+ * Registers a stream with the worker.
+ *
+ * This will also replace the worker if it has stopped working.
+ *
+ * @param token the stream's token
+ * @returns a promise which resolves to the worker that accepted the stream
+ */
+async function connectWorker(token: string): Promise<ServiceWorker> {
+    const connect = async () => {
+        const worker = await getWorker();
+        await registerToken(worker, token);
+        return worker;
+    };
+
+    try {
+        return await connect();
+    } catch (e) {
+        console.warn(`Restarting the streaming worker: ${(e as Error).message}`);
+        await discardWorker();
+        return await connect();
+    }
 }
 
 /**
@@ -129,8 +173,7 @@ async function onWorkerMessage(event: MessageEvent) {
     if (data.type === "who-owns") {
         // The worker lost track of a stream (e.g., it was restarted). Claim it if it is ours
         if (hasSession(data.token)) {
-            const worker = await getWorker();
-            worker.postMessage({ type: "register", token: data.token });
+            event.source?.postMessage({ type: "register", token: data.token });
         }
         return;
     }
@@ -187,8 +230,7 @@ export async function startStream(reader: EncryptedRangeReader, mime: string): P
 
     let worker: ServiceWorker;
     try {
-        worker = await getWorker();
-        await registerToken(worker, token);
+        worker = await connectWorker(token);
     } catch (e) {
         closeSession(token);
         console.error(e);
