@@ -23,3 +23,14 @@ export function chunk<T>(items: T[], size: number): T[][] {
     }
     return chunks;
 }
+
+/**
+ * Formats a count of things, adding an "s" to the noun unless there is exactly one.
+ *
+ * @param count the number of things
+ * @param noun the *singular* name of the thing
+ * @returns the formatted count
+ */
+export function pluralise(count: number, noun: string): string {
+    return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}

@@ -1,6 +1,6 @@
 import { expect, vi } from "vitest";
 
-import { chunk, sleep } from "./misc";
+import { chunk, pluralise, sleep } from "./misc";
 
 describe("sleep", () => {
     beforeEach(() => {
@@ -40,5 +40,13 @@ describe("chunk", () => {
         const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
         const chunks = chunk(items, 3);
         expect(chunks).toEqual([[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]);
+    });
+});
+
+describe("pluralise", () => {
+    it("only adds an 's' when there is not exactly one", () => {
+        expect(pluralise(0, "item")).toBe("0 items");
+        expect(pluralise(1, "item")).toBe("1 item");
+        expect(pluralise(10000, "item")).toBe("10000 items");
     });
 });

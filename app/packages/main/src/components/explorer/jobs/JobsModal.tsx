@@ -5,6 +5,7 @@ import { IonTitle } from "@ionic/react";
 import Modal from "@components/Modal";
 import JobsList from "@components/explorer/jobs/JobsList";
 import { useJobsManager } from "@components/explorer/jobs/context";
+import { useSelection } from "@components/explorer/selection/context";
 
 interface ContainerProps {
     /** Whether the modal is shown */
@@ -16,6 +17,7 @@ interface ContainerProps {
 const JobsModal: React.FC<ContainerProps> = ({ isShown, setIsShown }) => {
     // Contexts
     const jobsManager = useJobsManager();
+    const selection = useSelection();
 
     // Functions
     /**
@@ -59,6 +61,7 @@ const JobsModal: React.FC<ContainerProps> = ({ isShown, setIsShown }) => {
     // Render
     return (
         <Modal
+            className={selection.enabled ? "mb-14" : ""}
             isShown={isShown}
             setIsShown={setIsShown}
             onClose={() => jobsManager.clearComplete()}

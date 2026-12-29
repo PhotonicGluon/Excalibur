@@ -148,6 +148,16 @@ describe("Other API timeout behaviour", () => {
         expect(popFetchMock.mock.calls[0][3]).toBe(LARGE_OPERATION_TIMEOUT);
     });
 
+    test.each([
+        ["deleteItems", () => deleteItems(auth, ["a"])],
+        ["moveItems", () => moveItems(auth, [{ id: "id", name: "name" }], "dest")],
+        ["checkNames", () => checkNames(auth, "parent", ["a"])],
+    ])(`%s allows ${LARGE_OPERATION_TIMEOUT} seconds`, async (_name, call) => {
+        respond(408);
+        await call();
+        expect(popFetchMock.mock.calls[0][3]).toBe(LARGE_OPERATION_TIMEOUT);
+    });
+
     test("getCount applies no timeout", async () => {
         respond(408);
         await getCount(auth);
