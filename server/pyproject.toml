@@ -12,7 +12,6 @@ dependencies = [
     "duckdb-sqlalchemy>=2.0.0",
     "fastapi>=0.162.0",
     "gitpython>=3.1.62",
-    "httptools>=0.8.0",
     "packaging>=26.3",
     "pycryptodome>=4.0.0",
     "pydantic>=2.13.5",
@@ -28,8 +27,7 @@ dependencies = [
     "tomlkit>=0.15.1",
     "typer>=0.27.1",
     "uvicorn>=0.53.0",
-    "uvloop>=0.22.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'",
-    "websockets>=17.1",
+    "websockets>=17.4",
     "zttp>=0.0.37",
     "zuvloop>=0.0.22",
 ]
@@ -103,3 +101,6 @@ ignore = [
 
 [tool.deptry]
 extend_exclude = [".*test.*"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["websockets", "zttp", "zuvloop"]
