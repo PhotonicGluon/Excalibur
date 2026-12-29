@@ -133,6 +133,8 @@ def start_server(
         reload_dirs=[Path(__file__).parent.parent],
         reload_excludes=["test_*.py"],
         workers=1,  # We do not support more than one worker
+        http="zttp",
+        loop="zuvloop",
         ws="websockets-sansio",
         ws_ping_interval=30.0,
     )
