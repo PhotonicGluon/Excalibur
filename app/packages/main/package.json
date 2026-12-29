@@ -82,7 +82,7 @@
         "@types/seedrandom": "^3.0.8",
         "@vitest/browser-playwright": "^5.1.2",
         "baseline-browser-mapping": "^2.11.46",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "lint-staged": "^17.7.1",
         "playwright": "^1.66.0",
         "prettier": "^3.10.3",
