@@ -1,0 +1,1 @@
+➕ Added `deptry` development dependency

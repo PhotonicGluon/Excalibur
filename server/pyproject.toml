@@ -18,6 +18,7 @@ dependencies = [
     "pydantic>=2.13.5",
     "pydantic-settings>=2.15.0",
     "pyjwt>=2.15.1",
+    "rich>=15.0.0",
     "semver>=3.1.3",
     "sqlalchemy>=2.1.6",
     "sqlmodel>=0.0.42",
@@ -48,7 +49,7 @@ Issues = "https://github.com/PhotonicGluon/Excalibur/issues"
 excalibur = "excalibur_server.cli:app"
 
 [dependency-groups]
-dev = ["ruff>=0.16.6", "watchfiles>=1.2.0"]
+dev = ["deptry>=0.25.1", "ruff>=0.16.6", "watchfiles>=1.2.0"]
 test = ["httpx2>=2.13.0", "pytest>=9.1.1", "pytest-timeout>=2.4.0"]
 
 [tool.uv]
@@ -99,3 +100,6 @@ extend-select = [
 ignore = [
     "B008", # function-call-in-default-argument
 ]
+
+[tool.deptry]
+extend_exclude = [".*test.*"]
