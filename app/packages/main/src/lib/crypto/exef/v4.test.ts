@@ -6,6 +6,7 @@ import { ExEFv4, HeaderV4, KeyStrength } from "./index";
 import { HEADER_SIZE, TAG_SIZE, decryptChunk, deriveCryptoKey } from "./v4";
 
 // Keys of each supported strength
+// (Note: 192-bit keys work in NodeJS, but not on the web)
 const KEY_128 = Buffer.from("1".repeat(16), "utf-8");
 const KEY_192 = Buffer.from("1".repeat(24), "utf-8");
 const KEY_256 = Buffer.from("1".repeat(32), "utf-8");

@@ -31,6 +31,7 @@ import {
     PreviewTextSnippetSize,
     PreviewVideoFullLoadLimit,
     SettingsPreferenceValues,
+    SupportedKeyStrength,
 } from "@lib/preferences/settings";
 
 import SettingsItem from "@components/settings/SettingsItem";
@@ -186,14 +187,13 @@ const OperationsSettings: React.FC = () => {
                                 placeholder="Select key strength"
                                 value={cryptoKeyStrength.toString()}
                                 onIonChange={(e) => {
-                                    const newCryptoKeyStrength = parseInt(e.detail.value) as KeyStrength;
+                                    const newCryptoKeyStrength = parseInt(e.detail.value) as SupportedKeyStrength;
                                     setCryptoKeyStrength(newCryptoKeyStrength);
                                     updateSettings({ ...settings, cryptoKeyStrength: newCryptoKeyStrength });
                                 }}
                             >
-                                <IonSelectOption value="128">128 bits (Strong, Fastest)</IonSelectOption>
-                                <IonSelectOption value="192">192 bits (Stronger, Faster)</IonSelectOption>
-                                <IonSelectOption value="256">256 bits (Strongest, Fast)</IonSelectOption>
+                                <IonSelectOption value="128">128-bit (Secure, Fastest)</IonSelectOption>
+                                <IonSelectOption value="256">256-bit (More Secure, Fast)</IonSelectOption>
                             </IonSelect>
                         }
                     />

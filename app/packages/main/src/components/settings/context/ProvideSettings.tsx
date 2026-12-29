@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { KeyStrength } from "@lib/crypto/exef";
 import Preferences from "@lib/preferences";
 import {
     CryptoChunkSizeExponent,
@@ -15,6 +14,7 @@ import {
     PreviewVideoFullLoadLimit,
     RowAlternatingColours,
     SettingsPreferenceValues,
+    SupportedKeyStrength,
     Theme,
 } from "@lib/preferences/settings";
 
@@ -45,7 +45,9 @@ function useProvideSettings(): SettingsProvider {
     const [concurrentUploadsLimit, setConcurrentUploadsLimit] = useState<number>(
         DEFAULT_SETTINGS_VALUES.concurrentUploadsLimit,
     );
-    const [cryptoKeyStrength, setCryptoKeyStrength] = useState<KeyStrength>(DEFAULT_SETTINGS_VALUES.cryptoKeyStrength);
+    const [cryptoKeyStrength, setCryptoKeyStrength] = useState<SupportedKeyStrength>(
+        DEFAULT_SETTINGS_VALUES.cryptoKeyStrength,
+    );
     const [cryptoChunkSizeExponent, setCryptoChunkSizeExponent] = useState<CryptoChunkSizeExponent>(
         DEFAULT_SETTINGS_VALUES.cryptoChunkSizeExponent,
     );
@@ -142,7 +144,7 @@ function useProvideSettings(): SettingsProvider {
         Preferences.get("cryptoKeyStrength").then((value) => {
             if (value) {
                 console.debug(`Crypto key strength: ${value}`);
-                setCryptoKeyStrength(parseInt(value) as KeyStrength);
+                setCryptoKeyStrength(parseInt(value) as SupportedKeyStrength);
             }
         });
         Preferences.get("cryptoChunkSizeExponent").then((value) => {

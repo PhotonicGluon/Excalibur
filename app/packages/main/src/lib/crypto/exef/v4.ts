@@ -33,7 +33,6 @@ export const EXEF_VERSION = 4;
 function gcm(key: Uint8Array, nonce: Uint8Array, aad?: Uint8Array) {
     // Chromium doesn't support 192-bit keys
     // (see https://chromium.googlesource.com/playground/chromium-org-site/+/master/blink/webcrypto.md#aes-support)
-    // TODO: Deprecate 192-bit keys
     return key.length === 24 ? gcmSoftware(key, nonce, aad) : gcmWebCrypto(key, nonce, aad);
 }
 
