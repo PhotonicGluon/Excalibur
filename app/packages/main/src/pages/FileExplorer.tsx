@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useParams } from "react-router";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useParams } from "react-router";
 
 import { Color, menuController } from "@ionic/core/components";
 import {
@@ -98,21 +98,10 @@ const FabButton: React.FC<{ onCreateFolder: () => void; isJobsDialogOpen: boolea
 };
 
 const FileExplorer: React.FC = () => {
-    // Get file path parameter
-    const params = useParams();
-    const requestedPath =
-        params["*"]
-            ?.split("/")
-            .map((part) => {
-                try {
-                    return decodeURIComponent(part);
-                } catch {
-                    return part;
-                }
-            })
-            .join("/") || "."; // "." means root folder
-
     // Contexts
+    const params = useParams();
+    const location = useLocation();
+
     const auth = useAuth();
     const router = useIonRouter();
     const vaultIndex = useVaultIndex();
@@ -138,10 +127,25 @@ const FileExplorer: React.FC = () => {
     const [hasBlocking, setHasBlocking] = useState(false);
     const [blockingMessage, setBlockingMessage] = useState("");
 
+    // Context values
+    const requestedPath =
+        params["*"]
+            ?.split("/")
+            .map((part) => {
+                try {
+                    return decodeURIComponent(part);
+                } catch {
+                    return part;
+                }
+            })
+            .join("/") || "."; // "." means root folder
+    const scrollTargetID = location.hash.slice(1);
+
     // References
     const topBarRef = useRef<HTMLDivElement>(null);
     const pageRef = useRef<HTMLElement>(null);
     const previousPathRef = useRef(requestedPath);
+    const handledScrollKeyRef = useRef<string | null>(null);
 
     // Helper functions
     /**
@@ -454,6 +458,32 @@ const FileExplorer: React.FC = () => {
         } as Parameters<typeof mdTransitionAnimation>[1]);
         animation.play().then(() => animation.destroy());
     }, [requestedPath]);
+
+    useEffect(() => {
+        if (!scrollTargetID || handledScrollKeyRef.current === location.key) {
+            // No scroll target or already handled scroll; nothing to do
+            return;
+        }
+
+        if (!selection.items.some((item) => item.id === scrollTargetID)) {
+            // Item not found in current selection; nothing to do
+            // (It may also be the case where the items are still loading)
+            return;
+        }
+
+        // Search within this page only, as other (hidden) pages may still be mounted
+        const frame = requestAnimationFrame(() => {
+            const element = pageRef.current?.querySelector(`[id="${CSS.escape(scrollTargetID)}"]`);
+            if (!element) {
+                return;
+            }
+
+            element.scrollIntoView({ behavior: "smooth", block: "center" });
+            handledScrollKeyRef.current = location.key;
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [scrollTargetID, location.key, selection.items]);
 
     // Lifecycle events
     useIonViewWillEnter(() => {

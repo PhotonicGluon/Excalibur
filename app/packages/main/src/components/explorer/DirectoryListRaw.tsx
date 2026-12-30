@@ -72,7 +72,8 @@ const DirectoryListRaw: React.FC<ContainerProps> = (props: ContainerProps) => {
         MainBody = sortItems(props.directory, props.sortValues.sortType, props.sortValues.sortAsc).map((item, idx) => (
             <DirectoryItem
                 key={item.id}
-                itemUUID={item.id}
+                id={item.id} // HTML ID for scrolling
+                itemUUID={item.id} // Server-assigned UUID
                 isGridType={isGridType}
                 oddRow={isOddRow(idx)}
                 name={item.name}

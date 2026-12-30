@@ -144,7 +144,11 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
                                             className="mr-4"
                                             fill="clear"
                                             onClick={() => {
-                                                router.push(`/files/${getParent(file.fullpath)}`, "forward", "push");
+                                                router.push(
+                                                    `/files/${getParent(file.fullpath)}#${file.id}`,
+                                                    "forward",
+                                                    "push",
+                                                );
                                                 handleDismiss();
                                             }}
                                         >
