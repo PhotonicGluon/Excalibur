@@ -12,10 +12,12 @@ import {
     IonSpinner,
     IonText,
     IonToolbar,
+    useIonRouter,
 } from "@ionic/react";
-import { close } from "ionicons/icons";
+import { close, openOutline } from "ionicons/icons";
 
 import { File } from "@lib/files/structures";
+import { getParent } from "@lib/util";
 
 import DirectoryItem from "@components/explorer/DirectoryItem";
 import { useVaultIndex } from "@components/files/context";
@@ -33,6 +35,7 @@ interface SearchDialogProps {
 
 const SearchDialog: React.FC<SearchDialogProps> = (props) => {
     // Contexts
+    const router = useIonRouter();
     const vaultIndex = useVaultIndex();
 
     // States
@@ -67,17 +70,22 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
         setSearchResults(searchResponse.results!);
     }
 
+    /**
+     * Handles the dismissal of the dialog.
+     */
+    function handleDismiss() {
+        setSearchResults([]);
+        setSearchText("");
+        props.onDidDismiss?.();
+    }
+
     // Render
     return (
         <IonModal
             className="min-h-172 [--height:60%] [--width:min(24rem,90vw)]"
             id="search-modal"
             isOpen={props.isOpen}
-            onDidDismiss={() => {
-                setSearchResults([]);
-                setSearchText("");
-                props.onDidDismiss?.();
-            }}
+            onDidDismiss={handleDismiss}
             backdropDismiss={true}
             handle={false} // Hide drag handle for cleaner look
         >
@@ -93,7 +101,7 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
                             showClearButton={"always"}
                         />
                         <IonButtons slot="end">
-                            <IonButton id="search-modal-close" onClick={props.onDidDismiss}>
+                            <IonButton id="search-modal-close" onClick={handleDismiss}>
                                 <IonIcon size="large" icon={close} slot="icon-only" />
                             </IonButton>
                         </IonButtons>
@@ -101,7 +109,7 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
                 </IonHeader>
 
                 {/* Items List */}
-                <IonList lines="none" className="overflow-y-auto rounded-lg bg-transparent">
+                <IonList lines="none" className="w-full overflow-y-auto rounded-lg bg-transparent">
                     {!searchResults && (
                         <div className="flex h-16 items-center pt-4">
                             <IonSpinner className="mx-auto h-12 w-12" name="circular"></IonSpinner>
@@ -115,19 +123,35 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
                         searchResults.map(({ file, similarity: _similarity }, idx) => {
                             // Create the directory item
                             return (
-                                <DirectoryItem
-                                    key={idx}
-                                    ellipsisMenuEnabled={false}
-                                    isGridType={false}
-                                    oddRow={idx % 2 === 0} // Treat row 0 as the first odd row
-                                    itemUUID={file.id}
-                                    parent_id={file.parent_id}
-                                    name={file.name}
-                                    creation_time={file.creation_time}
-                                    fullpath={file.fullpath}
-                                    type={file.type}
-                                    size={file.type === "file" ? file.size : undefined}
-                                />
+                                <div key={file.id} className="flex max-w-full flex-row">
+                                    <div className="min-w-0 grow">
+                                        <DirectoryItem
+                                            ellipsisMenuEnabled={false}
+                                            isGridType={false}
+                                            oddRow={idx % 2 === 0} // Treat row 0 as the first odd row
+                                            itemUUID={file.id}
+                                            parent_id={file.parent_id}
+                                            name={file.name}
+                                            creation_time={file.creation_time}
+                                            fullpath={file.fullpath}
+                                            type={file.type}
+                                            size={file.type === "file" ? file.size : undefined}
+                                        />
+                                    </div>
+                                    <div className="shrink-0">
+                                        {/* Go to folder that contains the item */}
+                                        <IonButton
+                                            className="mr-4"
+                                            fill="clear"
+                                            onClick={() => {
+                                                router.push(`/files/${getParent(file.fullpath)}`, "forward", "push");
+                                                handleDismiss();
+                                            }}
+                                        >
+                                            <IonIcon className="size-6" icon={openOutline} slot="icon-only" />
+                                        </IonButton>
+                                    </div>
+                                </div>
                             );
                         })}
                 </IonList>
