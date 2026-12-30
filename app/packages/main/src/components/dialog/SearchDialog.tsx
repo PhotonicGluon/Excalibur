@@ -73,7 +73,11 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
             className="min-h-172 [--height:60%] [--width:min(24rem,90vw)]"
             id="search-modal"
             isOpen={props.isOpen}
-            onDidDismiss={props.onDidDismiss}
+            onDidDismiss={() => {
+                setSearchResults([]);
+                setSearchText("");
+                props.onDidDismiss?.();
+            }}
             backdropDismiss={true}
             handle={false} // Hide drag handle for cleaner look
         >
