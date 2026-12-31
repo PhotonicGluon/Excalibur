@@ -181,11 +181,11 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
                     <IonRow className="ion-align-items-center">
                         <IonCol className="flex items-center">
                             {checkbox}
-                            <IonThumbnail className="size-6 *:size-full">
+                            <IonThumbnail className="size-6 flex-none *:size-full">
                                 {!isLoading && <IonIcon icon={icon} color={props.disabled ? "light" : undefined} />}
                                 {isLoading && <IonSkeletonText animated={true} />}
                             </IonThumbnail>
-                            <div className="w-[calc(100%-var(--spacing)*10)] pl-4 *:block">
+                            <div className="min-w-0 flex-1 pl-4 *:block">
                                 <IonLabel className="max-w-100 truncate" color={props.disabled ? "light" : undefined}>
                                     {!isLoading && props.name}
                                     {isLoading && <IonSkeletonText animated={true}></IonSkeletonText>}
@@ -237,7 +237,7 @@ const DirectoryItem: React.FC<ContainerProps> = (props: ContainerProps) => {
                             <div className="flex flex-row items-center space-x-2">
                                 {!isLoading && (
                                     <>
-                                        <IonThumbnail className="size-6 *:size-full">
+                                        <IonThumbnail className="size-6 flex-none *:size-full">
                                             <IonIcon icon={icon} color={props.disabled ? "light" : undefined} />
                                         </IonThumbnail>
                                         <IonLabel className="truncate" color={props.disabled ? "light" : undefined}>
