@@ -132,6 +132,11 @@ export function useItemActionsMenu(item: ActionableItem, options: ItemActionsMen
     const Popover = () => (
         <IonContent>
             <IonList lines="none" className="h-full [&_ion-label]:flex [&_ion-label]:items-center">
+                <IonItem>
+                    <IonLabel className="w-full min-w-0 overflow-x-scroll pb-2 whitespace-nowrap">
+                        <IonText className="font-mono">{item.name}</IonText>
+                    </IonLabel>
+                </IonItem>
                 {options.onSelect && (
                     <IonItem button={true} onClick={() => onClickSelect()}>
                         <IonLabel>

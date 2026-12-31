@@ -188,17 +188,25 @@ describe("<DirectoryItem />", () => {
             });
     });
 
-    it("offers Download in the ellipsis menu for files only", async () => {
-        await renderComponent({ itemUUID: "file-uuid" });
-        await page.getByCss("#directory-item .button").click();
-        await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).toBeInTheDocument();
-    });
+    describe("ellipsis menu", () => {
+        it("shows the file name", async () => {
+            await renderComponent({ itemUUID: "file-uuid" });
+            await page.getByCss("#directory-item .button").click();
+            await expect.element(page.getByCss("ion-text").filter({ hasText: "Sample File.txt" })).toBeInTheDocument();
+        });
 
-    it("does not offer Download in the ellipsis menu for directories", async () => {
-        await renderComponent({ itemUUID: "dir-uuid", type: "directory", size: undefined });
-        await page.getByCss("#directory-item .button").click();
-        await expect.element(page.getByCss(".item").filter({ hasText: "Rename" })).toBeInTheDocument();
-        await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).not.toBeInTheDocument();
+        it("offers Download in the ellipsis menu for files only", async () => {
+            await renderComponent({ itemUUID: "file-uuid" });
+            await page.getByCss("#directory-item .button").click();
+            await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).toBeInTheDocument();
+        });
+
+        it("does not offer Download in the ellipsis menu for directories", async () => {
+            await renderComponent({ itemUUID: "dir-uuid", type: "directory", size: undefined });
+            await page.getByCss("#directory-item .button").click();
+            await expect.element(page.getByCss(".item").filter({ hasText: "Rename" })).toBeInTheDocument();
+            await expect.element(page.getByCss(".item").filter({ hasText: "Download" })).not.toBeInTheDocument();
+        });
     });
 
     describe("selection mode", () => {
