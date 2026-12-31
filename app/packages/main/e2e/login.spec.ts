@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { expectURLToInclude, login, onboard } from "./support/commands";
+import { expectURLToInclude, login, onboard, waitForPageTransition } from "./support/commands";
 
 test.describe("Check Login Page Contents", () => {
     test.beforeEach(async ({ page }) => {
@@ -18,6 +18,33 @@ test.describe("Check Login Page Contents", () => {
     test("should navigate to new user page", async ({ page }) => {
         await page.locator("#new-user-link").click();
         await expectURLToInclude(page, "/new-user");
+    });
+
+    test.describe("layouts", () => {
+        const viewports = [
+            { name: "portrait phone", width: 412, height: 915 },
+            { name: "landscape phone", width: 915, height: 412 },
+            { name: "small landscape phone", width: 640, height: 360 },
+            { name: "landscape tablet", width: 1280, height: 800 },
+        ];
+
+        for (const { name, width, height } of viewports) {
+            test.use({ viewport: { width, height } });
+
+            test(`should not clip the page on a ${name} (${width}x${height})`, async ({ page }, testInfo) => {
+                await onboard(page);
+                await page.goto("/login");
+                await waitForPageTransition(page);
+
+                // The top of the page cannot be scrolled to if clipped, so check it before scrolling
+                await expect(page.getByAltText("Excalibur logo")).toBeInViewport({ ratio: 1 });
+                await testInfo.attach("login", { body: await page.screenshot(), contentType: "image/png" });
+
+                // The bottom of the page should be reachable by scrolling
+                await page.locator("#new-user-link").scrollIntoViewIfNeeded();
+                await expect(page.locator("#new-user-link")).toBeInViewport({ ratio: 1 });
+            });
+        }
     });
 });
 
