@@ -1,5 +1,3 @@
-import { Capacitor } from "@capacitor/core";
-import { ScreenOrientation } from "@capacitor/screen-orientation";
 import React, { useEffect, useRef, useState } from "react";
 
 import {
@@ -16,7 +14,6 @@ import {
 import { close, contractOutline, downloadOutline, ellipsisVertical, expandOutline, repeat } from "ionicons/icons";
 
 import { File } from "@lib/files/structures";
-import { useEffectOnce } from "@lib/hooks";
 import { useFileDownload } from "@lib/hooks/file-download";
 import { mimetypeToIcon } from "@lib/icons";
 import { getPreviewKind } from "@lib/preview/kind";
@@ -62,24 +59,6 @@ const PreviewModal: React.FC<ContainerProps> = ({ file, isOpen, onClose, onDidDi
     const loadedBlob = useRef<Blob | null>(null);
 
     // Effects
-    useEffectOnce(() => {
-        // Allow landscape orientation for better preview experience
-        // TODO: Perhaps the better way is just to design a landscape UI
-        if (Capacitor.isNativePlatform()) {
-            // Unlock screen orientation
-            ScreenOrientation.unlock().catch((error: Error) => {
-                console.warn(error);
-            });
-
-            return () => {
-                // Lock screen orientation to portrait
-                ScreenOrientation.lock({ orientation: "portrait" }).catch((error: Error) => {
-                    console.warn(error);
-                });
-            };
-        }
-    });
-
     useEffect(() => {
         window.dispatchEvent(new Event("resize"));
     }, [fullScreen]);

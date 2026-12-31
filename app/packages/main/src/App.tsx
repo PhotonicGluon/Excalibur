@@ -1,6 +1,5 @@
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { PrivacyScreen } from "@capacitor/privacy-screen";
-import { ScreenOrientation } from "@capacitor/screen-orientation";
 import { enableMapSet } from "immer";
 import { useEffect } from "react";
 import { Navigate, Route } from "react-router-dom";
@@ -22,7 +21,7 @@ import packageInfo from "@root/package.json";
 
 import { performUpdateCheck } from "@lib/check-update";
 import { IS_DEV } from "@lib/consts";
-import { useEffectOnce, useMount } from "@lib/hooks";
+import { useMount } from "@lib/hooks";
 import Preferences from "@lib/preferences";
 import { isPrerelease } from "@lib/util/versioning";
 
@@ -81,15 +80,6 @@ const App: React.FC = () => {
     const [presentAlert] = useIonAlert();
 
     // Effects
-    useEffectOnce(() => {
-        if (Capacitor.isNativePlatform()) {
-            // Lock screen orientation to portrait
-            ScreenOrientation.lock({ orientation: "portrait" }).catch((error: Error) => {
-                console.warn(error);
-            });
-        }
-    });
-
     useMount(() => {
         Preferences.get("lastUpdateCheck").then(async (lastUpdateCheckRaw) => {
             // Check if we need to actually check for update
