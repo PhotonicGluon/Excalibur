@@ -5,6 +5,8 @@
 
 @custom-variant dark (&:where(.ion-palette-dark, .ion-palette-dark *));
 
+@custom-variant short (@media (orientation: landscape) and (max-height: 425px));
+
 @theme {
     /* Fonts */
     --font-sans: "Inter", sans-serif;

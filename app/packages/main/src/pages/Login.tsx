@@ -209,79 +209,81 @@ const Login: React.FC = () => {
                 {/* Body content */}
                 <IonContent fullscreen>
                     {/* Main container */}
-                    <div className="flex h-full items-center justify-center">
-                        <div className="mx-auto flex w-4/5 flex-col">
+                    <div className="flex min-h-full items-center justify-center">
+                        <div className="short:flex-row short:items-center short:gap-8 mx-auto flex w-4/5 flex-col">
                             {/* Branding */}
-                            <div className="flex flex-col items-center">
+                            <div className="short:flex-1 flex flex-col items-center">
                                 <img src={logo} className="size-36" alt="Excalibur logo" />
                                 <h1 className="-mt-4 mb-2 text-2xl font-bold">Login</h1>
                             </div>
 
-                            {/* Form */}
-                            <form>
-                                <div className="flex flex-col gap-3">
-                                    <div className="h-20">
-                                        <IonInput
-                                            label="Username"
-                                            labelPlacement="stacked"
-                                            fill="solid"
-                                            placeholder="MyCoolUsername"
-                                            type="text"
-                                            value={username}
-                                            onIonInput={(e) => setUsername(e.detail.value!)}
-                                        ></IonInput>
-                                    </div>
-                                    <div className="h-20">
-                                        <PasswordInput
-                                            value={password}
-                                            onPasswordChange={setPassword}
-                                            onKeyDown={(event) => {
-                                                if (event.key === "Enter") {
-                                                    event.preventDefault();
-                                                    onLoginButtonClick();
-                                                }
-                                            }}
-                                        />
-                                    </div>
-
-                                    <IonCheckbox
-                                        labelPlacement="end"
-                                        checked={savePassword}
-                                        onIonChange={(e) => setSavePassword(e.detail.checked)}
-                                    >
-                                        <div className="w-full *:block *:leading-none">
-                                            <IonLabel className="text-base">Save password</IonLabel>
-                                            <IonLabel color="danger" className="text-xs text-wrap">
-                                                This is not recommended for security reasons.
-                                            </IonLabel>
+                            <div className="short:flex-1 flex flex-col">
+                                {/* Form */}
+                                <form>
+                                    <div className="flex flex-col gap-3">
+                                        <div className="h-20">
+                                            <IonInput
+                                                label="Username"
+                                                labelPlacement="stacked"
+                                                fill="solid"
+                                                placeholder="MyCoolUsername"
+                                                type="text"
+                                                value={username}
+                                                onIonInput={(e) => setUsername(e.detail.value!)}
+                                            ></IonInput>
                                         </div>
-                                    </IonCheckbox>
-                                </div>
+                                        <div className="h-20">
+                                            <PasswordInput
+                                                value={password}
+                                                onPasswordChange={setPassword}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === "Enter") {
+                                                        event.preventDefault();
+                                                        onLoginButtonClick();
+                                                    }
+                                                }}
+                                            />
+                                        </div>
 
-                                <IonButton
-                                    id="login-button"
-                                    className="mx-auto w-full pt-4"
-                                    onClick={() => onLoginButtonClick()}
-                                >
-                                    Log In
-                                </IonButton>
-                            </form>
+                                        <IonCheckbox
+                                            labelPlacement="end"
+                                            checked={savePassword}
+                                            onIonChange={(e) => setSavePassword(e.detail.checked)}
+                                        >
+                                            <div className="w-full *:block *:leading-none">
+                                                <IonLabel className="text-base">Save password</IonLabel>
+                                                <IonLabel color="danger" className="text-xs text-wrap">
+                                                    This is not recommended for security reasons.
+                                                </IonLabel>
+                                            </div>
+                                        </IonCheckbox>
+                                    </div>
 
-                            <hr />
-                            <IonText className="mt-2 text-center">
-                                No account?{" "}
-                                <IonText
-                                    id="new-user-link"
-                                    className="underline transition-all duration-100 hover:cursor-pointer hover:text-blue-500 dark:hover:text-blue-600"
-                                    color="primary"
-                                    onClick={(event) => {
-                                        event.preventDefault();
-                                        router.push("/new-user", "forward", "push");
-                                    }}
-                                >
-                                    Sign Up
+                                    <IonButton
+                                        id="login-button"
+                                        className="mx-auto w-full pt-4"
+                                        onClick={() => onLoginButtonClick()}
+                                    >
+                                        Log In
+                                    </IonButton>
+                                </form>
+
+                                <hr />
+                                <IonText className="mt-2 text-center">
+                                    No account?{" "}
+                                    <IonText
+                                        id="new-user-link"
+                                        className="underline transition-all duration-100 hover:cursor-pointer hover:text-blue-500 dark:hover:text-blue-600"
+                                        color="primary"
+                                        onClick={(event) => {
+                                            event.preventDefault();
+                                            router.push("/new-user", "forward", "push");
+                                        }}
+                                    >
+                                        Sign Up
+                                    </IonText>
                                 </IonText>
-                            </IonText>
+                            </div>
                         </div>
                     </div>
 
