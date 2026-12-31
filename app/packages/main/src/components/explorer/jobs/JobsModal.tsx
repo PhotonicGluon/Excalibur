@@ -61,7 +61,7 @@ const JobsModal: React.FC<ContainerProps> = ({ isShown, setIsShown }) => {
     // Render
     return (
         <Modal
-            className={selection.enabled ? "mb-14" : ""}
+            className={selection.enabled ? "mb-16" : ""}
             isShown={isShown}
             setIsShown={setIsShown}
             onClose={() => jobsManager.clearComplete()}

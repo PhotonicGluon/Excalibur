@@ -30,7 +30,7 @@ const SelectionToolbar: React.FC = () => {
 
     return (
         <IonFooter id="selection-toolbar">
-            <IonToolbar>
+            <IonToolbar className="flex min-h-16 items-center">
                 <IonButtons slot="end">
                     <IonButton
                         id="selection-download"
