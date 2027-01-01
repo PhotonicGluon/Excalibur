@@ -10,6 +10,7 @@ import ExEFPage from "./ExEFPage";
 import JobsPage from "./JobsPage";
 import ModalPage from "./ModalPage";
 import TestPage from "./TestPage";
+import VaultKeyDialogPage from "./VaultKeyDialogPage";
 
 const DevPages: React.FC = () => {
     if (!IS_DEV) {
@@ -24,6 +25,7 @@ const DevPages: React.FC = () => {
                 <Route path="jobs" element={<JobsPage />} />
                 <Route path="modal" element={<ModalPage />} />
                 <Route path="bench" element={<CryptoBenchPage />} />
+                <Route path="vault-key-dialog" element={<VaultKeyDialogPage />} />
             </IonRouterOutlet>
         </IonPage>
     );
