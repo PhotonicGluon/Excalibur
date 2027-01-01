@@ -82,7 +82,7 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
     // Render
     return (
         <IonModal
-            className="min-h-172 [--height:60%] [--width:min(24rem,90vw)]"
+            className="[--height:min(40rem,80vh)] [--width:min(24rem,90vw)]"
             id="search-modal"
             isOpen={props.isOpen}
             onDidDismiss={handleDismiss}
@@ -109,56 +109,58 @@ const SearchDialog: React.FC<SearchDialogProps> = (props) => {
                 </IonHeader>
 
                 {/* Items List */}
-                <IonList lines="none" className="w-full overflow-y-auto rounded-lg bg-transparent">
-                    {!searchResults && (
-                        <div className="flex h-16 items-center pt-4">
-                            <IonSpinner className="mx-auto h-12 w-12" name="circular"></IonSpinner>
-                        </div>
-                    )}
-                    {searchResults && searchResults.length === 0 && (
-                        <IonText className="block w-full pt-4 text-center">No results</IonText>
-                    )}
-                    {searchResults &&
-                        searchResults.length > 0 &&
-                        searchResults.map(({ file, similarity: _similarity }, idx) => {
-                            // Create the directory item
-                            return (
-                                <div key={file.id} className="flex max-w-full flex-row">
-                                    <div className="min-w-0 grow">
-                                        <DirectoryItem
-                                            ellipsisMenuEnabled={false}
-                                            isGridType={false}
-                                            oddRow={idx % 2 === 0} // Treat row 0 as the first odd row
-                                            itemUUID={file.id}
-                                            parent_id={file.parent_id}
-                                            name={file.name}
-                                            creation_time={file.creation_time}
-                                            fullpath={file.fullpath}
-                                            type={file.type}
-                                            size={file.type === "file" ? file.size : undefined}
-                                        />
+                <div className="h-[calc(100%-var(--spacing)*14)] w-full overflow-y-scroll">
+                    <IonList lines="none" className="bg-transparent">
+                        {!searchResults && (
+                            <div className="flex h-16 items-center pt-4">
+                                <IonSpinner className="mx-auto h-12 w-12" name="circular"></IonSpinner>
+                            </div>
+                        )}
+                        {searchResults && searchResults.length === 0 && (
+                            <IonText className="block w-full pt-4 text-center">No results</IonText>
+                        )}
+                        {searchResults &&
+                            searchResults.length > 0 &&
+                            searchResults.map(({ file, similarity: _similarity }, idx) => {
+                                // Create the directory item
+                                return (
+                                    <div key={file.id} className="flex max-w-full flex-row">
+                                        <div className="min-w-0 grow">
+                                            <DirectoryItem
+                                                ellipsisMenuEnabled={false}
+                                                isGridType={false}
+                                                oddRow={idx % 2 === 0} // Treat row 0 as the first odd row
+                                                itemUUID={file.id}
+                                                parent_id={file.parent_id}
+                                                name={file.name}
+                                                creation_time={file.creation_time}
+                                                fullpath={file.fullpath}
+                                                type={file.type}
+                                                size={file.type === "file" ? file.size : undefined}
+                                            />
+                                        </div>
+                                        <div className="shrink-0">
+                                            {/* Go to folder that contains the item */}
+                                            <IonButton
+                                                className="mr-4"
+                                                fill="clear"
+                                                onClick={() => {
+                                                    router.push(
+                                                        `/files/${getParent(file.fullpath)}#${file.id}`,
+                                                        "forward",
+                                                        "push",
+                                                    );
+                                                    handleDismiss();
+                                                }}
+                                            >
+                                                <IonIcon className="size-6" icon={openOutline} slot="icon-only" />
+                                            </IonButton>
+                                        </div>
                                     </div>
-                                    <div className="shrink-0">
-                                        {/* Go to folder that contains the item */}
-                                        <IonButton
-                                            className="mr-4"
-                                            fill="clear"
-                                            onClick={() => {
-                                                router.push(
-                                                    `/files/${getParent(file.fullpath)}#${file.id}`,
-                                                    "forward",
-                                                    "push",
-                                                );
-                                                handleDismiss();
-                                            }}
-                                        >
-                                            <IonIcon className="size-6" icon={openOutline} slot="icon-only" />
-                                        </IonButton>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                </IonList>
+                                );
+                            })}
+                    </IonList>
+                </div>
             </IonContent>
         </IonModal>
     );
