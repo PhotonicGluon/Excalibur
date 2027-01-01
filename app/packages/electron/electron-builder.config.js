@@ -10,5 +10,6 @@ export default {
         description: packageInfo.description,
         author: packageInfo.author,
         homepage: packageInfo.homepage,
+        desktopName: "excalibur-electron.desktop",
     },
 };

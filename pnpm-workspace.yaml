@@ -30,12 +30,15 @@ overrides:
   prettier@<3.8.4: ">=3.8.4"
   readable-stream@<4: ">=4"
   # Security
-  axios@>=1.0.0 <1.22.0: ^1.22.0
+  "@isaacs/nonrecursive-glob-match@>=1.0.1 <=1.1.10": ^1.1.11
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   domutils@>=1.0.0 <=4.0.2: ^4.1.0
-  minimatch@>=7.0.0 <11.0.10: ^11.0.10
+  glob@>=9.2.0 <15.0.14: ^15.0.14
+  js-yaml@>=4.0.0 <4.3.3: ^4.3.3
+  minimatch@>=7.0.0 <11.0.25: ^11.0.25
   semver@>=7.0.0 <7.8.6: ^7.8.6
-  tar@<8.0.2: ^8.0.2
+  tar@<=8.2.0: ^8.2.1
+  ws@>=8.0.0 <8.23.4: ^8.23.4
 
 patchedDependencies:
   randombytes@2.1.0: app/packages/main/patches/randombytes@2.1.0.patch # To upgrade to latest (b4eb4126fccc503e375853ca7b3e96aaa34af9e6)
