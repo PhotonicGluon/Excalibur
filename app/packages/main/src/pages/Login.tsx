@@ -28,7 +28,7 @@ import SidebarMenu from "@components/SidebarMenu";
 import { AuthInfo, useAuth } from "@components/auth/context";
 import PasswordInput from "@components/inputs/PasswordInput";
 
-import logo from "@assets/icon.png";
+import logo from "@assets/icons/full.png";
 
 const Login: React.FC = () => {
     // Contexts
@@ -213,7 +213,9 @@ const Login: React.FC = () => {
                         <div className="mx-auto flex w-4/5 flex-col">
                             {/* Branding */}
                             <div className="flex flex-col items-center">
-                                <img src={logo} className="size-36" alt="Excalibur logo" />
+                                <div className="flex size-36 items-center justify-center">
+                                    <img src={logo} className="size-24" alt="Excalibur logo" />
+                                </div>
                                 <h1 className="-mt-4 mb-2 text-2xl font-bold">Login</h1>
                             </div>
 
