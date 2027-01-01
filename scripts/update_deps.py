@@ -1,11 +1,12 @@
+#!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["rich"]
 # ///
 
+import json
 import os
 import re
-import json
 import subprocess
 
 from rich import print
@@ -37,7 +38,8 @@ def update_app() -> dict[str, tuple[str, str]]:
             APP_DEP_UPDATE_COMMAND,
             shell=True,
             capture_output=True,
-            text=True
+            text=True,
+            check=False,
         )
         try:
             result.check_returncode()
@@ -62,7 +64,7 @@ def update_app() -> dict[str, tuple[str, str]]:
         old_contents = package_json_contents[package_json_file]
         new_contents = new_package_json_contents[package_json_file]
 
-        for dep_group in {"dependencies", "devDependencies"}:
+        for dep_group in ["dependencies", "devDependencies"]:
             old_deps = old_contents.get(dep_group, {})
             new_deps = new_contents.get(dep_group, {})
 
@@ -95,7 +97,7 @@ def update_server() -> dict[str, tuple[str, str]]:
     # Get the lines which indicate updated dependencies
     raw_updates = []
     for line in output.splitlines():
-        if line.startswith("Update ") or line.startswith("Updated "):
+        if line.startswith(("Update ", "Updated ")):
             raw_updates.append(line.removeprefix("Update ").removeprefix("Updated "))
 
     # Process the updates
@@ -118,7 +120,9 @@ def main() -> None:
     server_dep_updates = update_server()
 
     # Write update logs
-    for folder, dep_updates in zip([APP_FOLDER, SERVER_FOLDER], [app_dep_updates, server_dep_updates]):
+    for folder, dep_updates in zip(
+        [APP_FOLDER, SERVER_FOLDER], [app_dep_updates, server_dep_updates]
+    ):
         for dep_name, (old_version, new_version) in dep_updates.items():
             # Properly format dependency name
             processed_dep_name = re.sub(r"[^\w\s\/\-]", "", dep_name)
@@ -135,7 +139,9 @@ def main() -> None:
                 if file_mode == "a":
                     f.write("\n==========\n")
 
-                f.write(f"⬆️ Updated `{dep_name}` from `{old_version}` to `{new_version}`\n")
+                f.write(
+                    f"⬆️ Updated `{dep_name}` from `{old_version}` to `{new_version}`\n"
+                )
 
     print("[green]Dependency updates complete![/green]")
 
