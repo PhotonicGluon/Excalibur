@@ -44,6 +44,43 @@ export interface ItemActionsMenuOptions {
 }
 
 /**
+ * Stops the menu from being squeezed when it fits neither below nor above where it was opened.
+ *
+ * In that case, Ionic pins the menu's bottom to the bottom of the screen but leaves its top where
+ * it is. So, we move the top up until the whole menu fits (or until the top of the screen, after
+ * which the menu scrolls).
+ *
+ * @param event the event fired before the popover is presented
+ */
+function keepMenuOnScreen(event: CustomEvent) {
+    const popover = event.target as HTMLIonPopoverElement;
+    const content = popover.shadowRoot?.querySelector<HTMLElement>(".popover-content");
+    const list = popover.querySelector("ion-list");
+    if (!content || !list) {
+        return;
+    }
+
+    // Ionic only positions the menu after this event, so wait for it to do so
+    const observer = new MutationObserver(() => {
+        const bottom = content.style.bottom; // Only set by Ionic when the menu is squeezed
+        if (!bottom) {
+            return;
+        }
+        observer.disconnect();
+
+        const { paddingTop, paddingBottom } = getComputedStyle(list);
+        const height = Array.from(list.children).reduce(
+            (total, child) => total + (child as HTMLElement).offsetHeight,
+            parseFloat(paddingTop) + parseFloat(paddingBottom),
+        );
+        content.style.maxHeight =
+            "calc(100% - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px) - 16px)";
+        content.style.top = `max(var(--ion-safe-area-top, 0px) + 8px, 100% - ${height}px - ${bottom})`;
+    });
+    observer.observe(content, { attributeFilter: ["style"] });
+}
+
+/**
  * React hook that provides the item actions popover menu for an item.
  *
  * @param item the item that the menu acts on
@@ -183,6 +220,16 @@ export function useItemActionsMenu(item: ActionableItem, options: ItemActionsMen
         </IonContent>
     );
 
-    const [showPopover, dismissPopover] = useIonPopover(Popover);
+    const [presentPopover, dismissPopover] = useIonPopover(Popover);
+
+    /**
+     * Shows the actions menu.
+     *
+     * @param popoverOptions options for the popover, such as the event that it should be positioned against
+     */
+    function showPopover(popoverOptions: Parameters<typeof presentPopover>[0]) {
+        presentPopover({ ...popoverOptions, onWillPresent: keepMenuOnScreen });
+    }
+
     return [showPopover, dismissPopover] as const;
 }
