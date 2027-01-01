@@ -6,6 +6,7 @@
         "prepare": "husky",
         "update": "uv run scripts/update_deps.py && pnpm i --lockfile-only && cd server && uv lock",
         "sync": "pnpm i && cd server && uv sync --all-groups",
+        "audit": "uv run scripts/gen_audit_report.py",
         "app:start": "cd app/packages/main && pnpm exec vite dev --port 5173",
         "app:start-for-test": "cd app/packages/main && pnpm exec vite dev --port 5173 --mode test",
         "server:setup-for-test": "cd server && cross-env-shell EXCALIBUR_ROOT_FOLDER=excalibur-test-files \"uv run excalibur init -r\"",
