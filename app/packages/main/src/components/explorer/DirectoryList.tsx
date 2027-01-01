@@ -110,7 +110,7 @@ const DirectoryList: React.FC<ContainerProps> = (props: ContainerProps) => {
 
             {/* Items List */}
             <DirectoryListRaw
-                className="max-h-[calc(80vh-4rem)]"
+                className="pb-16"
                 path={explorerContext.path}
                 directory={props.directory}
                 error={props.error}
