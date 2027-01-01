@@ -39,6 +39,8 @@ mac:
 dmg:
     artifactName: ${name}-${version}.${ext}
 linux:
+    icon: ../../resources/icons
+    syncDesktopName: true
     target:
         - AppImage
         - deb
